@@ -797,6 +797,22 @@ function staticFile(req, res, pathname) {
     if (!candidate.startsWith(root + path.sep) && candidate !== root) return send(res, 403, { error: 'Forbidden.' });
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) { resolved = candidate; break; }
   }
+  if (!resolved && target.startsWith('/assets/blog-ai/')) {
+    // AI blog images committed as base64 chunks (binary cannot go through
+    // the GitHub connector) are reassembled once, then served normally.
+    const name = path.basename(relative);
+    const chunkDir = path.join(ROOT, 'public', 'assets', 'blog-ai', 'b64');
+    try {
+      const parts = fs.readdirSync(chunkDir).filter((f) => f.startsWith(`${name}.`)).sort();
+      if (parts.length) {
+        const destDir = path.join(WRITABLE_DIR, 'blog-ai-cache');
+        fs.mkdirSync(destDir, { recursive: true });
+        const dest = path.join(destDir, name);
+        fs.writeFileSync(dest, Buffer.from(parts.map((f) => fs.readFileSync(path.join(chunkDir, f), 'utf8')).join(''), 'base64'));
+        resolved = dest;
+      }
+    } catch {}
+  }
   if (!resolved && isUpload) {
     // Videos committed as base64 chunks (binary cannot go through the GitHub
     // connector) are reassembled once into UPLOAD_DIR, then served normally.

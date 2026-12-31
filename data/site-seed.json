@@ -10416,6 +10416,80 @@
       "isDemo": false,
       "createdAt": "2026-12-31T12:45:00.000Z",
       "updatedAt": "2026-12-31T12:45:00.000Z"
+    },
+    {
+      "id": "hip-thrust-belt-squat-video",
+      "slug": "hip-thrust-and-belt-squat-machines-video",
+      "title": "Hip Thrust and Belt Squat Machines: 2 Leg-Day Stations Members Ask For",
+      "summary": "Alex from WDER walks through the two leg-day machines members request by name: the plate-loaded hip thrust and the belt squat, with footprint and plate-budget checks for commercial gyms.",
+      "videoUrl": "/uploads/videos/13-alex-hip-thrust-belt-squat.mp4",
+      "posterUrl": "/assets/blog-ai/blog-hip-thrust-hero.webp",
+      "posterAlt": "Hip thrust machine in a commercial gym (AI scene illustration)",
+      "durationSeconds": 37,
+      "transcript": "Two leg day machines members now ask for by name. I am Alex from WDER. Number one, the hip thrust machine. No awkward barbell and bench setup: a padded belt, a fixed footplate, and fast plate loading. Strong members will load 150 to 250 kilos, so budget the plates and storage with the station. Number two, the belt squat. Heavy squat volume with the load hanging from your hips, kind to backs and shoulders. Plan about 2.3 by 1.6 metres, plus loading clearance. Send WDER your floor plan, and we will confirm models, plates and a quote.",
+      "keyPoints": [
+        "Hip thrust: padded belt, fixed footplate, fast plate loading",
+        "Budget 150-250 kg of plates plus storage for the station",
+        "Belt squat: heavy squat volume with load at the hips",
+        "Belt squat footprint about 2.3 x 1.6 m plus clearance"
+      ],
+      "faqs": [
+        {
+          "question": "Why add a hip thrust machine if we have a Smith machine?",
+          "answer": "A dedicated station is faster to load, more comfortable and frees the Smith for squats and presses at peak hours."
+        },
+        {
+          "question": "How much space does a belt squat need?",
+          "answer": "Catalog units are about 2310 x 1560 mm; add loading clearance on both sides and a clear platform entry."
+        },
+        {
+          "question": "What plates should be budgeted with these stations?",
+          "answer": "Strong users load 150-250 kg on hip thrust. Budget dedicated plates and storage so stations do not strip racks at peak times."
+        }
+      ],
+      "seoTitle": "Hip Thrust & Belt Squat Machines (Video) | WDER",
+      "seoDescription": "Watch Alex from WDER compare hip thrust and belt squat machines for commercial gyms: footprint, plate budget and layout checks, with transcript and FAQs.",
+      "status": "published",
+      "isDemo": false,
+      "createdAt": "2026-12-31T13:20:00.000Z",
+      "updatedAt": "2026-12-31T13:20:00.000Z"
+    },
+    {
+      "id": "compact-leg-machines-video",
+      "slug": "compact-leg-machines-small-gym-video",
+      "title": "Compact Leg Machines That Fit Small Gyms: Extension / Curl Combo Guide",
+      "summary": "Alex from WDER shows how a leg extension / leg curl combo station fits compact gyms: footprint, weight-stack and changeover checks before you buy.",
+      "videoUrl": "/uploads/videos/14-alex-compact-leg-machines.mp4",
+      "posterUrl": "/assets/blog-ai/blog-leg-combo-hero.webp",
+      "posterAlt": "Leg extension and leg curl combo machine (AI scene illustration)",
+      "durationSeconds": 41,
+      "transcript": "Leg machines that actually fit a small gym. I am Alex from WDER. Start by measuring the footprint: a leg extension and leg curl combo station is about 1.5 by 1.3 metres. One weight stack, one lever changeover, and both quad and hamstring isolation covered. Check two things before you buy: the stack must be heavy enough that trained members do not top it out, and the changeover must be simple enough that members use both functions. You save a full station of floor for cables, benches or open training. Send WDER your layout, and we will match compact models to your space.",
+      "keyPoints": [
+        "Combo footprint about 1.5 x 1.3 m",
+        "One stack covers quad and hamstring isolation",
+        "Check stack weight so members do not top it out",
+        "One-lever changeover decides real-world use"
+      ],
+      "faqs": [
+        {
+          "question": "Is a combo leg machine enough for a commercial gym?",
+          "answer": "For studios, hotels and compact clubs, yes if stack weight and changeover are right. Large clubs with queues on both movements usually separate stations."
+        },
+        {
+          "question": "How much space does a combo machine need?",
+          "answer": "Catalog examples run about 1530 x 1300 mm; plan a working zone near 2.2 x 1.8 m with entry clearance."
+        },
+        {
+          "question": "What should be checked before ordering?",
+          "answer": "Stack total and increments, changeover method, adjustment range for 150-195 cm users, and spare pad availability."
+        }
+      ],
+      "seoTitle": "Compact Leg Machines for Small Gyms (Video) | WDER",
+      "seoDescription": "Watch Alex from WDER on compact leg extension / leg curl combo machines for small gyms: footprint, stack and changeover checks, with transcript and FAQs.",
+      "status": "published",
+      "isDemo": false,
+      "createdAt": "2026-12-31T13:20:00.000Z",
+      "updatedAt": "2026-12-31T13:20:00.000Z"
     }
   ],
   "articles": [
