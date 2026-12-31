@@ -6,8 +6,16 @@ const crypto = require('node:crypto');
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
-const DB_FILE = path.join(DATA_DIR, 'site.json');
-const UPLOAD_DIR = path.join(ROOT, 'uploads', 'videos');
+// Vercel's deployment filesystem is read-only except for /tmp, so writable
+// runtime state (the JSON database and video uploads) must live there when
+// running on Vercel. Seed/catalog files are still read from DATA_DIR.
+const WRITABLE_DIR = process.env.VERCEL ? path.join('/tmp', 'lifefitnesssupply') : ROOT;
+const DB_FILE = process.env.VERCEL
+  ? path.join(WRITABLE_DIR, 'data', 'site.json')
+  : path.join(DATA_DIR, 'site.json');
+const UPLOAD_DIR = process.env.VERCEL
+  ? path.join(WRITABLE_DIR, 'uploads', 'videos')
+  : path.join(ROOT, 'uploads', 'videos');
 const MAX_JSON_BYTES = 1_000_000;
 const MAX_VIDEO_BYTES = 70 * 1024 * 1024;
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
@@ -30,7 +38,7 @@ loadEnvFile(path.join(ROOT, '.env.local'));
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const now = () => new Date().toISOString();
@@ -144,6 +152,7 @@ function readDatabase() {
 let db = readDatabase();
 
 function writeDatabase() {
+  fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
   const temporary = `${DB_FILE}.${process.pid}.tmp`;
   fs.writeFileSync(temporary, JSON.stringify(db, null, 2));
   fs.renameSync(temporary, DB_FILE);
