@@ -751,15 +751,39 @@ function sitemap() {
 function staticFile(req, res, pathname) {
   let target;
   try { target = decodeURIComponent(pathname); } catch { return send(res, 400, { error: 'Invalid path.' }); }
-  const root = target.startsWith('/uploads/videos/') ? path.join(ROOT, 'uploads', 'videos') : PUBLIC_DIR;
-  const relative = target.startsWith('/uploads/videos/') ? target.slice('/uploads/videos/'.length) : target.slice(1);
-  const resolved = path.resolve(root, relative || 'index.html');
-  if (!resolved.startsWith(root + path.sep) && resolved !== root) return send(res, 403, { error: 'Forbidden.' });
-  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return send(res, 404, { error: 'File not found.' });
+  const isUpload = target.startsWith('/uploads/videos/');
+  // Bundled videos live in ROOT/uploads/videos; videos uploaded at runtime on
+  // Vercel are written to UPLOAD_DIR under /tmp. Check both locations.
+  const roots = isUpload ? [path.join(ROOT, 'uploads', 'videos'), UPLOAD_DIR] : [PUBLIC_DIR];
+  const relative = isUpload ? target.slice('/uploads/videos/'.length) : target.slice(1);
+  let resolved = null;
+  for (const root of roots) {
+    const candidate = path.resolve(root, relative || 'index.html');
+    if (!candidate.startsWith(root + path.sep) && candidate !== root) return send(res, 403, { error: 'Forbidden.' });
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) { resolved = candidate; break; }
+  }
+  if (!resolved) return send(res, 404, { error: 'File not found.' });
   const ext = path.extname(resolved).toLowerCase();
-  const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2' };
+  const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2' };
   const cacheControl = ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=86400';
-  res.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream', 'cache-control': cacheControl, 'x-content-type-options': 'nosniff' });
+  const size = fs.statSync(resolved).size;
+  const headers = { 'content-type': types[ext] || 'application/octet-stream', 'cache-control': cacheControl, 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes' };
+  // Range support is required for video playback/seeking in Safari (iOS)
+  // and lets browsers fetch the MP4 moov atom without downloading the file.
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : Math.max(size - Number(range[2]), 0);
+    let end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      res.writeHead(416, { ...headers, 'content-range': `bytes */${size}` });
+      return res.end();
+    }
+    res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1 });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(resolved, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...headers, 'content-length': size });
+  if (req.method === 'HEAD') return res.end();
   fs.createReadStream(resolved).pipe(res);
 }
 
