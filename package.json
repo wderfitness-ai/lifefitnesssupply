@@ -1,0 +1,10 @@
+{
+  "name": "fitness-equipment-b2b-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first B2B fitness equipment website and operations dashboard",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

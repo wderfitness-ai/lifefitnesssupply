@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+data/site.json
+uploads/videos/*
+!uploads/videos/.gitkeep
+node_modules/
+**/node_modules/
+.DS_Store
+**/.DS_Store
+.cache/
+**/.cache/
+.next/
+dist/
+coverage/
+*.log
+npm-debug.log*

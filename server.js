@@ -1,0 +1,1094 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const ROOT = __dirname;
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const DATA_DIR = path.join(ROOT, 'data');
+const DB_FILE = path.join(DATA_DIR, 'site.json');
+const UPLOAD_DIR = path.join(ROOT, 'uploads', 'videos');
+const MAX_JSON_BYTES = 1_000_000;
+const MAX_VIDEO_BYTES = 70 * 1024 * 1024;
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
+const sessions = new Map();
+const loginAttempts = new Map();
+
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const source = fs.readFileSync(filePath, 'utf8');
+  for (const line of source.split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!match || Object.hasOwn(process.env, match[1])) continue;
+    let value = match[2];
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    process.env[match[1]] = value.replace(/\\n/g, '\n');
+  }
+}
+loadEnvFile(path.join(ROOT, '.env'));
+loadEnvFile(path.join(ROOT, '.env.local'));
+const PORT = Number(process.env.PORT || 3000);
+const DEFAULT_SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+const now = () => new Date().toISOString();
+const uid = () => crypto.randomUUID();
+const pending = 'To be confirmed';
+const demoProduct = 'sq7001';
+
+function initialDatabase() {
+  const seedPath = path.join(DATA_DIR, 'site-seed.json');
+  if (fs.existsSync(seedPath)) {
+    const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+    seed.admins = [];
+    seed.inquiries = [];
+    seed.settings.contactEmail = seed.settings.contactEmail || 'To be provided';
+    seed.settings.whatsapp = seed.settings.whatsapp || 'To be provided';
+    return seed;
+  }
+  const catalogPath = path.join(DATA_DIR, 'catalog-products.json');
+  const products = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  const videoId = 'demo-commercial-strength-floor';
+  return {
+    version: 1,
+    settings: {
+      brandName: 'WDER Fitness Equipment',
+      companyIntro: 'WDER Fitness Equipment supplies commercial strength equipment, free weights and gym packages for distributors, importers, gym operators and private-label fitness brands, with OEM and export project support.',
+      contactEmail: 'To be provided',
+      whatsapp: 'To be provided',
+      siteUrl: DEFAULT_SITE_URL,
+      defaultSeoTitle: 'WDER Fitness Equipment | Commercial Gym Equipment & OEM Supply',
+      defaultSeoDescription: 'Explore commercial strength equipment, free weights and gym packages from WDER Fitness Equipment. Review catalog models and request an OEM or project quotation.',
+      supportedLocales: ['en', 'zh-CN'],
+    },
+    products,
+    videos: [{
+      id: videoId,
+      slug: videoId,
+      title: 'Planning a Commercial Strength Training Floor',
+      theme: 'A practical checklist for organizing a commercial strength area',
+      buyer: 'Gym owners, project buyers and fitness equipment distributors',
+      script: 'When planning a strength training area, start with the activities your members need to support. Group stations by use, check the available floor area, and leave clear paths for movement and supervision.\n\nFor each candidate product, confirm its dimensions, installation requirements, included accessories and commercial terms with the supplier. This WDER catalog example uses model WDER-W1-001 as a reference item. Its listed specifications and catalog price are available on the product page. Contact WDER to confirm whether it fits your project and to request a current quotation.',
+      storyboard: [
+        { scene: '01', visual: 'Wide view of a commercial strength floor. Add on-screen label: “Start with the training plan.”', duration: '0–5 sec' },
+        { scene: '02', visual: 'Show a simple floor plan and clear walking paths. Avoid unverified measurements.', duration: '5–10 sec' },
+        { scene: '03', visual: 'Feature the catalog image for WDER model WDER-W1-001 and its published specifications.', duration: '10–17 sec' },
+        { scene: '04', visual: 'End card with “Request a project quotation” and the product inquiry link.', duration: '17–22 sec' },
+      ],
+      captions: 'Plan for use. Check the available floor area. Confirm dimensions and installation details. Ask WDER for a current project quotation.',
+      transcript: 'When planning a strength training area, begin with the activities the space needs to support. Group equipment by use and check the available floor area and clear paths. Confirm dimensions, installation requirements, accessories and commercial terms for every product. The WDER-W1-001 specifications and catalog price shown on this page are from the supplied WDER catalog. Contact WDER to confirm current details and request a project quotation.',
+      summary: 'A short buyer checklist covering use, floor planning and product detail confirmation. WDER-W1-001 is included as a catalog reference item. No performance or delivery claims are made.',
+      keyPoints: ['Plan the space around intended training activities.', 'Check dimensions and movement paths against the project plan.', 'Confirm installation, accessories, MOQ and current commercial terms.'],
+      productId: demoProduct,
+      faqs: [
+        { question: 'Are the product dimensions shown on this page?', answer: 'The catalog lists dimensions for WDER-W1-001. Confirm the fit against your project plan and request current details through the inquiry form.' },
+        { question: 'Is the catalog price a final project quote?', answer: 'No. The displayed USD amount is a catalog reference. Freight, order quantity and project terms need confirmation.' },
+      ],
+      videoUrl: null,
+      status: 'published',
+      seoTitle: 'Commercial Strength Floor Planning | WDER Video',
+      seoDescription: 'A practical buyer checklist for planning commercial strength areas, with an example product from the WDER catalog.',
+      isDemo: true,
+      createdAt: now(),
+    }],
+    articles: [
+      {
+        id: 'buyer-checklist-specifications', slug: 'what-to-confirm-before-ordering-gym-equipment',
+        title: 'What to Confirm Before Ordering Commercial Gym Equipment',
+        excerpt: 'A concise checklist for comparing product dimensions, configuration and quotation details.',
+        body: 'Before selecting equipment for a commercial gym or studio, write down the intended use and the available floor area. Compare the listed dimensions and configuration with the project plan.\n\nAsk the supplier to confirm the model, accessories, customization options, minimum order quantity, price basis, freight and installation requirements. A catalog price can be useful for early planning, while the final project quotation should be confirmed for the actual order.\n\nWDER product pages display details available in the supplied catalog. Any missing item is labeled “To be confirmed” and should be verified before purchase.',
+        status: 'published', seoTitle: 'Commercial Gym Equipment Buyer Checklist | WDER',
+        seoDescription: 'A practical checklist for confirming dimensions, configuration, MOQ and project quotation terms before ordering gym equipment.', isDemo: true, createdAt: now(),
+      },
+      {
+        id: 'catalog-price-questions', slug: 'how-to-read-a-fitness-equipment-catalog-price',
+        title: 'How to Read a Fitness Equipment Catalog Price',
+        excerpt: 'Use a listed USD amount as a reference, then confirm the order-specific details.',
+        body: 'A catalog may show a product model, specifications and a USD amount. Check that the model and configuration match the item you need. Then ask the supplier to confirm the current quotation, order quantity, freight, payment terms and any installation requirements.\n\nThe WDER product catalog supplied for this site lists USD prices. It does not specify every project term on each product page, so the website labels the amounts as catalog references and asks buyers to confirm a final quotation.',
+        status: 'published', seoTitle: 'How to Read a Fitness Equipment Catalog Price | WDER',
+        seoDescription: 'Learn which product and order details to confirm when using a fitness equipment catalog price for project planning.', isDemo: true, createdAt: now(),
+      },
+    ],
+    cases: [],
+    faqs: [
+      { id: 'faq-specifications', question: 'Where do the product specifications come from?', answer: 'The product pages use the model names, specifications and USD amounts in the WDER priced catalog supplied for this site. Missing details are marked “To be confirmed”.', status: 'published', isDemo: true },
+      { id: 'faq-prices', question: 'Are catalog prices final delivered prices?', answer: 'No. The USD amounts are catalog references. Freight, order quantity and project terms need to be confirmed in a current quotation.', status: 'published', isDemo: true },
+      { id: 'faq-moq', question: 'What is the minimum order quantity?', answer: 'MOQ is not provided in the current product catalog and is marked “To be confirmed”. Include the required models and quantities in an inquiry.', status: 'published', isDemo: true },
+      { id: 'faq-customization', question: 'Can equipment be customized?', answer: 'Customization options are not confirmed on this website. Send the requested changes in an inquiry so they can be reviewed.', status: 'published', isDemo: true },
+      { id: 'faq-delivery', question: 'What is the delivery lead time?', answer: 'A delivery lead time has not been provided. Ask for a confirmed lead time and shipping plan in your quotation.', status: 'published', isDemo: true },
+    ],
+    inquiries: [],
+    admins: [],
+    aiGenerations: [],
+  };
+}
+
+function readDatabase() {
+  if (!fs.existsSync(DB_FILE)) {
+    const db = initialDatabase();
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+    return db;
+  }
+  try {
+    const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    for (const name of ['settings', 'products', 'videos', 'articles', 'cases', 'faqs', 'inquiries', 'admins', 'aiGenerations']) {
+      if (db[name] === undefined) db[name] = name === 'settings' ? {} : [];
+    }
+    return db;
+  } catch (error) {
+    throw new Error(`Database file could not be read: ${error.message}`);
+  }
+}
+let db = readDatabase();
+
+function writeDatabase() {
+  const temporary = `${DB_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(temporary, JSON.stringify(db, null, 2));
+  fs.renameSync(temporary, DB_FILE);
+}
+
+function normalizeText(value, max = 2000) {
+  return String(value ?? '').trim().slice(0, max);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+function safeJson(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+}
+
+function send(res, status, payload, headers = {}) {
+  const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  res.writeHead(status, {
+    'content-type': typeof payload === 'string' ? 'text/html; charset=utf-8' : 'application/json; charset=utf-8',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    ...headers,
+  });
+  res.end(body);
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_JSON_BYTES) {
+        reject(Object.assign(new Error('Request is too large.'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); }
+      catch { reject(Object.assign(new Error('Request body must be valid JSON.'), { status: 400 })); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function readRaw(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(Object.assign(new Error('Video file is larger than the 70 MB upload limit.'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+function publicSettings() {
+  const { brandName, companyIntro, contactEmail, whatsapp, siteUrl, defaultSeoTitle, defaultSeoDescription } = db.settings;
+  return { brandName, companyIntro, contactEmail, whatsapp, siteUrl, defaultSeoTitle, defaultSeoDescription };
+}
+
+function siteUrl() {
+  return String(db.settings?.siteUrl || DEFAULT_SITE_URL).replace(/\/$/, '');
+}
+
+function adminForEnv() {
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!username || !password) return null;
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
+  let admin = db.admins.find((entry) => entry.username === username);
+  if (!admin) {
+    admin = { id: uid(), username, salt, passwordHash, createdAt: now() };
+    db.admins.push(admin);
+  } else {
+    admin.salt = salt;
+    admin.passwordHash = passwordHash;
+  }
+  writeDatabase();
+  return admin;
+}
+const configuredAdmin = adminForEnv();
+
+function getCookie(req, name) {
+  const cookie = req.headers.cookie || '';
+  const part = cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith(`${name}=`));
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : '';
+}
+
+function requireAdmin(req, res) {
+  const token = getCookie(req, 'wder_session');
+  const record = sessions.get(token);
+  if (!record || record.expiresAt < Date.now()) {
+    if (token) sessions.delete(token);
+    send(res, 401, { error: 'Please sign in to continue.' });
+    return false;
+  }
+  record.expiresAt = Date.now() + SESSION_TTL_MS;
+  return true;
+}
+
+function slugify(value) {
+  return String(value || 'item').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'item';
+}
+
+function stripAdminData(data) {
+  const copy = structuredClone(data);
+  copy.admins = copy.admins.map(({ id, username, createdAt }) => ({ id, username, createdAt }));
+  return copy;
+}
+
+function summarizeDashboard() {
+  const sourceCounts = {};
+  for (const inquiry of db.inquiries) {
+    const source = inquiry.sourceVideoTitle || inquiry.sourcePage || '/contact';
+    sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+  }
+  return {
+    totalInquiries: db.inquiries.length,
+    newInquiries: db.inquiries.filter((item) => item.status === 'new').length,
+    followUp: db.inquiries.filter((item) => item.status === 'follow_up').length,
+    quoted: db.inquiries.filter((item) => item.status === 'quoted').length,
+    won: db.inquiries.filter((item) => item.status === 'won').length,
+    invalid: db.inquiries.filter((item) => item.status === 'invalid').length,
+    sourceCounts,
+  };
+}
+
+async function sendInquiryEmail(inquiry) {
+  const apiKey = process.env.EMAIL_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  const to = db.settings.contactEmail;
+  if (!apiKey || !from || !to || to === 'To be provided') {
+    return { status: 'not_sent', note: 'Email notification is not configured. The inquiry was saved.' };
+  }
+  try {
+    const response = await fetch(process.env.EMAIL_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: `New website inquiry from ${inquiry.company}`,
+        html: `<h2>New WDER website inquiry</h2><p><b>Name:</b> ${escapeHtml(inquiry.name)}</p><p><b>Company:</b> ${escapeHtml(inquiry.company)}</p><p><b>Email:</b> ${escapeHtml(inquiry.email || 'Not provided')}</p><p><b>WhatsApp:</b> ${escapeHtml(inquiry.whatsapp || 'Not provided')}</p><p><b>Country:</b> ${escapeHtml(inquiry.country)}</p><p><b>Product:</b> ${escapeHtml(inquiry.productName || 'Not specified')}</p><p><b>Quantity:</b> ${escapeHtml(inquiry.quantity)}</p><p><b>Need:</b> ${escapeHtml(inquiry.message).replace(/\n/g, '<br>')}</p><p><b>Source:</b> ${escapeHtml(inquiry.sourcePage)} ${escapeHtml(inquiry.sourceVideoTitle || '')}</p>`,
+      }),
+    });
+    if (!response.ok) return { status: 'failed', note: 'Email provider did not accept the notification. The inquiry was saved.' };
+    return { status: 'sent', note: 'Email notification sent.' };
+  } catch {
+    return { status: 'failed', note: 'Email notification could not be sent. The inquiry was saved.' };
+  }
+}
+
+function aiPrompt(kind, input) {
+  const product = db.products.find((item) => item.id === input.productId);
+  const facts = product ? {
+    name: product.name, model: product.model, series: product.series,
+    specifications: product.specifications, catalogPriceUsd: product.priceUsd,
+    application: product.application, customization: product.customization, moq: product.moq,
+  } : null;
+  const common = `You write accurate English B2B fitness equipment website content for WDER Fitness Equipment. Use only the supplied facts. Never invent certifications, factory details, customer stories, performance claims, prices, stock, delivery dates, dimensions, materials, MOQ, warranty, or shipping terms. If information is missing, say "To be confirmed". Use short, clear copy for international business buyers. Return one JSON object only.\nKnown site details: ${JSON.stringify({ brand: db.settings.brandName, companyIntro: db.settings.companyIntro, product: facts })}`;
+  const prompts = {
+    product: 'Return JSON with keys description, seoTitle, seoDescription. Write a concise factual product description, title and meta description for the selected product.',
+    video: 'Return JSON with keys title, theme, buyer, script, storyboard, captions, transcript, summary, keyPoints, faqs. The storyboard must be an array of objects with scene, visual and duration. FAQs must be an array of question and answer objects. Do not claim a real video was generated.',
+    article: 'Return JSON with keys title, excerpt, body, seoTitle, seoDescription. Write a useful buyer guide grounded in the supplied facts and generic procurement questions. Do not imply WDER has credentials or experience that are not supplied.',
+    faq: 'Return JSON with keys question, answer, seoTitle, seoDescription. Answer one buyer question using only supplied facts.',
+    seo: 'Return JSON with keys seoTitle and seoDescription for the selected product. Keep both accurate and concise.',
+  };
+  return `${common}\nContent type: ${kind}\nTopic or direction: ${normalizeText(input.topic, 1200)}\nRequested title: ${normalizeText(input.title, 180)}\n${prompts[kind] || prompts.article}`;
+}
+
+async function generateWithOpenAI(kind, input) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw Object.assign(new Error('AI is not configured. Set OPENAI_API_KEY in .env.local to enable generation.'), { status: 503 });
+  const response = await fetch(process.env.OPENAI_API_URL || 'https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+      instructions: 'Follow the request exactly. Return valid JSON. Never add unsupported business claims.',
+      input: aiPrompt(kind, input),
+      text: { format: { type: 'json_object' } },
+    }),
+  });
+  if (!response.ok) throw Object.assign(new Error('The AI provider could not complete this request. Check the model configuration and try again.'), { status: 502 });
+  const data = await response.json();
+  const output = data.output_text || (data.output || []).flatMap((item) => item.content || []).map((item) => item.text || '').join('\n');
+  if (!output) throw Object.assign(new Error('The AI provider returned no content.'), { status: 502 });
+  let parsed;
+  try { parsed = JSON.parse(output); }
+  catch { throw Object.assign(new Error('The AI provider returned content that was not valid JSON. Nothing was saved.'), { status: 502 }); }
+  return parsed;
+}
+
+function publicData() {
+  return {
+    settings: publicSettings(),
+    products: db.products.filter((item) => item.status === 'published'),
+    videos: db.videos.filter((item) => item.status === 'published'),
+    articles: db.articles.filter((item) => item.status === 'published'),
+    cases: db.cases.filter((item) => item.status === 'published'),
+    faqs: db.faqs.filter((item) => item.status === 'published'),
+  };
+}
+
+function asMoney(value) {
+  return `$${Number(value || 0).toLocaleString('en-US')} USD`;
+}
+
+function pageSeoFor(pathname, data) {
+  let title = data.settings.defaultSeoTitle;
+  let description = data.settings.defaultSeoDescription;
+  let schema = [];
+  const product = data.products.find((item) => item.slug === pathname.split('/')[2]);
+  const video = data.videos.find((item) => item.slug === pathname.split('/')[2]);
+  const article = data.articles.find((item) => item.slug === pathname.split('/')[2]);
+  const org = {
+    '@context': 'https://schema.org', '@type': 'Organization',
+    name: data.settings.brandName,
+    url: siteUrl(),
+    description: data.settings.companyIntro,
+  };
+  if (data.settings.contactEmail && data.settings.contactEmail !== 'To be provided') org.email = data.settings.contactEmail;
+  if (data.settings.whatsapp && data.settings.whatsapp !== 'To be provided') org.contactPoint = { '@type': 'ContactPoint', contactType: 'sales', telephone: data.settings.whatsapp };
+  schema.push(org);
+  if (product) {
+    title = product.seoTitle || `${product.name} ${product.model} | ${data.settings.brandName}`;
+    description = product.seoDescription || product.description;
+    schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${product.name} ${product.model}`, sku: product.model, description: product.description, category: product.category, brand: { '@type': 'Brand', name: data.settings.brandName }, image: product.image ? `${siteUrl()}${product.image}` : undefined });
+  } else if (video) {
+    title = video.seoTitle || `${video.title} | ${data.settings.brandName}`;
+    description = video.seoDescription || video.summary;
+    schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: video.title, description: video.summary, transcript: video.transcript || video.script, ...(video.videoUrl ? { contentUrl: `${siteUrl()}${video.videoUrl}` } : {}), ...(video.posterUrl ? { thumbnailUrl: `${siteUrl()}${video.posterUrl}` } : {}), ...(video.durationSeconds ? { duration: `PT${Number(video.durationSeconds)}S` } : {}), ...(video.createdAt ? { uploadDate: video.createdAt } : {}) });
+    if (video.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: video.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
+  } else if (article) {
+    title = article.seoTitle || `${article.title} | ${data.settings.brandName}`;
+    description = article.seoDescription || article.excerpt;
+    schema.push({ '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.excerpt, author: { '@type': 'Organization', name: data.settings.brandName } });
+  } else if (pathname === '/cases') {
+    title = 'Gym Equipment Space References & Case Galleries | WDER';
+    description = 'Browse commercial gym and training-space photo galleries. Request model and project details directly from WDER.';
+  } else if (pathname.startsWith('/cases/')) {
+    const slug = pathname.split('/')[2];
+    const caseItem = data.cases.find((item) => item.slug === slug) || projectPhotoCases().find((item) => item.slug === slug && !isImportedGymCase(item));
+    if (caseItem) {
+      title = caseItem.seoTitle || `${caseItem.title} | ${data.settings.brandName}`;
+      description = caseItem.seoDescription || caseItem.excerpt;
+      schema.push({ '@context': 'https://schema.org', '@type': 'Article', headline: caseItem.title, description: caseItem.excerpt, author: { '@type': 'Organization', name: data.settings.brandName } });
+    }
+  } else if (pathname.startsWith('/products')) {
+    title = 'Commercial Fitness Equipment Catalog | WDER';
+    description = 'Browse WDER commercial fitness equipment by series, model and product type. See catalog specifications and reference USD prices, then request a project quote.';
+  } else if (pathname.startsWith('/videos')) {
+    title = 'Fitness Equipment Videos and Buyer Guides | WDER';
+    description = 'Watch practical equipment and project planning videos. Each landing page includes a transcript, product details, FAQs and an inquiry form.';
+  } else if (pathname === '/solutions') {
+    title = 'Equipment Planning for Commercial Fitness Projects | WDER';
+    description = 'Explore equipment considerations for gyms, studios and hospitality fitness spaces. Confirm product suitability and project terms through inquiry.';
+  } else if (pathname.startsWith('/insights')) {
+    title = 'Fitness Equipment Buyer Guides | WDER';
+    description = 'Clear answers to common commercial fitness equipment sourcing questions, based on information available on the WDER site.';
+  } else if (pathname === '/faq') {
+    title = 'Commercial Fitness Equipment FAQ | WDER';
+    description = 'Answers on WDER product categories, factory profile, OEM support, catalog references and B2B project inquiries.';
+    schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: data.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
+  } else if (pathname === '/about') {
+    title = 'About WDER Fitness Equipment';
+    description = 'Learn about WDER Fitness Equipment, its commercial product range, factory profile, OEM support and export preparation for B2B buyers.';
+  } else if (pathname.startsWith('/solutions/')) {
+    const solutionTitles = {
+      'commercial-gyms': ['Commercial Gym Equipment Planning | WDER', 'Plan strength, cardio, free-weight and functional training zones for a commercial gym project with WDER equipment sourcing support.'],
+      'training-studios': ['Equipment for Training Studios | WDER', 'Review commercial equipment options for studios and training facilities, then confirm the models and order details for your project.'],
+      'importers-distributors': ['Gym Equipment for Importers & Distributors | WDER', 'Explore model ranges, private-label topics and export packing considerations for gym equipment sourcing with WDER.'],
+      'hospitality-projects': ['Hotel Gym Equipment Projects | WDER', 'Share your hotel or hospitality fitness project requirements and review equipment categories with WDER.'],
+    };
+    const route = pathname.split('/')[2];
+    if (solutionTitles[route]) [title, description] = solutionTitles[route];
+  } else if (pathname === '/contact' || pathname === '/inquiry') {
+    title = 'Request a Fitness Equipment Quote | WDER';
+    description = 'Send WDER your company, destination country, product and quantity requirements to request a project quotation.';
+  } else if (pathname.startsWith('/zh')) {
+    title = 'WDER Fitness Equipment | 中文内容待补充';
+    description = 'WDER 中文页面结构已预留。请查看英文产品目录并确认项目需求。';
+  }
+  return { title, description, schema };
+}
+
+function productCard(product) {
+  return `<article class="product-card"><a class="product-image" href="/products/${escapeHtml(product.slug)}" aria-label="View ${escapeHtml(product.name)} ${escapeHtml(product.model)}"><img src="${escapeHtml(product.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(product.name)} ${escapeHtml(product.model)}" loading="lazy"></a><div class="product-card-copy"><div class="product-card-top"><span>${escapeHtml(product.series)} series</span><span>${escapeHtml(product.category)}</span></div><h3><a href="/products/${escapeHtml(product.slug)}">${escapeHtml(product.name)}</a></h3><p class="model">Model ${escapeHtml(product.model)}</p><div class="product-price">${asMoney(product.priceUsd)} <small>catalog reference</small></div><a class="text-link" href="/products/${escapeHtml(product.slug)}">View specifications <span>↗</span></a></div></article>`;
+}
+
+function seriesTile(series, index, products) {
+  const product = products.find((item) => item.series === series);
+  const image = product?.image || '/assets/illustrative-gym.png';
+  const alt = product ? `${product.name} model ${product.model}` : `${series} series equipment`;
+  const href = `/products?series=${encodeURIComponent(series)}`;
+  return `<a class="series-tile series-tile-${index + 1}" href="${escapeHtml(href)}"><span class="series-visual"><img src="${escapeHtml(image)}" alt="${escapeHtml(alt)}" loading="lazy"></span><span class="series-index">0${index + 1}</span><span class="series-arrow" aria-hidden="true">↗</span><span class="series-copy"><strong>${escapeHtml(series)}</strong><small>${product ? `Featured model ${escapeHtml(product.model)}` : 'Explore series'}</small></span></a>`;
+}
+
+function faqItems(faqs) {
+  if (!faqs?.length) return '<p class="muted">No published answers yet. Contact us with your question.</p>';
+  return `<div class="faq-list">${faqs.map((item) => `<details class="faq-item"><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join('')}</div>`;
+}
+
+function inquiryForm(data, params = {}) {
+  const selectedProduct = params.productId || '';
+  const selectedVideo = params.videoId || '';
+  const products = data.products.map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === selectedProduct ? 'selected' : ''}>${escapeHtml(item.model)} · ${escapeHtml(item.name)}</option>`).join('');
+  return `<section class="inquiry-panel" id="inquiry"><div class="inquiry-copy"><span class="section-overline">PROJECT INQUIRY</span><h2>Tell us what your project needs.</h2><p>Share the product and target quantity. We will use your notes to understand what needs confirmation for a project quote.</p><div class="contact-lines"><div><span>Email</span><b>${escapeHtml(data.settings.contactEmail || 'To be provided')}</b></div><div><span>WhatsApp</span><b>${escapeHtml(data.settings.whatsapp || 'To be provided')}</b></div></div></div><form class="inquiry-form" data-form="public-inquiry"><input type="hidden" name="sourcePage" value="${escapeHtml(params.sourcePage || '')}"><input type="hidden" name="sourceVideoId" value="${escapeHtml(selectedVideo)}"><label>Name<input name="name" autocomplete="name" required maxlength="100" placeholder="Your name"></label><label>Company<input name="company" autocomplete="organization" required maxlength="160" placeholder="Company name"></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="200" placeholder="name@company.com"></label><label>WhatsApp<input name="whatsapp" autocomplete="tel" maxlength="80" placeholder="Country code + number"></label><p class="form-hint full-span">Provide at least one contact method, email or WhatsApp.</p><label>Country<input name="country" autocomplete="country-name" required maxlength="120" placeholder="Country / region"></label><label>Product<select name="productId"><option value="">Select a product</option>${products}</select></label><label>Quantity<input name="quantity" required maxlength="100" placeholder="For example, 2 units"></label><label class="full-span">Project requirements<textarea name="message" rows="4" maxlength="4000" required placeholder="Tell us about the application, configuration or questions to confirm."></textarea></label><button class="button button-dark full-span" type="submit">Send inquiry <span>↗</span></button><p class="form-response full-span" aria-live="polite"></p><p class="form-hint full-span">Submitting this form saves your inquiry for the WDER team. Email notification may not be configured yet.</p></form></section>`;
+}
+
+function homeVideoCard(video) {
+  const videoHref = `/videos/${video.slug}`;
+  const media = video.videoUrl
+    ? `<video controls playsinline preload="metadata" poster="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" src="${escapeHtml(video.videoUrl)}">Video playback is unavailable in this browser.</video>`
+    : `<a class="home-video-placeholder" href="${escapeHtml(videoHref)}" aria-label="Open video page for ${escapeHtml(video.title)}"><img src="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" alt="${escapeHtml(video.posterAlt || 'Illustrative training-space image used as a labeled video placeholder')}"><span class="home-video-play" aria-hidden="true">▶</span></a>`;
+  const badge = video.videoUrl
+    ? '<span class="home-video-badge">WATCH VIDEO</span>'
+    : `<span class="home-video-badge">${video.isDemo ? 'DEMO · NO VIDEO FILE' : 'VIDEO FILE TO BE UPLOADED'}</span>`;
+  return `<article class="home-video-card"><div class="home-video-media">${media}${badge}</div><div class="home-video-card-copy"><span class="home-video-kind">${video.isDemo ? 'DEMO CONTENT' : 'WDER VIDEO'}</span><h3><a href="${escapeHtml(videoHref)}">${escapeHtml(video.title)}</a></h3><p>${escapeHtml(video.summary || 'Video summary to be added.')}</p><a class="home-video-link" href="${escapeHtml(videoHref)}">View transcript & details <span>↗</span></a></div></article>`;
+}
+
+function homeVideosSection(videos) {
+  const content = videos.length
+    ? `<div class="home-video-grid count-${videos.length}">${videos.map(homeVideoCard).join('')}</div>`
+    : `<div class="home-video-empty"><strong>No published videos yet.</strong><p>New uploads will appear here after they are reviewed and published.</p><a href="/videos">Open video library <span>↗</span></a></div>`;
+  return `<section class="home-video-section"><div class="home-video-inner"><div class="home-video-heading"><div><span class="section-overline">LATEST VIDEO UPDATES</span><h2>New from WDER.</h2><p>New videos published from the operations workspace appear here automatically.</p></div><a class="text-link" href="/videos">Browse video library <span>↗</span></a></div>${content}</div></section>`;
+}
+
+function projectPhotoCases() {
+  return [
+    {
+      slug: 'product-exhibition-hall', title: 'Product exhibition hall', category: 'Product exhibition hall',
+      image: '/assets/cases/syt/product-exhibition-hall-cover.jpg', alt: 'A large product exhibition hall with rows of cardio and strength machines along a central aisle.',
+      images: ['/assets/cases/syt/product-exhibition-hall-01.jpg', '/assets/cases/syt/product-exhibition-hall-02.jpg', '/assets/cases/syt/product-exhibition-hall-03.jpg'],
+      excerpt: 'A product exhibition space with cardio and strength equipment arranged along a broad central aisle.',
+      body: 'The photos show a dedicated equipment exhibition space with multiple product categories arranged for viewing. They provide a visual reference for equipment presentation and floor organization.\n\nExact model lists, specifications and project terms should be confirmed for each inquiry.',
+    },
+    {
+      slug: 'gym-case-04', title: 'Gym case 04', category: 'Commercial gym',
+      image: '/assets/cases/syt/customer-gym-case-4-cover.jpg', alt: 'A modern gym floor with strength machines, open walkways and mirrored walls.',
+      images: ['/assets/cases/syt/customer-gym-case-4-01.jpg', '/assets/cases/syt/customer-gym-case-4-02.jpg', '/assets/cases/syt/customer-gym-case-4-03.jpg', '/assets/cases/syt/customer-gym-case-4-04.jpg'],
+      excerpt: 'A modern training room arranged with strength machines across an open floor.',
+      body: 'The photo set shows strength equipment arranged across a commercial training floor, with clear walkways between training stations.\n\nCustomer identity, location, model list and project terms are not stated. Share the room dimensions and intended equipment mix to discuss a comparable setup.',
+    },
+    {
+      slug: 'gym-case-03', title: 'Gym case 03', category: 'Commercial gym',
+      image: '/assets/cases/syt/customer-gym-case-3-cover.jpg', alt: 'A gym floor with green and black strength machines arranged in training zones.',
+      images: ['/assets/cases/syt/customer-gym-case-3-01.jpg', '/assets/cases/syt/customer-gym-case-3-02.jpg', '/assets/cases/syt/customer-gym-case-3-03.jpg', '/assets/cases/syt/customer-gym-case-3-04.jpg'],
+      excerpt: 'A strength training floor featuring green and black equipment across several training zones.',
+      body: 'The photos show a gym floor with green and black strength stations, benches and open circulation space.\n\nCustomer identity, location, model list and project terms are not stated. Contact WDER with your available floor area and product requirements for a project discussion.',
+    },
+    {
+      slug: 'gym-case-02', title: 'Gym case 02', category: 'Commercial gym',
+      image: '/assets/cases/syt/customer-gym-case-2-cover.jpg', alt: 'A bright gym with cable stations, benches and strength equipment arranged in rows.',
+      images: ['/assets/cases/syt/customer-gym-case-2-01.jpg', '/assets/cases/syt/customer-gym-case-2-02.jpg', '/assets/cases/syt/customer-gym-case-2-03.jpg'],
+      excerpt: 'A bright training room with cable stations, benches and strength equipment arranged in rows.',
+      body: 'The photo set shows a gym floor with cable stations, benches and strength equipment positioned across the room.\n\nCustomer identity, location, model list and project terms are not stated. Share your project brief to confirm suitable models and quantities.',
+    },
+    {
+      slug: 'gym-case-01', title: 'Gym case 01', category: 'Commercial gym',
+      image: '/assets/cases/syt/customer-gym-case-cover.jpg', alt: 'A strength training room with racks, plate-loaded equipment and benches.',
+      images: ['/assets/cases/syt/customer-gym-case-01.jpg', '/assets/cases/syt/customer-gym-case-02.jpg', '/assets/cases/syt/customer-gym-case-03.jpg'],
+      excerpt: 'A strength training room with racks, plate-loaded equipment and benches.',
+      body: 'The photos show a strength-focused gym floor with racks, plate-loaded equipment and benches.\n\nCustomer identity, location, model list and project terms are not stated. Use the inquiry form to share the space and equipment details you need confirmed.',
+    },
+    {
+      slug: 'commercial-strength-floor', title: 'Commercial strength floor', category: 'Commercial gym',
+      image: '/assets/cases/echo-strength-floor.jpg', alt: 'A commercial strength floor with a rack, benches and cardio equipment.',
+      excerpt: 'A commercial training floor combining rack stations, benches and cardio equipment in one space.',
+      body: 'This space reference shows a training floor with a multi-station rack, benches, plate storage and cardio equipment. It offers a visual starting point for planning strength and cardio areas together.\n\nFor a similar project, confirm the available floor area, equipment list, quantities and destination before selecting models or finalizing a layout.',
+    },
+    {
+      slug: 'home-gym-layout', title: 'Home gym layout', category: 'Home gym',
+      image: '/assets/cases/gmwd-home-gym-wide.jpg', alt: 'A home gym with strength machines arranged around an open training area.',
+      excerpt: 'A home training room with several strength stations arranged around an open central area.',
+      body: 'This space reference shows multiple strength stations arranged around an open training area. Room dimensions, access paths and the intended equipment mix are important when planning a similar space.\n\nProduct models, quantities and project terms depend on the requirements provided for each inquiry.',
+    },
+    {
+      slug: 'strength-room-setup', title: 'Strength room setup', category: 'Strength training room',
+      image: '/assets/cases/gmwd-home-gym-detail.jpg', alt: 'A strength training room with machines, benches and weight storage.',
+      excerpt: 'A strength room featuring training machines, benches and organized weight storage.',
+      body: 'This space reference includes strength machines, benches and weight storage. The equipment arrangement can help buyers think through training zones and circulation within a room.\n\nShare the room dimensions, intended use, model preferences and target quantities to discuss a comparable equipment list.',
+    },
+  ];
+}
+
+function isImportedGymCase(item) {
+  return item?.slug === 'product-exhibition-hall' || /^gym-case-0[1-4]$/.test(item?.slug || '');
+}
+
+function ensureImportedCaseRecords() {
+  if (!Array.isArray(db.migrations)) db.migrations = [];
+  const migrationName = 'syt-gym-case-gallery-v1';
+  if (db.migrations.includes(migrationName)) return;
+  const existing = new Set(db.cases.map((item) => item.slug));
+  for (const item of projectPhotoCases().filter(isImportedGymCase)) {
+    if (existing.has(item.slug)) continue;
+    db.cases.push({ ...item, id: `imported-${item.slug}`, status: 'published', isDemo: false, createdAt: now() });
+  }
+  db.migrations.push(migrationName);
+  writeDatabase();
+}
+
+function projectPhotoCasePage(item) {
+  const paragraphs = item.body.split(/\n\n+/).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('');
+  const projectFacts = [
+    ['Country', item.country],
+    ['City', item.city && item.city !== item.country ? item.city : ''],
+    ['Project size', item.projectSize],
+    ['Facility type', item.clientType],
+  ].filter(([, value]) => value && value !== 'To be confirmed');
+  const factMarkup = projectFacts.length ? `<dl class="case-facts">${projectFacts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : '';
+  const gallery = (item.images || []).length ? `<section class="project-photo-gallery"><div class="section-heading"><div><span class="section-overline">PHOTO GALLERY</span><h2>Views of the space.</h2></div></div><div class="project-photo-gallery-grid">${item.images.map((src, index) => `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(item.title)} photo ${index + 1}" loading="lazy"><figcaption>Photo ${String(index + 1).padStart(2, '0')}</figcaption></figure>`).join('')}</div></section>` : '';
+  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/cases">Project cases</a><span>/</span><span>${escapeHtml(item.title)}</span></div><article class="project-photo-detail"><figure class="project-photo-detail-image"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}"><figcaption>${escapeHtml(item.imageCaption || 'Project space reference')}</figcaption></figure><div class="project-photo-detail-copy"><span class="section-overline">${escapeHtml(item.category)} · PROJECT REFERENCE</span><h1>${escapeHtml(item.title)}</h1><p class="project-photo-excerpt">${escapeHtml(item.excerpt)}</p>${factMarkup}<div class="article-body">${paragraphs}</div><div class="project-photo-actions"><a class="button button-dark" href="/inquiry?sourcePage=${encodeURIComponent(`/cases/${item.slug}`)}">Ask about a similar setup <span>↗</span></a><a class="text-link" href="/products">Explore the product catalog <span>↗</span></a></div></div></article>${gallery}</main>`;
+}
+
+function homeProjectGallerySection(data) {
+  const existingCases = data.cases.filter((item) => item.image && item.sourceSite !== 'wderfitness.com');
+  const wderFeatured = data.cases.filter((item) => item.image && item.sourceSite === 'wderfitness.com' && item.featuredOnHome);
+  const photos = [...existingCases, ...projectPhotoCases().filter((item) => !isImportedGymCase(item)), ...wderFeatured].slice(0, 12);
+  return `<section class="home-project-gallery"><div class="home-project-inner"><div class="home-project-heading"><div><span class="section-overline">COMMERCIAL GYM PROJECT REFERENCES</span><h2>Explore the space and equipment plan.</h2><p>Review hotel, club and training-space examples. Concept visuals are identified on their project pages.</p></div></div><div class="home-project-grid">${photos.map((photo, index) => `<a class="home-project-card" href="/cases/${escapeHtml(photo.slug)}" aria-label="View ${escapeHtml(photo.title)} details"><span class="home-project-image"><img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.alt)}" loading="lazy"><span class="home-project-index">0${index + 1}</span></span><span class="home-project-copy"><span class="section-overline">${escapeHtml(photo.category)}</span><strong>${escapeHtml(photo.title)}</strong><span class="home-project-card-action">View details <span aria-hidden="true">↗</span></span></span></a>`).join('')}</div></div></section>`;
+}
+
+function homePage(data) {
+  const products = data.products.slice(0, 4);
+  const videos = [...data.videos].sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 3);
+  const series = [...new Set(data.products.map((item) => item.series))];
+  return `<main><section class="hero hero-splash"><div class="hero-media"><img src="/assets/illustrative-gym.png" alt="Illustrative commercial strength training space" fetchpriority="high"><span class="image-caption">Illustrative training-space image</span></div><div class="hero-copy"><div class="hero-rule"></div><h1>Strength equipment.<br>For serious spaces.</h1><p>WDER supplies commercial strength equipment, free weights and gym packages for brands, distributors and gym projects. Explore catalog models, then share your requirements for an OEM or equipment quotation.</p><div class="hero-actions"><a class="button button-dark" href="/products">Explore the catalog <span>↗</span></a><a class="button button-quiet" href="/inquiry">Talk through a project</a></div><div class="hero-facts"><span>Commercial strength</span><i></i><span>Free weights</span><i></i><span>Gym packages</span></div></div></section><section class="section series-section"><div class="section-heading"><div><span class="section-overline">PRODUCT RANGE</span><h2>Explore by series.</h2></div><a class="text-link" href="/products">Browse every model <span>↗</span></a></div><div class="series-grid">${series.map((s, index) => seriesTile(s, index, data.products)).join('')}</div></section><section class="section buyer-section"><div class="buyer-intro"><span class="section-overline">BUILT FOR B2B BUYERS</span><h2>One catalog.<br>Many kinds of projects.</h2><p>WDER's published buyer scope includes distributors, importers, gym operators and private-label fitness brands. Product selection and project terms are confirmed around each inquiry.</p></div><div class="buyer-list"><a href="/solutions/commercial-gyms"><span>01</span><div><h3>Commercial gyms & health clubs</h3><p>Review strength, cardio, free-weight and functional training needs for your floor.</p></div><b>↗</b></a><a href="/solutions/training-studios"><span>02</span><div><h3>Studios & training facilities</h3><p>Compare equipment categories with your space and training format.</p></div><b>↗</b></a><a href="/solutions/importers-distributors"><span>03</span><div><h3>Importers & distributors</h3><p>Explore models, private-label topics and export packing requirements.</p></div><b>↗</b></a><a href="/solutions/hospitality-projects"><span>04</span><div><h3>Hotels & fitness projects</h3><p>Share the project type, product categories and target quantities.</p></div><b>↗</b></a></div></section><section class="section home-company-strip"><div><span class="section-overline">ABOUT WDER</span><h2>Factory profile and project support.</h2><p>WDER's published company profile describes a manufacturing base in Ningjin, Dezhou, Shandong, China, with OEM/ODM service, quality inspection and export packing support. Its public site reports a 7,000 m² factory, 200+ employees and exports to 80+ countries.</p><a class="text-link" href="/about">Read the company profile <span>↗</span></a></div><div class="home-company-metrics"><div><strong>7,000 m²</strong><span>Factory area reported by WDER</span></div><div><strong>200+</strong><span>Employees reported by WDER</span></div><div><strong>80+</strong><span>Export countries reported by WDER</span></div></div></section><section class="featured-section"><div class="section-heading"><div><span class="section-overline">FROM THE CATALOG</span><h2>Start with a few models.</h2></div><a class="text-link" href="/products">View the full catalog <span>↗</span></a></div><div class="product-grid">${products.map(productCard).join('')}</div><p class="catalog-note">Prices are catalog references in USD. Confirm the current quote, freight, MOQ and order terms before purchase.</p></section>${homeProjectGallerySection(data)}${homeVideosSection(videos)}<section class="quote-band"><div><span class="section-overline">NEXT STEP</span><h2>Have a model in mind?</h2><p>Send WDER your product list, quantities and destination country.</p></div><a class="button button-light" href="/inquiry">Request a project quote <span>↗</span></a></section></main>`;
+}
+
+function productsPage(data, url) {
+  const query = (url.searchParams.get('q') || '').toLowerCase();
+  const series = url.searchParams.get('series') || '';
+  let products = data.products.filter((item) => !series || item.series === series);
+  if (query) products = products.filter((item) => `${item.name} ${item.model} ${item.series} ${item.category}`.toLowerCase().includes(query));
+  const visible = products.slice(0, 72);
+  const seriesOptions = [...new Set(data.products.map((item) => item.series))].map((s) => `<option value="${escapeHtml(s)}" ${series === s ? 'selected' : ''}>${escapeHtml(s)} series</option>`).join('');
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Products</span></div><span class="section-overline">WDER PRODUCT CATALOG</span><h1>Find the right model for your project.</h1><p>Browse 335 models across the W1, W2, W3, W4 and W5 series. Product details and catalog prices are shown as supplied. Final terms require confirmation.</p><div class="catalog-count"><strong>335</strong><span>models from the supplied priced catalog</span></div></section><form class="catalog-toolbar" action="/products"><label class="search-field"><span>Search by model or product type</span><input name="q" value="${escapeHtml(query)}" placeholder="Try WDER-W1-001 or Smith"></label><label><span>Series</span><select name="series"><option value="">All series</option>${seriesOptions}</select></label><button class="button button-dark" type="submit">Search</button></form><div class="catalog-results-head"><p><strong>${products.length}</strong> matching models</p><span>Catalog price USD · project terms to confirm</span></div>${visible.length ? `<div class="product-grid catalog-grid">${visible.map(productCard).join('')}</div>` : '<div class="empty-state"><h2>No models match this search.</h2><p>Try a model number, product type or another series.</p><a class="button button-dark" href="/products">Clear filters</a></div>'}${products.length > visible.length ? `<p class="catalog-more">Showing the first ${visible.length} matches. Narrow the search to view a specific model.</p>` : ''}<section class="catalog-help"><div><span class="section-overline">NEED HELP WITH A LIST?</span><h2>Send the models and quantities together.</h2><p>Use the inquiry form to request a combined project quotation.</p></div><a class="button button-dark" href="/inquiry">Prepare an inquiry <span>↗</span></a></section></main>`;
+}
+
+function productDetailPage(product, data) {
+  if (!product) return notFoundPage();
+  const specRows = (product.specifications || []).map((spec) => {
+    const index = spec.indexOf(':');
+    const label = index >= 0 ? spec.slice(0, index).trim() : 'Specification';
+    const value = index >= 0 ? spec.slice(index + 1).trim() : spec;
+    return `<div class="spec-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
+  }).join('');
+  const related = data.products.filter((item) => item.series === product.series && item.id !== product.id).slice(0, 4);
+  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/products">Products</a><span>/</span><span>${escapeHtml(product.model)}</span></div><section class="product-detail"><div class="product-detail-image"><img src="${escapeHtml(product.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(product.name)} model ${escapeHtml(product.model)}" fetchpriority="high"><span>Catalog image · model ${escapeHtml(product.model)}</span></div><div class="product-detail-copy"><span class="section-overline">${escapeHtml(product.series)} SERIES · MODEL ${escapeHtml(product.model)}</span><h1>${escapeHtml(product.name)}</h1><p class="product-zh">${escapeHtml(product.nameZh || '')}</p><p class="detail-description">${escapeHtml(product.description)}</p><div class="price-box"><span>Catalog price reference</span><strong>${asMoney(product.priceUsd)}</strong><small>Shown as supplied in the product catalog. Current quote and order terms need confirmation.</small></div><div class="detail-actions"><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Request a quote <span>↗</span></a><a class="button button-quiet" href="/contact">Ask a product question</a></div><p class="detail-disclaimer">MOQ, stock, price validity, freight, delivery lead time and customization are not stated here. Please confirm them for your order.</p></div></section><section class="detail-data"><div><span class="section-overline">PRODUCT DETAILS</span><h2>Specifications from the catalog.</h2><dl class="spec-list">${specRows || `<div class="spec-row"><dt>Specifications</dt><dd>${pending}</dd></div>`}</dl></div><div class="detail-side"><h3>Project details</h3><div class="spec-row"><dt>Application</dt><dd>${escapeHtml(product.application || pending)}</dd></div><div class="spec-row"><dt>Customization</dt><dd>${escapeHtml(product.customization || pending)}</dd></div><div class="spec-row"><dt>MOQ</dt><dd>${escapeHtml(product.moq || pending)}</dd></div><div class="spec-row"><dt>Catalog source</dt><dd>WDER supplied priced catalog, page ${escapeHtml(product.sourceCatalogPage)}</dd></div></div></section>${related.length ? `<section class="related-products"><div class="section-heading"><div><span class="section-overline">MORE FROM ${escapeHtml(product.series)}</span><h2>Related models.</h2></div><a class="text-link" href="/products?series=${encodeURIComponent(product.series)}">View the series <span>↗</span></a></div><div class="product-grid">${related.map(productCard).join('')}</div></section>` : ''}<section class="question-strip"><p>Need to confirm a specification or project quantity?</p><a class="text-link" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Include ${escapeHtml(product.model)} in an inquiry <span>↗</span></a></section></main>`;
+}
+
+function videosPage(data) {
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Video & guides</span></div><span class="section-overline">VIDEO & BUYER GUIDES</span><h1>Useful details for your next equipment decision.</h1><p>Every video page includes an English transcript, concise takeaways, linked products and questions buyers may want to confirm.</p></section>${data.videos.length ? `<div class="video-list">${data.videos.map((video) => `<article class="video-list-item"><a class="video-thumb" href="/videos/${escapeHtml(video.slug)}"><img src="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" alt="${escapeHtml(video.posterAlt || video.title)}">${video.videoUrl ? '<span class="play-mark">▶</span>' : '<span class="video-placeholder-tag">DEMO · NO VIDEO FILE</span>'}</a><div class="video-list-copy"><span class="section-overline">${video.isDemo ? 'DEMO CONTENT' : 'WDER BUYER GUIDE'}</span><h2><a href="/videos/${escapeHtml(video.slug)}">${escapeHtml(video.title)}</a></h2><p>${escapeHtml(video.summary)}</p><a class="text-link" href="/videos/${escapeHtml(video.slug)}">Open video landing page <span>↗</span></a></div></article>`).join('')}</div>` : '<div class="empty-state"><h2>No published videos yet.</h2><p>The team can add a video file or publish an approved AI script from the admin workspace.</p></div>'}</main>`;
+}
+
+function videoDetailPage(video, data) {
+  if (!video) return notFoundPage();
+  const product = data.products.find((item) => item.id === video.productId);
+  const media = video.videoUrl ? `<video class="video-player" controls playsinline preload="metadata" poster="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" src="${escapeHtml(video.videoUrl)}">Your browser does not support HTML video.</video>` : `<div class="video-demo-placeholder"><img src="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" alt="${escapeHtml(video.posterAlt || 'Illustrative commercial strength training space')}"><div><span class="placeholder-icon">▶</span><strong>Demo placeholder</strong><p>No video file has been uploaded for this landing page.</p></div></div>`;
+  const points = (video.keyPoints || []).map((point, index) => `<li><span>0${index + 1}</span>${escapeHtml(point)}</li>`).join('');
+  const faqs = video.faqs?.length ? video.faqs : data.faqs.slice(0, 3);
+  return `<main class="page-main video-detail-page"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/videos">Video & guides</a><span>/</span><span>${escapeHtml(video.title)}</span></div><section class="video-detail-heading"><span class="section-overline">${video.aiGenerated ? 'AI-GENERATED · REVIEWED' : (video.isDemo ? 'DEMO VIDEO LANDING PAGE' : 'WDER VIDEO GUIDE')}</span><h1>${escapeHtml(video.title)}</h1><p>${escapeHtml(video.summary)}</p></section><section class="video-detail-media">${media}</section><div class="video-reading-grid"><div class="video-main-copy"><section class="article-section"><span class="section-overline">KEY TAKEAWAYS</span><h2>What this guide covers.</h2><ul class="takeaway-list">${points}</ul></section><section class="article-section"><span class="section-overline">ENGLISH TRANSCRIPT</span><h2>Read the full text.</h2><div class="transcript-box"><p>${escapeHtml(video.transcript || video.script).replace(/\n\n/g, '</p><p>')}</p></div></section><section class="article-section"><span class="section-overline">BUYER QUESTIONS</span><h2>Answers grounded in current site information.</h2>${faqItems(faqs)}</section></div><aside class="video-sidebar"><div class="sidebar-panel"><span class="section-overline">RELATED PRODUCT</span>${product ? `<a class="sidebar-product-image" href="/products/${escapeHtml(product.slug)}"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)} ${escapeHtml(product.model)}"></a><h3><a href="/products/${escapeHtml(product.slug)}">${escapeHtml(product.name)}</a></h3><p>Model ${escapeHtml(product.model)} · ${escapeHtml(product.series)} series</p><strong>${asMoney(product.priceUsd)}</strong>` : '<p>Product association to be confirmed.</p>'}<a class="text-link" href="/products/${product ? escapeHtml(product.slug) : ''}">View product details <span>↗</span></a></div><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Ask about this product.</h3><p>Its model will be included with the inquiry.</p><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product?.slug || '')}&sourceVideo=${encodeURIComponent(video.id)}&sourcePage=${encodeURIComponent(`/videos/${video.slug}`)}">Request a quote <span>↗</span></a></div></aside></div>${inquiryForm(data, { productId: product?.id || '', videoId: video.id, sourcePage: `/videos/${video.slug}` })}</main>`;
+}
+
+function solutionsPage(slug) {
+  const solutions = {
+    'commercial-gyms': { title: 'Commercial gyms & health clubs', intro: 'Plan a balanced commercial training floor around strength machines, cardio, free weights and functional training, then confirm the model mix against your space and budget.', steps: ['Share the floor plan, intended users and training zones.', 'List the strength, cardio, free-weight and functional categories in scope.', 'Review model dimensions, configuration, quantities and quote terms before purchase.'] },
+    'training-studios': { title: 'Studios & training facilities', intro: 'Match equipment categories to the sessions your studio runs and the space available for training, storage and movement.', steps: ['Describe the training formats and equipment priorities.', 'Identify target models or categories and initial quantities.', 'Confirm dimensions, configuration, accessories and project terms.'] },
+    'importers-distributors': { title: 'Importers & distributors', intro: 'Review WDER product models and prepare a repeatable sourcing brief covering local market needs, OEM details and export preparation.', steps: ['Collect target models, quantities and destination country or port.', 'List logo, color, label and packaging requirements for review.', 'Confirm the current quotation, production inspection and shipment preparation details.'] },
+    'hospitality-projects': { title: 'Hotels & fitness projects', intro: 'Share the facility type and intended use so strength, cardio and free-weight options can be reviewed for a hotel or hospitality fitness area.', steps: ['Summarize the project stage, space and intended users.', 'List the equipment categories, models and target quantities.', 'Confirm product fit, delivery, installation preparation and commercial terms.'] },
+  };
+  const item = solutions[slug];
+  if (slug && !item) return notFoundPage();
+  if (!item) return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Solutions</span></div><span class="section-overline">PROJECT TYPES</span><h1>Plan equipment around the project.</h1><p>Start with intended use and available space, then confirm the models and order details that fit the brief.</p></section><div class="solution-grid">${Object.entries(solutions).map(([key, value], index) => `<a class="solution-card" href="/solutions/${key}"><span class="solution-index">0${index + 1}</span><h2>${escapeHtml(value.title)}</h2><p>${escapeHtml(value.intro)}</p><span class="text-link">Explore the checklist <span>↗</span></span></a>`).join('')}</div><section class="quote-band"><div><span class="section-overline">PROJECT DETAILS</span><h2>Have an equipment list?</h2><p>Send it with your target quantity and destination country.</p></div><a class="button button-light" href="/inquiry">Start an inquiry <span>↗</span></a></section></main>`;
+  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/solutions">Solutions</a><span>/</span><span>${escapeHtml(item.title)}</span></div><section class="page-intro solution-detail-intro"><span class="section-overline">PROJECT BUYER CHECKLIST</span><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(item.intro)}</p></section><section class="detail-data"><div><span class="section-overline">A CLEAR STARTING POINT</span><h2>Details to prepare.</h2><ol class="numbered-list">${item.steps.map((step, index) => `<li><span>0${index + 1}</span>${escapeHtml(step)}</li>`).join('')}</ol></div><div class="detail-side"><h3>What the site can confirm</h3><p>Product models, catalog specifications and catalog USD prices are shown where available.</p><h3>What still needs confirmation</h3><p>MOQ, stock, price validity, freight, lead time, installation and customization details.</p></div></section><div class="section-heading"><div><span class="section-overline">PRODUCT RANGE</span><h2>Review equipment models.</h2></div><a class="text-link" href="/products">Browse all products <span>↗</span></a></div><div class="product-grid">${db.products.filter((product) => product.status === 'published').slice(0, 4).map(productCard).join('')}</div>${inquiryForm(publicData(), { sourcePage: `/solutions/${slug}` })}</main>`;
+}
+
+function aboutPage(data) {
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>About</span></div><span class="section-overline">ABOUT WDER</span><h1>${escapeHtml(data.settings.brandName)}</h1><p>${escapeHtml(data.settings.companyIntro)}</p></section><section class="about-editorial"><div class="about-mark"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment logo"><span>COMMERCIAL FITNESS EQUIPMENT</span></div><div><span class="section-overline">COMPANY PROFILE</span><h2>Commercial equipment supply for fitness businesses.</h2><p>WDER Fitness Equipment focuses on commercial strength equipment and free weights. Its published range also includes cardio equipment, benches, racks and gym packages for distributors, importers, gym operators and private-label fitness brands.</p><p>The WDER company site describes its base in Ningjin, Dezhou, Shandong, China, and outlines support across product selection, OEM branding, factory production review, quality inspection, export packing and shipment preparation. The available options and order details depend on the selected model and project brief.</p><div class="about-facts"><div><strong>7,000 m²</strong><span>Factory area reported by WDER</span></div><div><strong>200+</strong><span>Employees reported by WDER</span></div><div><strong>80+</strong><span>Export countries reported by WDER</span></div></div><p class="about-source-note">Company figures and capabilities above reflect information published on the WDER company website. Ask WDER to confirm current details, documents and the scope available for your order.</p><dl class="contact-details"><div><dt>Email</dt><dd>${escapeHtml(data.settings.contactEmail || 'To be provided')}</dd></div><div><dt>WhatsApp</dt><dd>${escapeHtml(data.settings.whatsapp || 'To be provided')}</dd></div></dl><a class="button button-dark" href="/inquiry">Discuss a project <span>↗</span></a></div></section><section class="detail-data about-process"><div><span class="section-overline">PUBLISHED FACTORY OVERVIEW</span><h2>Production and export preparation.</h2><p>WDER's factory overview describes stages including steel processing, cutting and bending, welding, surface finishing, assembly, quality inspection, protective packing and container loading.</p></div><div class="detail-side"><h3>For a clear first inquiry</h3><p>Share the product model or category, quantity, destination country, facility type and any logo, color or packaging requirements. WDER can then confirm product fit, available options and order-specific terms.</p><a class="text-link" href="/inquiry">Send project details <span>↗</span></a></div></section></main>`;
+}
+
+function faqPage(data) {
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>FAQ</span></div><span class="section-overline">BUYER QUESTIONS</span><h1>Clear answers from available product information.</h1><p>Questions are answered from information currently published on this site. Ask the team to confirm anything not listed.</p></section><section class="faq-page-body"><div>${faqItems(data.faqs)}</div><aside class="faq-aside"><span class="section-overline">NEED ANOTHER ANSWER?</span><h2>Send your question with the product model.</h2><p>Include the model number and project quantity when available.</p><a class="button button-dark" href="/inquiry">Ask WDER <span>↗</span></a></aside></section></main>`;
+}
+
+function insightsPage(article, data) {
+  if (article) return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/insights">Buyer guides</a><span>/</span><span>${escapeHtml(article.title)}</span></div><article class="article-detail"><header><span class="section-overline">BUYER GUIDE</span><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt)}</p></header><div class="article-body">${escapeHtml(article.body).split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article><section class="question-strip"><p>Need to check a product detail?</p><a class="text-link" href="/faq">Browse buyer FAQs <span>↗</span></a></section></main>`;
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Buyer guides</span></div><span class="section-overline">BUYER GUIDES & ANSWERS</span><h1>Questions worth asking before a purchase.</h1><p>Practical notes for comparing models and getting project details confirmed.</p></section><div class="article-list">${data.articles.map((item, index) => `<a class="article-list-item" href="/insights/${escapeHtml(item.slug)}"><span class="article-index">0${index + 1}</span><div><span class="section-overline">BUYER GUIDE</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.excerpt)}</p></div><b>↗</b></a>`).join('')}</div><section class="faq-prompt"><span class="section-overline">QUICK ANSWERS</span><h2>Looking for a specific detail?</h2><p>Browse FAQs grounded in the current product information.</p><a class="text-link" href="/faq">Open frequently asked questions <span>↗</span></a></section></main>`;
+}
+
+function casesPage(data, item, photoCase = null) {
+  if (item?.image) return projectPhotoCasePage(item);
+  if (item) return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/cases">Project cases</a><span>/</span><span>${escapeHtml(item.title)}</span></div><article class="article-detail"><header><span class="section-overline">PROJECT CASE</span><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(item.excerpt || '')}</p></header><div class="article-body">${escapeHtml(item.body || '').split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article><section class="question-strip"><p>Planning a similar project?</p><a class="text-link" href="/inquiry?sourcePage=${encodeURIComponent(`/cases/${item.slug}`)}">Share your project brief <span>↗</span></a></section></main>`;
+  if (photoCase) return projectPhotoCasePage(photoCase);
+  const entries = [...data.cases, ...projectPhotoCases().filter((entry) => !isImportedGymCase(entry))];
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Project cases</span></div><span class="section-overline">PROJECT REFERENCES</span><h1>Commercial gym project references.</h1><p>Review hotel and club layouts, project size and training zones. Concept visuals are labelled, and model details and order terms are confirmed for each inquiry.</p></section>${entries.length ? `<div class="article-list">${entries.map((entry, index) => `<a class="article-list-item" href="/cases/${escapeHtml(entry.slug)}"><span class="article-index">0${String(index + 1).padStart(2, '0')}</span><div><span class="section-overline">${escapeHtml(entry.category || 'SPACE REFERENCE')}</span><h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.excerpt)}</p></div><b>↗</b></a>`).join('')}</div>` : '<div class="empty-state"><strong>Case information to be provided</strong><p>No project stories have been supplied for publication.</p><a class="button button-dark" href="/inquiry">Discuss a project <span>↗</span></a></div>'}</main>`;
+}
+
+function inquiryPage(data, url) {
+  const requestedProduct = url.searchParams.get('product') || '';
+  const legacyProductId = url.searchParams.get('productId') || '';
+  const product = data.products.find((item) => item.slug === requestedProduct || item.model === requestedProduct || item.id === legacyProductId);
+  const productId = product?.id || '';
+  const videoId = url.searchParams.get('sourceVideo') || '';
+  const sourcePage = url.searchParams.get('sourcePage') || (videoId ? `/videos/${videoId}` : (product ? `/products/${product.slug}` : '/contact'));
+  return `<main class="page-main"><section class="page-intro inquiry-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Contact & inquiry</span></div><span class="section-overline">CONTACT WDER</span><h1>Request a project quotation.</h1><p>Share your company, country, model and target quantity. The product details and commercial terms will be reviewed based on your requirements.</p></section>${inquiryForm(data, { productId, videoId, sourcePage })}<section class="contact-secondary"><div><span class="section-overline">CONTACT DETAILS</span><h2>Prefer email or WhatsApp?</h2><p>Current contact details can be configured by the site administrator.</p></div><div class="contact-lines"><div><span>Email</span><b>${escapeHtml(data.settings.contactEmail || 'To be provided')}</b></div><div><span>WhatsApp</span><b>${escapeHtml(data.settings.whatsapp || 'To be provided')}</b></div></div></section></main>`;
+}
+
+function notFoundPage() {
+  return `<main class="page-main"><section class="empty-state"><span class="section-overline">PAGE NOT FOUND</span><h1>That page could not be found.</h1><p>The product or content may have been unpublished. Return to the catalog or contact WDER.</p><a class="button button-dark" href="/products">Browse products</a></section></main>`;
+}
+
+function routePublic(url) {
+  let pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
+  if (pathname === '/en' || pathname.startsWith('/en/')) pathname = pathname.slice(3) || '/';
+  if (pathname.startsWith('/admin') || pathname.startsWith('/api/')) return false;
+  const data = publicData();
+  const segments = pathname.split('/').filter(Boolean);
+  let body;
+  if (pathname === '/') body = homePage(data);
+  else if (pathname === '/products') body = productsPage(data, url);
+  else if (segments[0] === 'products' && segments[1]) body = productDetailPage(data.products.find((item) => item.slug === segments[1]), data);
+  else if (pathname === '/videos') body = videosPage(data);
+  else if (segments[0] === 'videos' && segments[1]) body = videoDetailPage(data.videos.find((item) => item.slug === segments[1]), data);
+  else if (pathname === '/solutions') body = solutionsPage('');
+  else if (segments[0] === 'solutions') body = solutionsPage(segments[1]);
+  else if (pathname === '/about') body = aboutPage(data);
+  else if (pathname === '/faq') body = faqPage(data);
+  else if (pathname === '/insights') body = insightsPage(null, data);
+  else if (segments[0] === 'insights') body = insightsPage(data.articles.find((item) => item.slug === segments[1]), data);
+  else if (pathname === '/cases') body = casesPage(data, null);
+  else if (segments[0] === 'cases') body = casesPage(data, data.cases.find((item) => item.slug === segments[1]), projectPhotoCases().find((item) => item.slug === segments[1] && !isImportedGymCase(item)));
+  else if (pathname === '/contact' || pathname === '/inquiry') body = inquiryPage(data, url);
+  else if (segments[0] === 'zh') {
+    body = `<main class="page-main"><section class="page-intro"><span class="section-overline">LANGUAGE</span><h1>中文内容待补充</h1><p>中文站点页面已预留。请先查看英文产品目录，或通过询盘表单联系 WDER。</p><a class="button button-dark" href="${escapeHtml('/' + segments.slice(1).join('/'))}">View the English page <span>↗</span></a></section></main>`;
+  } else body = notFoundPage();
+  return { body, data, pathname };
+}
+
+function renderDocument(pathname, body, data, url) {
+  const seo = pageSeoFor(pathname, data);
+  const canonical = `${siteUrl()}${pathname}`;
+  const isZhPlaceholder = pathname.startsWith('/zh');
+  const language = isZhPlaceholder ? 'zh-CN' : 'en';
+  const languageHref = isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : `/zh${pathname === '/' ? '' : pathname}`;
+  const schemas = [
+    ...seo.schema,
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbSchema(pathname) },
+  ];
+  const nav = `<div class="utility-bar"><div class="utility-inner"><span>WDER · Commercial fitness equipment</span><span>For brands · importers · distributors · gym projects</span></div></div><header class="site-header"><a class="brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="site-nav"><a href="/products" class="${pathname.startsWith('/products') ? 'active' : ''}">Products</a><a href="/solutions" class="${pathname.startsWith('/solutions') ? 'active' : ''}">Solutions</a><a href="/videos" class="${pathname.startsWith('/videos') ? 'active' : ''}">Videos</a><a href="/cases" class="${pathname.startsWith('/cases') ? 'active' : ''}">Cases</a><a href="/insights" class="${pathname.startsWith('/insights') ? 'active' : ''}">Insights</a><a href="/about" class="${pathname === '/about' ? 'active' : ''}">About</a></nav><div class="header-actions"><a class="language-link" href="${escapeHtml(languageHref)}">${isZhPlaceholder ? 'English' : '中文'}</a><a class="button button-small button-dark" href="/inquiry">Request a quote <span>↗</span></a></div></header>`;
+  const footer = `<footer class="site-footer"><div class="footer-main"><div><a class="brand footer-brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><p>${escapeHtml(data.settings.companyIntro)}</p></div><div><h3>Explore</h3><a href="/products">Products</a><a href="/solutions">Solutions</a><a href="/videos">Video & guides</a><a href="/insights">Buyer guides</a></div><div><h3>Buyer help</h3><a href="/cases">Project cases</a><a href="/faq">FAQs</a><a href="/about">About WDER</a><a href="/inquiry">Project inquiry</a></div><div><h3>Contact</h3><span>Email · ${escapeHtml(data.settings.contactEmail || 'To be provided')}</span><span>WhatsApp · ${escapeHtml(data.settings.whatsapp || 'To be provided')}</span></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}.</span><span>Catalog specifications and USD prices are shown as supplied. Confirm current project terms.</span><a href="/admin">Admin</a></div></footer>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + (pathname === '/' ? '/en' : '/en' + pathname))}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high"><link rel="stylesheet" href="/styles.css?v=2"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=1" defer></script></head><body class="public-body">${nav}${body}${footer}</body></html>`;
+}
+
+function breadcrumbSchema(pathname) {
+  const parts = pathname.split('/').filter(Boolean);
+  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl() }];
+  let pathPart = '';
+  parts.forEach((part, index) => {
+    pathPart += `/${part}`;
+    const title = part.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    items.push({ '@type': 'ListItem', position: index + 2, name: title, item: `${siteUrl()}${pathPart}` });
+  });
+  return items;
+}
+
+function xmlEscape(value) {
+  return String(value).replace(/[<>&"']/g, (char) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[char]);
+}
+
+function sitemap() {
+  const urls = ['/', '/products', '/videos', '/solutions', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases'];
+  for (const item of db.products) if (item.status === 'published') urls.push(`/products/${item.slug}`);
+  for (const item of db.videos) if (item.status === 'published') urls.push(`/videos/${item.slug}`);
+  for (const item of db.articles) if (item.status === 'published') urls.push(`/insights/${item.slug}`);
+  for (const item of db.cases) if (item.status === 'published') urls.push(`/cases/${item.slug}`);
+  for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) urls.push(`/cases/${item.slug}`);
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map((route) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc></url>`).join('')}</urlset>`;
+}
+
+function staticFile(req, res, pathname) {
+  let target;
+  try { target = decodeURIComponent(pathname); } catch { return send(res, 400, { error: 'Invalid path.' }); }
+  const root = target.startsWith('/uploads/videos/') ? path.join(ROOT, 'uploads', 'videos') : PUBLIC_DIR;
+  const relative = target.startsWith('/uploads/videos/') ? target.slice('/uploads/videos/'.length) : target.slice(1);
+  const resolved = path.resolve(root, relative || 'index.html');
+  if (!resolved.startsWith(root + path.sep) && resolved !== root) return send(res, 403, { error: 'Forbidden.' });
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return send(res, 404, { error: 'File not found.' });
+  const ext = path.extname(resolved).toLowerCase();
+  const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2' };
+  const cacheControl = ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=86400';
+  res.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream', 'cache-control': cacheControl, 'x-content-type-options': 'nosniff' });
+  fs.createReadStream(resolved).pipe(res);
+}
+
+async function api(req, res, url) {
+  const route = url.pathname;
+  if (route === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, database: 'json-file', adminConfigured: Boolean(configuredAdmin) });
+  if (route === '/api/public' && req.method === 'GET') return send(res, 200, publicData());
+  if (route === '/api/inquiries' && req.method === 'POST') {
+    const input = await readJson(req);
+    const name = normalizeText(input.name, 100);
+    const company = normalizeText(input.company, 160);
+    const email = normalizeText(input.email, 200);
+    const whatsapp = normalizeText(input.whatsapp, 80);
+    const country = normalizeText(input.country, 120);
+    const quantity = normalizeText(input.quantity, 100);
+    const message = normalizeText(input.message, 4000);
+    if (!name || !company || !country || !quantity || !message) return send(res, 400, { error: 'Please complete the required fields.' });
+    if (!email && !whatsapp) return send(res, 400, { error: 'Please provide an email address or WhatsApp number.' });
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Please check the email address.' });
+    const product = db.products.find((item) => item.id === normalizeText(input.productId, 120));
+    const video = db.videos.find((item) => item.id === normalizeText(input.sourceVideoId, 120));
+    const inquiry = {
+      id: uid(), name, company, email, whatsapp, country, quantity, message,
+      productId: product?.id || '', productName: product ? `${product.model} · ${product.name}` : '',
+      sourcePage: normalizeText(input.sourcePage, 300) || '/contact',
+      sourceVideoId: video?.id || '', sourceVideoTitle: video?.title || '',
+      status: 'new', createdAt: now(), notificationStatus: 'not_sent', notificationNote: '',
+    };
+    db.inquiries.unshift(inquiry);
+    writeDatabase();
+    const notification = await sendInquiryEmail(inquiry);
+    inquiry.notificationStatus = notification.status;
+    inquiry.notificationNote = notification.note;
+    writeDatabase();
+    return send(res, 201, { ok: true, inquiryId: inquiry.id, notification: notification.status, message: 'Your inquiry was saved. ' + notification.note });
+  }
+  if (route === '/api/admin/login' && req.method === 'POST') {
+    const input = await readJson(req);
+    const username = normalizeText(input.username, 100);
+    const password = String(input.password || '');
+    const attemptKey = `${req.socket.remoteAddress || 'local'}:${username}`;
+    const attempt = loginAttempts.get(attemptKey) || { count: 0, resetAt: Date.now() + 60_000 };
+    if (attempt.resetAt < Date.now()) { attempt.count = 0; attempt.resetAt = Date.now() + 60_000; }
+    if (attempt.count >= 8) return send(res, 429, { error: 'Too many attempts. Try again in one minute.' });
+    attempt.count += 1;
+    loginAttempts.set(attemptKey, attempt);
+    if (!configuredAdmin) return send(res, 503, { error: 'Admin login is not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD in .env.local, then restart the server.' });
+    const user = db.admins.find((item) => item.username === username);
+    const salt = user?.salt || 'invalid-login-salt';
+    const hash = crypto.scryptSync(password, salt, 64);
+    const expected = user ? Buffer.from(user.passwordHash, 'hex') : Buffer.alloc(64);
+    if (!user || !crypto.timingSafeEqual(hash, expected)) return send(res, 401, { error: 'Username or password is incorrect.' });
+    const token = crypto.randomBytes(32).toString('hex');
+    sessions.set(token, { adminId: user.id, expiresAt: Date.now() + SESSION_TTL_MS });
+    loginAttempts.delete(attemptKey);
+    return send(res, 200, { ok: true, user: { id: user.id, username: user.username } }, { 'set-cookie': `wder_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_MS / 1000}` });
+  }
+  if (route === '/api/admin/logout' && req.method === 'POST') {
+    const token = getCookie(req, 'wder_session');
+    sessions.delete(token);
+    return send(res, 200, { ok: true }, { 'set-cookie': 'wder_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' });
+  }
+  if (route === '/api/admin/session' && req.method === 'GET') {
+    const token = getCookie(req, 'wder_session');
+    const record = sessions.get(token);
+    const user = record && db.admins.find((item) => item.id === record.adminId);
+    return send(res, 200, { authenticated: Boolean(user), user: user ? { id: user.id, username: user.username } : null, adminConfigured: Boolean(configuredAdmin) });
+  }
+  if (!route.startsWith('/api/admin/')) return send(res, 404, { error: 'API route not found.' });
+  if (!requireAdmin(req, res)) return;
+
+  if (route === '/api/admin/data' && req.method === 'GET') {
+    return send(res, 200, { ...stripAdminData(db), dashboard: summarizeDashboard(), aiConfigured: Boolean(process.env.OPENAI_API_KEY), emailConfigured: Boolean(process.env.EMAIL_API_KEY && process.env.EMAIL_FROM && db.settings.contactEmail && db.settings.contactEmail !== 'To be provided') });
+  }
+  if (route === '/api/admin/settings' && req.method === 'PUT') {
+    const input = await readJson(req);
+    for (const key of ['brandName', 'companyIntro', 'contactEmail', 'whatsapp', 'siteUrl', 'defaultSeoTitle', 'defaultSeoDescription']) {
+      if (input[key] !== undefined) db.settings[key] = normalizeText(input[key], key === 'companyIntro' || key === 'defaultSeoDescription' ? 2000 : 300);
+    }
+    if (input.supportedLocales !== undefined && Array.isArray(input.supportedLocales)) db.settings.supportedLocales = input.supportedLocales.filter((value) => ['en', 'zh-CN'].includes(value));
+    writeDatabase();
+    return send(res, 200, { ok: true, settings: publicSettings() });
+  }
+  if (route === '/api/admin/demo-data' && req.method === 'DELETE') {
+    for (const key of ['videos', 'articles', 'cases', 'faqs']) db[key] = db[key].filter((item) => !item.isDemo);
+    db.aiGenerations = db.aiGenerations.filter((item) => !item.isDemo);
+    writeDatabase();
+    return send(res, 200, { ok: true, message: 'Demo videos, guides and FAQs were removed. Catalog products and inquiries were preserved.' });
+  }
+
+  const collections = ['products', 'videos', 'articles', 'cases', 'faqs'];
+  for (const collection of collections) {
+    const base = `/api/admin/${collection}`;
+    if (route === base && req.method === 'GET') return send(res, 200, db[collection]);
+    if (route === base && req.method === 'POST') {
+      const input = await readJson(req);
+      const entry = normalizeEntry(collection, input);
+      db[collection].unshift(entry);
+      writeDatabase();
+      return send(res, 201, { ok: true, entry });
+    }
+    const match = route.match(new RegExp(`^${base}/([^/]+)$`));
+    if (match) {
+      const id = decodeURIComponent(match[1]);
+      const index = db[collection].findIndex((item) => item.id === id);
+      if (req.method === 'GET') return index < 0 ? send(res, 404, { error: 'Item not found.' }) : send(res, 200, db[collection][index]);
+      if (req.method === 'PUT') {
+        if (index < 0) return send(res, 404, { error: 'Item not found.' });
+        const input = await readJson(req);
+        db[collection][index] = normalizeEntry(collection, { ...db[collection][index], ...input, id });
+        writeDatabase();
+        return send(res, 200, { ok: true, entry: db[collection][index] });
+      }
+      if (req.method === 'DELETE') {
+        if (index < 0) return send(res, 404, { error: 'Item not found.' });
+        db[collection].splice(index, 1);
+        writeDatabase();
+        return send(res, 200, { ok: true });
+      }
+    }
+  }
+
+  const uploadMatch = route.match(/^\/api\/admin\/videos\/([^/]+)\/upload$/);
+  if (uploadMatch && req.method === 'POST') {
+    const id = decodeURIComponent(uploadMatch[1]);
+    const video = db.videos.find((item) => item.id === id);
+    if (!video) return send(res, 404, { error: 'Video not found.' });
+    const mime = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
+    const extByMime = { 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov' };
+    if (!extByMime[mime]) return send(res, 415, { error: 'Upload an MP4, WebM or MOV video file.' });
+    const buffer = await readRaw(req, MAX_VIDEO_BYTES);
+    if (!buffer.length) return send(res, 400, { error: 'The selected video file is empty.' });
+    if (video.videoUrl?.startsWith('/uploads/videos/')) {
+      const previous = path.join(UPLOAD_DIR, path.basename(video.videoUrl));
+      if (fs.existsSync(previous)) fs.unlinkSync(previous);
+    }
+    const filename = `${slugify(video.id)}-${Date.now()}${extByMime[mime]}`;
+    fs.writeFileSync(path.join(UPLOAD_DIR, filename), buffer, { flag: 'wx' });
+    video.videoUrl = `/uploads/videos/${filename}`;
+    video.status = 'draft';
+    video.updatedAt = now();
+    writeDatabase();
+    return send(res, 200, { ok: true, videoUrl: video.videoUrl, message: 'Video uploaded. The landing page remains a draft until it is reviewed and published.' });
+  }
+
+  const inquiryMatch = route.match(/^\/api\/admin\/inquiries\/([^/]+)$/);
+  if (inquiryMatch && (req.method === 'GET' || req.method === 'PUT' || req.method === 'DELETE')) {
+    const id = decodeURIComponent(inquiryMatch[1]);
+    const item = db.inquiries.find((entry) => entry.id === id);
+    if (!item) return send(res, 404, { error: 'Inquiry not found.' });
+    if (req.method === 'GET') return send(res, 200, item);
+    if (req.method === 'DELETE') {
+      db.inquiries = db.inquiries.filter((entry) => entry.id !== id);
+      writeDatabase();
+      return send(res, 200, { ok: true });
+    }
+    const input = await readJson(req);
+    if (['new', 'follow_up', 'quoted', 'won', 'invalid'].includes(input.status)) item.status = input.status;
+    if (input.internalNote !== undefined) item.internalNote = normalizeText(input.internalNote, 3000);
+    item.updatedAt = now();
+    writeDatabase();
+    return send(res, 200, { ok: true, inquiry: item });
+  }
+
+  if (route === '/api/admin/ai/generate' && req.method === 'POST') {
+    const input = await readJson(req);
+    const kind = normalizeText(input.kind, 40);
+    if (!['product', 'video', 'article', 'faq', 'seo'].includes(kind)) return send(res, 400, { error: 'Unsupported content type.' });
+    if (kind !== 'article' && kind !== 'faq' && kind !== 'video' && !db.products.some((product) => product.id === input.productId)) return send(res, 400, { error: 'Select a product for this content type.' });
+    const output = await generateWithOpenAI(kind, input);
+    const draft = { id: uid(), kind, title: normalizeText(output.title || input.title || kind, 220), topic: normalizeText(input.topic, 1200), productId: normalizeText(input.productId, 120), output, status: 'draft', createdAt: now(), isDemo: false };
+    db.aiGenerations.unshift(draft);
+    writeDatabase();
+    return send(res, 201, { ok: true, draft });
+  }
+  const draftMatch = route.match(/^\/api\/admin\/drafts\/([^/]+)(?:\/(publish))?$/);
+  if (draftMatch) {
+    const draft = db.aiGenerations.find((item) => item.id === decodeURIComponent(draftMatch[1]));
+    if (!draft) return send(res, 404, { error: 'Draft not found.' });
+    if (req.method === 'PUT' && !draftMatch[2]) {
+      const input = await readJson(req);
+      if (input.output !== undefined) {
+        if (typeof input.output === 'string') {
+          try { draft.output = JSON.parse(input.output); }
+          catch { return send(res, 400, { error: 'Draft content must be valid JSON.' }); }
+        } else draft.output = input.output;
+      }
+      if (input.title !== undefined) draft.title = normalizeText(input.title, 220);
+      draft.updatedAt = now();
+      writeDatabase();
+      return send(res, 200, { ok: true, draft });
+    }
+    if (req.method === 'DELETE' && !draftMatch[2]) {
+      db.aiGenerations = db.aiGenerations.filter((item) => item.id !== draft.id);
+      writeDatabase();
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && draftMatch[2]) {
+      const out = draft.output || {};
+      if (draft.kind === 'product') {
+        const product = db.products.find((item) => item.id === draft.productId);
+        if (!product) return send(res, 400, { error: 'The selected product no longer exists.' });
+        product.description = normalizeText(out.description, 3000) || product.description;
+        if (out.seoTitle) product.seoTitle = normalizeText(out.seoTitle, 220);
+        if (out.seoDescription) product.seoDescription = normalizeText(out.seoDescription, 500);
+        product.status = 'published';
+      } else if (draft.kind === 'seo') {
+        const product = db.products.find((item) => item.id === draft.productId);
+        if (!product) return send(res, 400, { error: 'The selected product no longer exists.' });
+        if (out.seoTitle) product.seoTitle = normalizeText(out.seoTitle, 220);
+        if (out.seoDescription) product.seoDescription = normalizeText(out.seoDescription, 500);
+      } else if (draft.kind === 'video') {
+        const existing = draft.videoId && db.videos.find((item) => item.id === draft.videoId);
+        if (existing) {
+          const updated = normalizeEntry('videos', { ...existing, ...out, id: existing.id, productId: draft.productId || out.productId || existing.productId, videoUrl: existing.videoUrl || out.videoUrl, status: 'draft', isDemo: false, aiGenerated: true, generationSource: existing.generationSource || 'AI content draft' });
+          Object.assign(existing, updated);
+          draft.publishedEntityId = existing.id;
+        } else {
+          const id = uid();
+          const video = { id, slug: slugify(out.title || draft.title), title: normalizeText(out.title || draft.title, 220), theme: normalizeText(out.theme, 400), buyer: normalizeText(out.buyer, 400), script: normalizeText(out.script, 9000), storyboard: Array.isArray(out.storyboard) ? out.storyboard : [], captions: normalizeText(out.captions, 5000), transcript: normalizeText(out.transcript, 9000), summary: normalizeText(out.summary, 1800), keyPoints: Array.isArray(out.keyPoints) ? out.keyPoints.map((v) => normalizeText(v, 500)) : [], productId: draft.productId, faqs: Array.isArray(out.faqs) ? out.faqs : [], videoUrl: normalizeText(out.videoUrl, 500) || null, posterUrl: normalizeText(out.posterUrl, 500) || null, posterAlt: normalizeText(out.posterAlt, 500), durationSeconds: Number(out.durationSeconds) || null, aiGenerated: true, generationSource: 'AI content draft', status: 'draft', seoTitle: normalizeText(out.seoTitle, 220), seoDescription: normalizeText(out.seoDescription, 500), isDemo: false, createdAt: now() };
+          db.videos.unshift(video);
+          draft.publishedEntityId = id;
+        }
+      } else if (draft.kind === 'article') {
+        const id = uid();
+        const article = { id, slug: slugify(out.title || draft.title), title: normalizeText(out.title || draft.title, 220), excerpt: normalizeText(out.excerpt, 1000), body: normalizeText(out.body, 9000), status: 'draft', seoTitle: normalizeText(out.seoTitle, 220), seoDescription: normalizeText(out.seoDescription, 500), isDemo: false, createdAt: now() };
+        db.articles.unshift(article);
+        draft.publishedEntityId = id;
+      } else if (draft.kind === 'faq') {
+        const id = uid();
+        const faq = { id, question: normalizeText(out.question || draft.title, 400), answer: normalizeText(out.answer, 3000), status: 'draft', isDemo: false };
+        db.faqs.unshift(faq);
+        draft.publishedEntityId = id;
+      }
+      draft.status = 'published';
+      draft.publishedAt = now();
+      writeDatabase();
+      return send(res, 200, { ok: true, draft, message: draft.kind === 'product' || draft.kind === 'seo' ? 'Approved content was applied to the selected product.' : 'Approved content was added as a draft item. Publish it from its content manager when ready.' });
+    }
+  }
+  return send(res, 404, { error: 'API route not found.' });
+}
+
+function normalizeEntry(collection, input) {
+  const entry = { ...input };
+  entry.id = normalizeText(input.id, 120) || uid();
+  if (collection === 'products') {
+    entry.model = normalizeText(input.model || input.sku, 80);
+    entry.sku = entry.model;
+    entry.name = normalizeText(input.name, 240);
+    entry.slug = normalizeText(input.slug, 120) || slugify(entry.model || entry.name);
+    entry.category = normalizeText(input.category, 160) || 'Strength & Accessories';
+    entry.series = normalizeText(input.series, 40) || 'To be confirmed';
+    entry.priceUsd = input.priceUsd === '' || input.priceUsd == null ? null : Number(input.priceUsd);
+    entry.specifications = Array.isArray(input.specifications) ? input.specifications.map((value) => normalizeText(value, 400)).filter(Boolean) : normalizeText(input.specifications, 3000).split('\n').filter(Boolean);
+    entry.description = normalizeText(input.description, 3000);
+    entry.application = normalizeText(input.application, 1000) || pending;
+    entry.customization = normalizeText(input.customization, 300) || pending;
+    entry.moq = normalizeText(input.moq, 300) || pending;
+    entry.status = input.status === 'draft' ? 'draft' : 'published';
+    entry.isDemo = Boolean(input.isDemo);
+    entry.updatedAt = now();
+  } else if (collection === 'videos') {
+    entry.slug = normalizeText(input.slug, 120) || slugify(input.title);
+    for (const key of ['title', 'theme', 'buyer', 'script', 'captions', 'transcript', 'summary', 'seoTitle', 'seoDescription']) entry[key] = normalizeText(input[key], key === 'script' || key === 'transcript' ? 9000 : 2500);
+    entry.storyboard = Array.isArray(input.storyboard) ? input.storyboard : [];
+    entry.keyPoints = Array.isArray(input.keyPoints) ? input.keyPoints : [];
+    entry.faqs = Array.isArray(input.faqs) ? input.faqs : [];
+    entry.productId = normalizeText(input.productId, 120);
+    entry.videoUrl = normalizeText(input.videoUrl, 500) || null;
+    entry.posterUrl = normalizeText(input.posterUrl, 500) || null;
+    entry.posterAlt = normalizeText(input.posterAlt, 500) || entry.title;
+    entry.durationSeconds = input.durationSeconds == null ? null : Number(input.durationSeconds) || null;
+    entry.aiGenerated = Boolean(input.aiGenerated);
+    entry.generationSource = normalizeText(input.generationSource, 120);
+    entry.createdAt = normalizeText(input.createdAt, 80) || now();
+    entry.status = input.status === 'published' ? 'published' : 'draft';
+    entry.isDemo = Boolean(input.isDemo);
+    entry.updatedAt = now();
+  } else if (collection === 'articles' || collection === 'cases') {
+    entry.slug = normalizeText(input.slug, 120) || slugify(input.title);
+    for (const key of ['title', 'excerpt', 'body', 'seoTitle', 'seoDescription']) entry[key] = normalizeText(input[key], key === 'body' ? 9000 : 2500);
+    if (collection === 'cases') {
+      entry.category = normalizeText(input.category, 160) || 'Project case';
+      entry.image = normalizeText(input.image, 500);
+      entry.alt = normalizeText(input.alt, 500) || entry.title;
+      entry.images = Array.isArray(input.images) ? input.images.map((value) => normalizeText(value, 500)).filter(Boolean) : normalizeText(input.images, 6000).split('\n').map((value) => value.trim()).filter(Boolean);
+    }
+    entry.status = input.status === 'published' ? 'published' : 'draft';
+    entry.isDemo = Boolean(input.isDemo);
+    entry.updatedAt = now();
+  } else {
+    entry.question = normalizeText(input.question, 400);
+    entry.answer = normalizeText(input.answer, 3000);
+    entry.status = input.status === 'published' ? 'published' : 'draft';
+    entry.isDemo = Boolean(input.isDemo);
+    entry.updatedAt = now();
+  }
+  return entry;
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || `localhost:${PORT}`}`);
+    const productPath = url.pathname.replace(/^\/en(?=\/)/, '').match(/^\/products\/([^/]+)\/?$/);
+    if (productPath) {
+      let requestedSlug = productPath[1];
+      try { requestedSlug = decodeURIComponent(requestedSlug); } catch {}
+      const legacyProduct = db.products.find((item) => (item.legacySlugs || []).includes(requestedSlug));
+      if (legacyProduct) return send(res, 301, 'Product model updated.', { location: `/products/${legacyProduct.slug}${url.search}`, 'cache-control': 'public, max-age=3600' });
+    }
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), { 'content-type': 'application/xml; charset=utf-8' });
+    if (url.pathname === '/robots.txt') return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${siteUrl()}/sitemap.xml\n`, { 'content-type': 'text/plain; charset=utf-8' });
+    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/uploads/videos/') || url.pathname === '/styles.css' || url.pathname === '/app.js') return staticFile(req, res, url.pathname);
+    if (url.pathname.startsWith('/admin')) return send(res, 200, adminDocument(), { 'cache-control': 'no-store' });
+    const page = routePublic(url);
+    if (!page) return send(res, 404, 'Not found');
+    return send(res, 200, renderDocument(page.pathname, page.body, page.data, url), { 'cache-control': 'no-cache' });
+  } catch (error) {
+    const status = error.status || 500;
+    const message = status === 500 ? 'The server encountered an error. Check the local server output.' : error.message;
+    if (status === 500) console.error(`[server] ${error.message}`);
+    if (!res.headersSent) return send(res, status, req.url.startsWith('/api/') ? { error: message } : `<main style="font:16px sans-serif;padding:3rem"><h1>Page temporarily unavailable</h1><p>${escapeHtml(message)}</p><a href="/">Return home</a></main>`, { 'cache-control': 'no-store' });
+    res.destroy();
+  }
+});
+
+function adminDocument() {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=2"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
+}
+
+ensureImportedCaseRecords();
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`WDER local site ready at http://localhost:${PORT}`);
+  console.log(`Admin ${configuredAdmin ? 'is configured' : 'needs ADMIN_USERNAME and ADMIN_PASSWORD in .env.local'}.`);
+  console.log(`AI ${process.env.OPENAI_API_KEY ? 'is configured' : 'is not configured'}.`);
+});
+
+process.on('SIGINT', () => { server.close(() => process.exit(0)); });
+process.on('SIGTERM', () => { server.close(() => process.exit(0)); });
