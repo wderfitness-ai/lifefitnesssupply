@@ -195,7 +195,11 @@ function buildRecommendation(products, input) {
   };
 }
 
-// ---------- Minimal PDF generator (text, multi-page, Helvetica) ----------
+// ---------- PDF generator (text + embedded JPEG images, multi-page) ----------
+const CUSTOMIZATION = require('./customization.js');
+let PDF_IMAGES = { products: {}, frame: {}, cushion: {}, zh: {} };
+try { PDF_IMAGES = require('./pdf-images.js'); } catch { /* images optional */ }
+
 function pdfEscape(text) {
   return String(text ?? '')
     .replace(/[^\x20-\x7E]/g, (ch) => ({ '²': '2', '·': '-', '—': '-', '–': '-', '✓': 'v', '×': 'x' }[ch] || ''))
@@ -214,58 +218,126 @@ function wrapText(text, maxChars) {
 }
 const money = (v) => `$${Number(v || 0).toLocaleString('en-US')}`;
 
+function jpegSize(buf) {
+  let i = 2;
+  while (i < buf.length - 9) {
+    if (buf[i] !== 0xFF) { i += 1; continue; }
+    const marker = buf[i + 1];
+    if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+      return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return { w: 4, h: 3 };
+}
+
 function generatePdf(rec, contact = {}) {
   const W = 595; const H = 842; const M = 48; // A4
-  const pages = [];
-  let ops = [];
+  const pages = []; // { ops: [], images: Map key->name }
+  const imageStore = new Map(); // key -> { buf, w, h, name }
+  let imageSeq = 0;
+  let page = null;
   let y = H - M;
-  const newPage = () => { pages.push(ops.join('\n')); ops = []; y = H - M; header(); };
+
+  const registerImage = (key, b64) => {
+    if (!b64) return null;
+    if (!imageStore.has(key)) {
+      const buf = Buffer.from(b64, 'base64');
+      const { w, h } = jpegSize(buf);
+      imageSeq += 1;
+      imageStore.set(key, { buf, w, h, name: `Im${imageSeq}` });
+    }
+    const img = imageStore.get(key);
+    page.images.set(key, img.name);
+    return img;
+  };
   const header = () => {
-    ops.push('0.086 0.302 0.212 rg', `0 ${H - 64} ${W} 64 re f`, '1 1 1 rg');
-    ops.push(`BT /F2 20 Tf ${M} ${H - 42} Td (WDER Fitness Equipment) Tj ET`);
-    ops.push(`BT /F1 10 Tf ${M} ${H - 56} Td (Commercial gym equipment - lifefitnesssupply.com) Tj ET`);
-    ops.push('0.1 0.1 0.1 rg');
+    page.ops.push('0.086 0.302 0.212 rg', `0 ${H - 64} ${W} 64 re f`, '1 1 1 rg');
+    page.ops.push(`BT /F2 20 Tf ${M} ${H - 42} Td (WDER Fitness Equipment) Tj ET`);
+    page.ops.push(`BT /F1 10 Tf ${M} ${H - 56} Td (Commercial gym equipment - lifefitnesssupply.com) Tj ET`);
+    page.ops.push('0.1 0.1 0.1 rg');
     y = H - 96;
   };
+  const newPage = () => { page = { ops: [], images: new Map() }; pages.push(page); header(); };
   const ensure = (need) => { if (y - need < M + 28) newPage(); };
   const text = (str, x, size = 10, bold = false, color = null) => {
-    if (color) ops.push(color);
-    ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x} ${y} Td (${pdfEscape(str)}) Tj ET`);
-    if (color) ops.push('0.1 0.1 0.1 rg');
+    if (color) page.ops.push(color);
+    page.ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${pdfEscape(str)}) Tj ET`);
+    if (color) page.ops.push('0.1 0.1 0.1 rg');
   };
   const line = (str, size = 10, bold = false, gap = 15, x = M) => { ensure(gap); text(str, x, size, bold); y -= gap; };
-  const para = (str, size = 10, gap = 14) => { for (const l of wrapText(str, 92)) line(l, size, false, gap); };
-  const rule = () => { ensure(10); ops.push('0.8 0.82 0.8 RG', `1 w ${M} ${y + 4} m ${W - M} ${y + 4} l S`); y -= 8; };
+  const para = (str, size = 10, gap = 14, maxChars = 92) => { for (const l of wrapText(str, maxChars)) line(l, size, false, gap); };
+  const rule = () => { ensure(10); page.ops.push('0.8 0.82 0.8 RG', `1 w ${M} ${(y + 4).toFixed(1)} m ${W - M} ${(y + 4).toFixed(1)} l S`); y -= 8; };
+  // Draw image covering box (x, yBottom, w, h) with clipping; returns false if missing.
+  const drawImageCover = (key, b64, x, yBottom, w, h) => {
+    const img = registerImage(key, b64);
+    if (!img) {
+      page.ops.push('0.93 0.94 0.93 rg', `${x.toFixed(1)} ${yBottom.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`, '0.1 0.1 0.1 rg');
+      return false;
+    }
+    const scale = Math.max(w / img.w, h / img.h);
+    const dw = img.w * scale; const dh = img.h * scale;
+    const dx = x + (w - dw) / 2; const dy = yBottom + (h - dh) / 2;
+    page.ops.push('q', `${x.toFixed(1)} ${yBottom.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re W n`,
+      `${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} cm /${img.name} Do`, 'Q');
+    page.ops.push('0.85 0.87 0.85 RG', `0.7 w ${x.toFixed(1)} ${yBottom.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re S`);
+    return true;
+  };
+  // Draw image at exact height, width by aspect (for Chinese name labels).
+  const drawImageHeight = (key, b64, x, yBottom, h) => {
+    const img = registerImage(key, b64);
+    if (!img) return 0;
+    const w = img.w * (h / img.h);
+    page.ops.push('q', `${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${yBottom.toFixed(1)} cm /${img.name} Do`, 'Q');
+    return w;
+  };
 
-  header();
+  newPage();
   line('Your gym equipment list', 20, true, 26);
   line(`Generated ${new Date(rec.generatedAt).toISOString().slice(0, 10)} for ${contact.name || 'you'}${contact.email ? ` (${contact.email})` : ''}`, 10, false, 20);
   const n = rec.needs;
   line('Your requirements', 13, true, 19);
   para(`Gym type: ${n.gymTypeLabel}   |   Floor area: about ${n.areaM2} m2 (${n.areaFt2.toLocaleString('en-US')} ft2)   |   Focus: ${n.focusLabels.join(', ')}`);
   para(`Users/members: ${n.users || 'not specified'}   |   Budget: ${n.budgetLabel}   |   Preferred series: ${n.series || 'any'}   |   Country: ${n.country || 'not specified'}${n.customization ? '   |   Customization colors: yes' : ''}`);
-  y -= 6;
+  y -= 4;
+  // Customization mention box on the summary page.
+  ensure(60);
+  page.ops.push('0.92 0.96 0.93 rg', `${M} ${(y - 46).toFixed(1)} ${W - 2 * M} 52 re f`, '0.086 0.302 0.212 RG', `1 w ${M} ${(y - 46).toFixed(1)} ${W - 2 * M} 52 re S`, '0.1 0.1 0.1 rg');
+  const boxY = y; y -= 14;
+  text('Customization included: every model below can be finished in 25 frame powder-coating', M + 12, 9.5, true);
+  y -= 13;
+  text('colors and 19 cushion microfiber leathers - full color charts are on the last pages of', M + 12, 9.5, true);
+  y -= 13;
+  text('this PDF. Quote the color code (e.g. frame BS) when you order.', M + 12, 9.5, true);
+  y = boxY - 62;
+
+  const ROW_H = 58;
   for (const zone of rec.zones) {
-    ensure(46);
+    ensure(ROW_H + 52);
     line(zone.zone, 13, true, 18);
-    // Table header
     ensure(16);
-    text('Model', M, 9, true); text('Equipment', M + 92, 9, true);
+    text('Photo', M, 9, true); text('Model / Equipment', M + 86, 9, true);
     text('Qty', W - M - 150, 9, true); text('Catalog ref.', W - M - 118, 9, true); text('Line total', W - M - 52, 9, true);
     y -= 6; rule();
     for (const item of zone.items) {
-      const nameLines = wrapText(`${item.name} (${item.series} series)`, 44);
-      ensure(14 * nameLines.length + 4);
-      text(item.model, M, 9.5);
-      nameLines.forEach((l, idx) => { if (idx) y -= 12; text(l, M + 92, 9.5); });
-      const rowY = y + 12 * (nameLines.length - 1);
-      const saved = y; y = rowY;
+      ensure(ROW_H);
+      const top = y;
+      drawImageCover(`p:${item.model}`, PDF_IMAGES.products[item.model], M, top - 50, 76, 50);
+      y = top - 11;
+      text(item.model, M + 86, 9.5, true);
+      const nameLines = wrapText(`${item.name} (${item.series} series)`, 40).slice(0, 2);
+      nameLines.forEach((l) => { y -= 12; text(l, M + 86, 9.5); });
+      const spec = (item.specs || []).filter(Boolean)[0];
+      if (spec && nameLines.length < 2) { y -= 11; text(String(spec).slice(0, 52), M + 86, 8, false, '0.42 0.45 0.42 rg'); }
+      y = top - 11;
       text(String(item.qty), W - M - 150, 9.5);
       text(money(item.unitPriceUsd), W - M - 118, 9.5);
-      text(money(item.lineTotalUsd), W - M - 52, 9.5);
-      y = saved - 15;
+      text(money(item.lineTotalUsd), W - M - 52, 9.5, true);
+      y = top - ROW_H + 4;
+      page.ops.push('0.9 0.91 0.9 RG', `0.6 w ${M} ${(y + 2).toFixed(1)} m ${W - M} ${(y + 2).toFixed(1)} l S`);
+      y -= 4;
     }
-    y -= 8;
+    y -= 6;
   }
   rule();
   line(`Estimated total (catalog reference): ${money(rec.totalUsd)} USD  -  ${rec.items.length} models, ${rec.units} units`, 12, true, 22);
@@ -275,38 +347,100 @@ function generatePdf(rec, contact = {}) {
   line('Next steps', 13, true, 19);
   para('Reply to this email or message WDER on WhatsApp (+86 136 1642 7825) with this list and your destination country. WDER will confirm the final quotation, freight, MOQ, customization colors and lead time for your order. You can also adjust quantities or swap models - the full 335-model catalog is at lifefitnesssupply.com/products.');
   para('Disclaimer: this list is an automated planning suggestion based on the details you entered. Catalog prices are references in USD, not a final quotation. Confirm specifications, quantities and commercial terms before ordering.');
-  pages.push(ops.join('\n'));
 
-  // Assemble objects with correct xref offsets.
+  // ---------- Customization pages ----------
+  const COLS = 5;
+  const colW = (W - 2 * M) / COLS;
+  const CELL_H = 106;
+  const swatchGrid = (cells) => {
+    for (let r = 0; r < cells.length; r += COLS) {
+      ensure(CELL_H);
+      const top = y;
+      cells.slice(r, r + COLS).forEach((cell, c) => {
+        const x = M + c * colW;
+        drawImageCover(cell.key, cell.b64, x, top - 36, colW - 8, 36);
+        let cy = top - 47;
+        const setY = (v) => { y = v; };
+        const nameLines = wrapText(cell.title, 21).slice(0, 2);
+        nameLines.forEach((l) => { setY(cy); text(l, x, 8.5, true); cy -= 10; });
+        if (cell.zhB64) { drawImageHeight(cell.zhKey, cell.zhB64, x, cy - 1, 10); cy -= 13; }
+        for (const sub of cell.subs) {
+          wrapText(sub, 25).slice(0, 2).forEach((l) => { setY(cy); text(l, x, 7.5, false, '0.35 0.38 0.35 rg'); cy -= 9; });
+        }
+      });
+      y = top - CELL_H;
+    }
+  };
+
+  newPage();
+  line('Customization options', 20, true, 24);
+  para('Match every station to your gym brand. Frames are finished in electrostatic powder coating (25 colors); seat cushions use microfiber-reinforced PU leather (19 colors and textures) - wear-resistant, cold-resistant, breathable, anti-aging, anti-mold, low-VOC and easy to clean, with Lab color values and ISO 105-B02 lightfastness testing.', 9.5, 13);
+  y -= 6;
+  line('Frame powder-coating colors (25)', 13, true, 17);
+  para('Black Sand Texture (BS) is the most popular finish with international buyers and the easiest to maintain. Quote the color code with each model when ordering.', 9.5, 13);
+  y -= 4;
+  swatchGrid(CUSTOMIZATION.frameColors.map((c) => ({
+    key: `f:${c.code}`, b64: PDF_IMAGES.frame[c.code],
+    zhKey: `z:${c.code}`, zhB64: PDF_IMAGES.zh[c.code],
+    title: `${c.name} - ${c.code}${c.recommended ? ' (Recommended)' : ''}`,
+    subs: [c.parts, `Clear coat: ${c.clearCoat ? 'available' : 'not applied'}${c.note ? ` - ${c.note}` : ''}`],
+  })));
+
+  newPage();
+  line('Seat cushion microfiber leather (19)', 16, true, 22);
+  para('Classic black textures are the standard choice; warm browns and reds, accent colors and grey match branded interiors. Quote the cushion number and name with each model.', 9.5, 13);
+  y -= 4;
+  swatchGrid(CUSTOMIZATION.cushionColors.map((c) => ({
+    key: `c:${c.n}`, b64: PDF_IMAGES.cushion[String(c.n)],
+    title: `No.${c.n} ${c.name}${c.recommended ? ' (Recommended)' : ''}`,
+    subs: [c.texture, c.note],
+  })));
+  y -= 2;
+  line('How to specify your colors', 13, true, 18);
+  para('Write the frame color code and cushion number next to each model, for example: "WDER-W1-001 x2 - Frame BS (Black Sand Texture), Cushion No.3 Black Elephant-Skin". Colors can be matched to the PANTONE color system; printed and screen colors may differ from the physical finish, so confirm critical brand colors with a physical swatch before production. Customization MOQ and lead time: to be confirmed per order. Full overview: lifefitnesssupply.com/customization', 9.5, 13);
+  y -= 4;
+  para('Send your model list with color codes to wderfitness@gmail.com or WhatsApp +86 136 1642 7825 and WDER will confirm pricing, packing and freight for your project.', 9.5, 13);
+
+  // Assemble objects (Buffers, binary-safe) with correct xref offsets.
   const objects = [];
-  const add = (body) => { objects.push(body); return objects.length; };
+  const add = (body) => { objects.push(Buffer.isBuffer(body) ? body : Buffer.from(body, 'utf8')); return objects.length; };
   const fontId = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   const fontBoldId = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const imageIds = new Map();
+  for (const [key, img] of imageStore) {
+    imageIds.set(key, add(Buffer.concat([
+      Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.buf.length} >>\nstream\n`, 'utf8'),
+      img.buf, Buffer.from('\nendstream', 'utf8'),
+    ])));
+  }
   const pageIds = [];
-  const contentIds = pages.map((content) => add(`<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`));
-  // Pages object id reserved after contents
+  const contentIds = pages.map((p, i) => {
+    const footer = `0.45 0.45 0.45 rg\nBT /F1 8 Tf ${M} 30 Td (WDER Fitness Equipment - wderfitness@gmail.com - WhatsApp +86 136 1642 7825) Tj ET\nBT /F1 8 Tf ${W - M - 60} 30 Td (Page ${i + 1} of ${pages.length}) Tj ET`;
+    const content = `${p.ops.join('\n')}\n${footer}`;
+    return add(`<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`);
+  });
   const pagesId = objects.length + pages.length + 1;
-  pages.forEach((content, i) => {
-    const footer = `BT /F1 8 Tf ${M} 30 Td (WDER Fitness Equipment - wderfitness@gmail.com - WhatsApp +86 136 1642 7825) Tj ET\nBT /F1 8 Tf ${W - M - 60} 30 Td (Page ${i + 1} of ${pages.length}) Tj ET`;
-    // footer appended via second content stream reference is complex; instead
-    // merge by rewriting the content object:
-    const merged = `${content}\n0.45 0.45 0.45 rg\n${footer}`;
-    objects[contentIds[i] - 1] = `<< /Length ${Buffer.byteLength(merged)} >>\nstream\n${merged}\nendstream`;
-    pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${fontId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`));
+  pages.forEach((p, i) => {
+    const xobjects = [...p.images.entries()].map(([key, name]) => `/${name} ${imageIds.get(key)} 0 R`).join(' ');
+    pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${fontId} 0 R /F2 ${fontBoldId} 0 R >> /XObject << ${xobjects} >> >> /Contents ${contentIds[i]} 0 R >>`));
   });
   const pagesObjId = add(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
   const catalogId = add(`<< /Type /Catalog /Pages ${pagesObjId} 0 R >>`);
-  let pdf = '%PDF-1.4\n';
+  const chunks = [Buffer.from('%PDF-1.4\n', 'utf8')];
+  let length = chunks[0].length;
   const offsets = [];
   objects.forEach((body, i) => {
-    offsets[i] = Buffer.byteLength(pdf);
-    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    offsets[i] = length;
+    const head = Buffer.from(`${i + 1} 0 obj\n`, 'utf8');
+    const tail = Buffer.from('\nendobj\n', 'utf8');
+    chunks.push(head, body, tail);
+    length += head.length + body.length + tail.length;
   });
-  const xrefAt = Buffer.byteLength(pdf);
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (const off of offsets) pdf += `${String(off).padStart(10, '0')} 00000 n \n`;
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefAt}\n%%EOF\n`;
-  return Buffer.from(pdf, 'utf8');
+  let tail = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) tail += `${String(off).padStart(10, '0')} 00000 n \n`;
+  tail += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${length}\n%%EOF\n`;
+  chunks.push(Buffer.from(tail, 'utf8'));
+  return Buffer.concat(chunks);
 }
 
 const RECOMMEND_FAQS = [
