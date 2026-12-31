@@ -118,6 +118,31 @@
       const isOpen = nav?.classList.toggle('open');
       menu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
+    $$('.nav-item.has-dropdown').forEach((item) => {
+      const toggle = $('.dropdown-toggle', item);
+      const link = $('a', item);
+      const setOpen = (open) => {
+        item.classList.toggle('open', open);
+        toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        link?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      toggle?.addEventListener('click', (event) => {
+        event.preventDefault();
+        const willOpen = !item.classList.contains('open');
+        $$('.nav-item.has-dropdown.open').forEach((other) => { if (other !== item) other.classList.remove('open'); });
+        setOpen(willOpen);
+      });
+      item.addEventListener('mouseenter', () => { if (window.innerWidth > 850) setOpen(true); });
+      item.addEventListener('mouseleave', () => { if (window.innerWidth > 850) setOpen(false); });
+      item.addEventListener('focusin', () => { if (window.innerWidth > 850) setOpen(true); });
+      item.addEventListener('focusout', (event) => { if (!item.contains(event.relatedTarget)) setOpen(false); });
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') $$('.nav-item.has-dropdown.open').forEach((item) => item.classList.remove('open'));
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav-item.has-dropdown')) $$('.nav-item.has-dropdown.open').forEach((item) => item.classList.remove('open'));
+    });
     $$('[data-form="public-inquiry"]').forEach((form) => form.addEventListener('submit', submitInquiry));
     $$('[data-form="recommend"]').forEach((form) => form.addEventListener('submit', submitRecommend));
     initInquiryCart();
