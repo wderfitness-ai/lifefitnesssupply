@@ -39,7 +39,8 @@ const GROUPS = {
   hip: { zone: 'Lower Body', test: (p) => /hip thrust|hip bridge|glute/i.test(p.name) },
   legiso: { zone: 'Lower Body', test: (p) => /leg extension|leg curl|inner outer thigh|calf|stretch bend leg/i.test(p.name) },
   bench: { zone: 'Benches & Free Weights', test: (p) => /bench/i.test(p.name) },
-  storage: { zone: 'Benches & Free Weights', test: (p) => /plate tree|dumbbell rack|kettlebell rack/i.test(p.name) },
+  storage: { zone: 'Benches & Free Weights', test: (p) => /plate tree|dumbbell rack|kettlebell rack|storage/i.test(p.name) },
+  pullup: { zone: 'Racks & Smith', test: (p) => /pull up|pull-up|chin/i.test(p.name) && !/smith/i.test(p.name) },
   core: { zone: 'Strength Machines', test: (p) => /abdominal|reverse crunch/i.test(p.name) },
 };
 const ZONE_ORDER = ['Racks & Smith', 'Strength Machines', 'Lower Body', 'Cable & Functional', 'Benches & Free Weights'];
@@ -49,24 +50,24 @@ function planFor(type, area, focus) {
   const has = (f) => focus.includes(f);
   let slots;
   if (type === 'home') {
-    if (area < 20) slots = [['smith', 1, 1], ['bench', 1, 1]];
-    else if (area < 40) slots = [['smith', 1, 1], ['functional', 1, 1], ['bench', 1, 1]];
-    else if (area < 80) slots = [['smith', 1, 1], ['functional', 1, 1], ['bench', 1, 1], ['legpress', 1, 1], ['hip', 1, 1]];
-    else slots = [['smith', 1, 1], ['rack', 1, 1], ['functional', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['chest', 1, 1], ['back', 1, 1]];
+    if (area < 20) slots = [['smith', 1, 1], ['bench', 1, 1], ['storage', 1, 1]];
+    else if (area < 40) slots = [['smith', 1, 1], ['functional', 1, 1], ['bench', 1, 1], ['hip', 1, 1], ['storage', 1, 1]];
+    else if (area < 80) slots = [['smith', 1, 1], ['functional', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hip', 1, 1], ['back', 1, 1], ['storage', 1, 1]];
+    else slots = [['smith', 1, 1], ['rack', 1, 1], ['functional', 2, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['shoulder', 1, 1], ['hip', 1, 1], ['storage', 1, 1]];
   } else if (type === 'hotel') {
-    if (area < 60) slots = [['functional', 1, 1], ['smith', 1, 1], ['bench', 1, 1], ['legpress', 1, 1], ['chest', 1, 1], ['back', 1, 1]];
-    else if (area < 120) slots = [['functional', 1, 1], ['smith', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hip', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['shoulder', 1, 1], ['legiso', 1, 1]];
-    else slots = [['functional', 2, 1], ['smith', 1, 1], ['rack', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['hip', 1, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 2, 1], ['arms', 1, 1]];
+    if (area < 60) slots = [['functional', 1, 1], ['smith', 1, 1], ['bench', 1, 1], ['legpress', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['shoulder', 1, 1], ['hip', 1, 1], ['storage', 1, 1]];
+    else if (area < 120) slots = [['functional', 2, 1], ['smith', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hip', 1, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 1, 1], ['arms', 1, 1], ['storage', 1, 1]];
+    else slots = [['functional', 2, 1], ['smith', 1, 1], ['rack', 1, 1], ['bench', 3, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['hip', 2, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 2, 1], ['legiso', 2, 1], ['arms', 1, 1], ['core', 1, 1], ['storage', 1, 1]];
   } else if (type === 'studio') {
-    if (area < 100) slots = [['rack', 1, 1], ['functional', 1, 1], ['bench', 2, 1], ['hip', 1, 1], ['legpress', 1, 1], ['back', 1, 1]];
-    else if (area < 250) slots = [['rack', 2, 1], ['smith', 1, 1], ['functional', 1, 1], ['bench', 3, 1], ['hip', 1, 1], ['hacksquat', 1, 1], ['legpress', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['legiso', 1, 1]];
-    else slots = [['rack', 2, 1], ['smith', 1, 1], ['functional', 2, 1], ['bench', 3, 1], ['hip', 2, 1], ['hacksquat', 1, 1], ['legpress', 1, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 2, 1], ['arms', 1, 1]];
+    if (area < 100) slots = [['rack', 1, 1], ['functional', 1, 1], ['bench', 2, 1], ['hip', 1, 1], ['legpress', 1, 1], ['back', 1, 1], ['chest', 1, 1], ['pullup', 1, 1], ['storage', 1, 1]];
+    else if (area < 250) slots = [['rack', 2, 1], ['smith', 1, 1], ['functional', 2, 1], ['bench', 3, 1], ['hip', 2, 1], ['hacksquat', 1, 1], ['legpress', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['legiso', 1, 1], ['shoulder', 1, 1], ['storage', 1, 1]];
+    else slots = [['rack', 2, 1], ['smith', 1, 1], ['functional', 2, 1], ['bench', 4, 1], ['hip', 2, 1], ['hacksquat', 1, 1], ['legpress', 2, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 2, 1], ['arms', 1, 1], ['core', 1, 1], ['pullup', 1, 1], ['storage', 1, 1]];
   } else { // commercial
-    if (area < 200) slots = [['smith', 1, 1], ['rack', 1, 1], ['functional', 1, 1], ['bench', 2, 1], ['legpress', 1, 1], ['hip', 1, 1], ['chest', 1, 1], ['back', 1, 1], ['shoulder', 1, 1], ['legiso', 1, 1]];
-    else if (area < 400) slots = [['smith', 1, 1], ['rack', 2, 1], ['functional', 2, 1], ['bench', 3, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['hip', 1, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 2, 1], ['arms', 1, 1]];
-    else if (area < 700) slots = [['smith', 2, 1], ['rack', 2, 1], ['functional', 2, 1], ['bench', 4, 1], ['legpress', 2, 1], ['hacksquat', 1, 1], ['hip', 2, 1], ['chest', 3, 1], ['back', 3, 1], ['shoulder', 2, 1], ['legiso', 3, 1], ['arms', 2, 1], ['core', 1, 1]];
-    else if (area < 1200) slots = [['smith', 2, 1], ['rack', 3, 1], ['functional', 3, 1], ['bench', 5, 1], ['legpress', 2, 1], ['hacksquat', 2, 1], ['hip', 2, 1], ['chest', 4, 1], ['back', 4, 1], ['shoulder', 2, 1], ['legiso', 4, 1], ['arms', 2, 1], ['core', 1, 1], ['storage', 1, 2]];
-    else slots = [['smith', 3, 1], ['rack', 4, 1], ['functional', 4, 1], ['bench', 6, 1], ['legpress', 3, 1], ['hacksquat', 2, 1], ['hip', 3, 1], ['chest', 5, 1], ['back', 5, 1], ['shoulder', 3, 1], ['legiso', 5, 1], ['arms', 3, 1], ['core', 2, 1], ['storage', 1, 3]];
+    if (area < 200) slots = [['smith', 1, 1], ['rack', 1, 1], ['functional', 1, 1], ['bench', 3, 1], ['legpress', 1, 1], ['hip', 1, 1], ['chest', 2, 1], ['back', 2, 1], ['shoulder', 1, 1], ['legiso', 1, 1], ['arms', 1, 1], ['storage', 1, 1]];
+    else if (area < 400) slots = [['smith', 1, 1], ['rack', 2, 1], ['functional', 2, 1], ['bench', 4, 1], ['legpress', 1, 1], ['hacksquat', 1, 1], ['hip', 2, 1], ['chest', 3, 1], ['back', 3, 1], ['shoulder', 2, 1], ['legiso', 2, 1], ['arms', 1, 1], ['core', 1, 1], ['pullup', 1, 1], ['storage', 1, 1]];
+    else if (area < 700) slots = [['smith', 2, 1], ['rack', 2, 1], ['functional', 3, 1], ['bench', 6, 1], ['legpress', 2, 1], ['hacksquat', 2, 1], ['hip', 2, 1], ['chest', 5, 1], ['back', 5, 1], ['shoulder', 3, 1], ['legiso', 4, 1], ['arms', 2, 1], ['core', 1, 1], ['pullup', 1, 1], ['storage', 1, 1]];
+    else if (area < 1200) slots = [['smith', 2, 1], ['rack', 3, 1], ['functional', 3, 1], ['bench', 6, 1], ['legpress', 3, 1], ['hacksquat', 2, 1], ['hip', 3, 1], ['chest', 5, 1], ['back', 5, 1], ['shoulder', 3, 1], ['legiso', 4, 1], ['arms', 2, 1], ['core', 2, 1], ['pullup', 1, 1], ['storage', 1, 2]];
+    else slots = [['smith', 3, 1], ['rack', 4, 1], ['functional', 4, 1], ['bench', 7, 1], ['legpress', 3, 1], ['hacksquat', 3, 1], ['hip', 3, 1], ['chest', 6, 1], ['back', 6, 1], ['shoulder', 3, 1], ['legiso', 5, 1], ['arms', 3, 1], ['core', 2, 1], ['pullup', 2, 1], ['storage', 1, 3]];
   }
   // Focus boosts: extra distinct models in the chosen direction.
   const boost = (group, n) => {
