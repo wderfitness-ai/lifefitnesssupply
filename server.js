@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const tls = require('node:tls');
 const BLOG_POSTS = require('./blog-posts.js');
 const CUSTOMIZATION = require('./customization.js');
 
@@ -296,6 +297,57 @@ function summarizeDashboard() {
   };
 }
 
+
+function sendGmailSmtp(inquiry, to) {
+  const user = process.env.GMAIL_USER || 'wderfitness@gmail.com';
+  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, '');
+  if (!pass) return Promise.resolve(null);
+  const subject = `New website inquiry from ${inquiry.company} - lifefitnesssupply.com`;
+  const lines = [
+    'New WDER website inquiry', '',
+    `Name: ${inquiry.name}`, `Company: ${inquiry.company}`,
+    `Email: ${inquiry.email || 'Not provided'}`, `WhatsApp: ${inquiry.whatsapp || 'Not provided'}`,
+    `Country: ${inquiry.country}`, `Product: ${inquiry.productName || 'Not specified'}`,
+    `Quantity: ${inquiry.quantity}`, '', 'Project requirements:', inquiry.message, '',
+    `Source: ${inquiry.sourcePage} ${inquiry.sourceVideoTitle || ''}`,
+  ];
+  const message = [
+    `From: WDER Website <${user}>`, `To: ${to}`,
+    inquiry.email ? `Reply-To: ${inquiry.email}` : null,
+    `Subject: ${subject}`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', '',
+    lines.join('\r\n'),
+  ].filter(Boolean).join('\r\n').replace(/^\./gm, '..');
+  return new Promise((resolve) => {
+    const socket = tls.connect(465, 'smtp.gmail.com', { servername: 'smtp.gmail.com' });
+    let buffer = ''; let step = 0;
+    const commands = [
+      `EHLO lifefitnesssupply.com`,
+      'AUTH LOGIN',
+      Buffer.from(user).toString('base64'),
+      Buffer.from(pass).toString('base64'),
+      `MAIL FROM:<${user}>`,
+      `RCPT TO:<${to}>`,
+      'DATA',
+      `${message}\r\n.`,
+      'QUIT',
+    ];
+    const timer = setTimeout(() => { socket.destroy(); resolve({ status: 'failed', note: 'Gmail SMTP timeout. The inquiry was saved.' }); }, 20000);
+    socket.setEncoding('utf8');
+    socket.on('data', (chunk) => {
+      buffer += chunk;
+      if (!/\r\n$/.test(buffer)) return;
+      const linesIn = buffer.trim().split('\r\n'); buffer = '';
+      const last = linesIn[linesIn.length - 1];
+      if (/^\d{3}-/.test(last)) return;
+      const code = Number(last.slice(0, 3));
+      if (code >= 400) { clearTimeout(timer); socket.destroy(); resolve({ status: 'failed', note: `Gmail SMTP rejected (${code}). The inquiry was saved.` }); return; }
+      if (step >= commands.length) { clearTimeout(timer); socket.end(); resolve({ status: 'sent', note: 'Email notification sent via Gmail.' }); return; }
+      socket.write(`${commands[step++]}\r\n`);
+    });
+    socket.on('error', (error) => { clearTimeout(timer); resolve({ status: 'failed', note: `Gmail SMTP error: ${error.message}. The inquiry was saved.` }); });
+  });
+}
+
 async function sendInquiryEmail(inquiry) {
   const apiKey = process.env.EMAIL_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -303,6 +355,8 @@ async function sendInquiryEmail(inquiry) {
   if (!to || to === 'To be provided') {
     return { status: 'not_sent', note: 'Email notification is not configured. The inquiry was saved.' };
   }
+  const gmailResult = await sendGmailSmtp(inquiry, to);
+  if (gmailResult) return gmailResult;
   if (!apiKey || !from) {
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
