@@ -38,6 +38,77 @@
     node._timer = setTimeout(() => node.classList.remove('show'), 4500);
   }
 
+  // ---- Inquiry cart (localStorage) ----
+  const CART_KEY = 'wder-inquiry-cart-v1';
+  function readCart() {
+    try {
+      const items = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return Array.isArray(items) ? items.filter((item) => item && item.model) : [];
+    } catch { return []; }
+  }
+  function saveCart(items) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch { /* storage unavailable */ }
+    updateCartUI();
+  }
+  function cartCount(items) {
+    return items.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+  }
+  function updateCartUI() {
+    const items = readCart();
+    const inCart = new Set(items.map((item) => item.model));
+    $$('[data-cart-count]').forEach((badge) => {
+      const count = cartCount(items);
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    });
+    $$('[data-add-inquiry]').forEach((button) => {
+      const added = inCart.has(button.dataset.model);
+      button.classList.toggle('added', added);
+      button.setAttribute('aria-pressed', added ? 'true' : 'false');
+      const label = $('.add-inquiry-label', button);
+      if (label) label.textContent = added ? 'Added ✓' : 'Add to Inquiry';
+      const icon = $('.add-inquiry-icon', button);
+      if (icon) icon.textContent = added ? '✓' : '+';
+    });
+    $$('[data-inquiry-cart]').forEach((container) => renderCartList(container, items));
+  }
+  function renderCartList(container, items) {
+    if (!items.length) {
+      container.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+    container.hidden = false;
+    container.innerHTML = `<div class="inquiry-cart-head"><strong>Your inquiry list (${cartCount(items)})</strong><button type="button" class="inquiry-cart-clear" data-cart-clear>Clear all</button></div>`
+      + items.map((item) => `<div class="inquiry-cart-item"><img src="${escapeHtml(item.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(item.name || item.model)}" loading="lazy"><div class="inquiry-cart-item-copy"><strong>${escapeHtml(item.model)}</strong><span>${escapeHtml(item.name || '')}${item.series ? ` · ${escapeHtml(item.series)} series` : ''}</span></div><label class="inquiry-cart-qty">Qty<input type="number" min="1" max="999" value="${Number(item.qty) || 1}" data-cart-qty="${escapeHtml(item.model)}" aria-label="Quantity for ${escapeHtml(item.model)}"></label><button type="button" class="inquiry-cart-remove" data-cart-remove="${escapeHtml(item.model)}" aria-label="Remove ${escapeHtml(item.model)} from inquiry list">Remove</button></div>`).join('')
+      + '<p class="inquiry-cart-note">These models and quantities will be included with your inquiry when you send the form.</p>';
+    $('[data-cart-clear]', container)?.addEventListener('click', () => saveCart([]));
+    $$('[data-cart-remove]', container).forEach((button) => button.addEventListener('click', () => {
+      saveCart(readCart().filter((item) => item.model !== button.dataset.cartRemove));
+    }));
+    $$('[data-cart-qty]', container).forEach((input) => input.addEventListener('change', () => {
+      const qty = Math.max(1, Math.min(999, Number(input.value) || 1));
+      saveCart(readCart().map((item) => item.model === input.dataset.cartQty ? { ...item, qty } : item));
+    }));
+  }
+  function initInquiryCart() {
+    $$('[data-add-inquiry]').forEach((button) => button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const items = readCart();
+      const model = button.dataset.model;
+      if (items.some((item) => item.model === model)) {
+        saveCart(items.filter((item) => item.model !== model));
+        toast(`${model} removed from your inquiry list.`);
+      } else {
+        items.push({ model, name: button.dataset.name || '', slug: button.dataset.slug || '', image: button.dataset.image || '', series: button.dataset.series || '', qty: 1 });
+        saveCart(items);
+        toast(`${model} added to your inquiry list.`);
+      }
+    }));
+    updateCartUI();
+  }
+
   function initPublic() {
     const menu = $('.mobile-menu-toggle');
     menu?.addEventListener('click', () => {
@@ -46,6 +117,7 @@
       menu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
     $$('[data-form="public-inquiry"]').forEach((form) => form.addEventListener('submit', submitInquiry));
+    initInquiryCart();
   }
 
   async function submitInquiry(event) {
@@ -54,6 +126,12 @@
     const responseNode = $('.form-response', form);
     const button = $('button[type="submit"]', form);
     const values = Object.fromEntries(new FormData(form).entries());
+    const cartItems = readCart();
+    if (cartItems.length) {
+      const lines = cartItems.map((item) => `- ${item.model} · ${item.name || ''}${item.series ? ` (${item.series} series)` : ''} x ${Number(item.qty) || 1}`);
+      values.message = `${String(values.message || '').trim()}\n\nInquiry cart items:\n${lines.join('\n')}`.trim();
+      if (!String(values.quantity || '').trim()) values.quantity = `${cartCount(cartItems)} units total`;
+    }
     if (!String(values.email || '').trim() && !String(values.whatsapp || '').trim()) {
       responseNode.textContent = 'Please provide an email address or WhatsApp number.';
       responseNode.dataset.tone = 'error';
@@ -67,6 +145,7 @@
       responseNode.dataset.tone = 'success';
       responseNode.textContent = result.message;
       form.reset();
+      if (cartItems.length) saveCart([]);
     } catch (error) {
       responseNode.dataset.tone = 'error';
       responseNode.textContent = error.message;
