@@ -37,7 +37,7 @@ function loadEnvFile(filePath) {
 loadEnvFile(path.join(ROOT, '.env'));
 loadEnvFile(path.join(ROOT, '.env.local'));
 const PORT = Number(process.env.PORT || 3000);
-const DEFAULT_SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const DEFAULT_SITE_URL = (process.env.SITE_URL || (process.env.VERCEL ? 'https://www.lifefitnesssupply.com' : `http://localhost:${PORT}`)).replace(/\/$/, '');
 
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -227,7 +227,7 @@ function publicSettings() {
 }
 
 function siteUrl() {
-  return String(db.settings?.siteUrl || DEFAULT_SITE_URL).replace(/\/$/, '');
+  const stored = db.settings?.siteUrl; return String(process.env.SITE_URL || (stored && !/localhost|127\.0\.0\.1/.test(stored) ? stored : DEFAULT_SITE_URL)).replace(/\/$/, '');
 }
 
 function adminForEnv() {
