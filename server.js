@@ -797,6 +797,21 @@ function staticFile(req, res, pathname) {
     if (!candidate.startsWith(root + path.sep) && candidate !== root) return send(res, 403, { error: 'Forbidden.' });
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) { resolved = candidate; break; }
   }
+  if (!resolved && isUpload) {
+    // Videos committed as base64 chunks (binary cannot go through the GitHub
+    // connector) are reassembled once into UPLOAD_DIR, then served normally.
+    const name = path.basename(relative);
+    const chunkDir = path.join(ROOT, 'uploads', 'videos', 'b64');
+    try {
+      const parts = fs.readdirSync(chunkDir).filter((f) => f.startsWith(`${name}.`)).sort();
+      if (parts.length) {
+        fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+        const dest = path.join(UPLOAD_DIR, name);
+        fs.writeFileSync(dest, Buffer.from(parts.map((f) => fs.readFileSync(path.join(chunkDir, f), 'utf8')).join(''), 'base64'));
+        resolved = dest;
+      }
+    } catch {}
+  }
   if (!resolved) return send(res, 404, { error: 'File not found.' });
   const ext = path.extname(resolved).toLowerCase();
   const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2' };
