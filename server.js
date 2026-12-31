@@ -307,7 +307,7 @@ async function sendInquiryEmail(inquiry) {
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(to)}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        headers: { 'content-type': 'application/json', accept: 'application/json', origin: 'https://www.lifefitnesssupply.com', referer: 'https://www.lifefitnesssupply.com/inquiry' },
         body: JSON.stringify({
           _subject: `New website inquiry from ${inquiry.company} - lifefitnesssupply.com`,
           _template: 'table',
@@ -320,8 +320,8 @@ async function sendInquiryEmail(inquiry) {
       const data = await response.json().catch(() => ({}));
       if (response.ok && String(data.success) === 'true') return { status: 'sent', note: 'Email notification sent.' };
       return { status: 'failed', note: `Email relay response: ${data.message || response.status}. The inquiry was saved.` };
-    } catch {
-      return { status: 'failed', note: 'Email notification could not be sent. The inquiry was saved.' };
+    } catch (error) {
+      return { status: 'failed', note: `Email relay error: ${error?.message || error}. The inquiry was saved.` };
     }
   }
   try {
