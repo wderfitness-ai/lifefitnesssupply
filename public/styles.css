@@ -2101,3 +2101,255 @@ body { background: var(--paper); color: var(--ink); }
   .footer-stats strong{font-size:19px}
   .footer-cta-actions .button,.footer-whatsapp{width:100%;justify-content:center}
 }
+
+/* ============================================================
+   Responsive system 2027-01-01
+   Devices: small/large phones, iPhone & Android, foldable cover
+   screens, dual-fold unfolded, tri-fold unfolded, tablets,
+   laptops, large/ultrawide desktops.
+   Tiers: <=380 small phone/fold cover · 381-600 phone ·
+   601-900 fold unfolded + tablet portrait · 901-1180 tablet
+   landscape/small laptop · 1181-1440 laptop · 1441+ desktop
+   ============================================================ */
+:root{
+  --gutter:clamp(16px,3.2vw,30px);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip}
+.public-body,.admin-body{min-width:0}
+img,video,iframe,svg{max-width:100%}
+video{height:auto}
+.public-body .section,.public-body .page-main,.public-body .featured-section,
+.public-body .home-project-gallery,.public-body .home-video-section,
+.footer-cta,.footer-notes{padding-left:max(var(--gutter),var(--safe-l));padding-right:max(var(--gutter),var(--safe-r))}
+.public-body .hero-splash .hero-copy{padding-left:max(var(--gutter),var(--safe-l));padding-right:max(var(--gutter),var(--safe-r))}
+.utility-inner{padding-left:max(var(--gutter),var(--safe-l));padding-right:max(var(--gutter),var(--safe-r))}
+.public-body .site-header{padding-left:max(var(--gutter),calc((100vw - 1460px)/2 + 30px),var(--safe-l));padding-right:max(var(--gutter),calc((100vw - 1460px)/2 + 30px),var(--safe-r))}
+.site-footer{padding-bottom:var(--safe-b)}
+.whatsapp-float{right:calc(18px + var(--safe-r));bottom:calc(18px + var(--safe-b));z-index:55;min-height:48px;display:inline-flex;align-items:center}
+.toast{right:calc(20px + var(--safe-r));bottom:calc(20px + var(--safe-b))}
+/* Grid/flex children must be allowed to shrink (tables, long words) */
+.blog-layout>*,.detail-data>*,.inquiry-panel>*,.product-detail>*,
+.buyer-section>*,.home-company-strip>*,.video-reading-grid>*,
+.faq-page-body>*,.about-editorial>*,.project-photo-detail>*{min-width:0}
+.blog-body,.blog-answer,.blog-takeaways,.blog-figure,.faq-list,.blog-sidebar{min-width:0;max-width:100%}
+.blog-table-wrap,.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.blog-table{min-width:540px}
+.recommend-table{min-width:520px}
+.blog-figure{margin-left:0;margin-right:0}
+.blog-body p,.blog-body li,.article-body p{overflow-wrap:break-word}
+.product-image{height:auto;aspect-ratio:4/3}
+.recommend-item-image{height:auto;aspect-ratio:16/10}
+.catalog-help{flex-wrap:wrap}
+.catalog-help .button{flex:none}
+.public-body .custom-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,44vw),1fr))}
+.add-inquiry-btn{min-height:44px}
+.faq-item summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.site-nav.open{max-height:calc(100dvh - 72px)}
+.admin-body,.admin-layout,.admin-sidebar,.admin-loading,.login-shell{min-height:100dvh}
+@media (hover:none){
+  .product-card:hover,.button:hover,.series-tile:hover,.home-project-card:hover .home-project-image img{transform:none}
+  .nav-item.has-dropdown:hover .nav-dropdown{opacity:0;visibility:hidden}
+  .nav-item.has-dropdown.open .nav-dropdown,.nav-item.has-dropdown:focus-within .nav-dropdown{opacity:1;visibility:visible}
+}
+
+/* Large desktop / ultrawide: keep readable measure */
+@media (min-width:1800px){
+  :root{--content:1400px}
+  .public-body .hero-splash{min-height:680px}
+  .public-body .hero-splash h1{font-size:84px}
+  .product-grid{gap:20px}
+}
+/* Laptop + tablet landscape */
+@media (max-width:1280px){
+  .footer-main{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}
+  .footer-latest{grid-column:span 2}
+  .blog-layout{grid-template-columns:minmax(0,1fr) 280px;gap:36px}
+}
+@media (max-width:1180px){
+  .public-body .site-nav{gap:11px}
+  .public-body .site-nav a{font-size:11px}
+  .language-link{display:none}
+  .header-actions{gap:12px}
+  .insights-videos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-series-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sol-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .public-body .brand{min-width:0}
+  .public-body .brand-logo{width:128px;height:50px}
+  .public-body .site-header{gap:14px}
+  .header-actions .button{padding:10px 12px;font-size:11px}
+  .product-grid,.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footer-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .footer-brand-col{grid-column:1/-1}
+  .footer-latest{grid-column:span 2}
+  .recommend-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
+}
+/* Fold unfolded / tablet portrait: hamburger nav, tablet grids */
+@media (max-width:900px){
+  .public-body .site-header{height:72px}
+  .mobile-menu-toggle{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;font-size:22px}
+  .site-nav{display:none;position:absolute;top:72px;left:0;right:0;height:auto;padding:8px max(18px,var(--safe-r)) calc(18px + var(--safe-b)) max(18px,var(--safe-l));background:#fff;border-bottom:1px solid #dfe2e4;box-shadow:0 18px 34px rgba(20,30,20,.12);z-index:65}
+  .site-nav.open{display:block;max-height:calc(100dvh - 72px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .nav-item{display:block;height:auto;border-bottom:1px solid #eceeef}
+  .nav-item>a{display:inline-flex;align-items:center;min-height:48px;font-size:14px;color:#202428;border-bottom:0}
+  .nav-item>a::after{display:none}
+  .dropdown-toggle{display:inline-grid;place-items:center;float:right;width:48px;height:48px;min-height:48px;min-width:48px;font-size:15px}
+  .nav-chevron{display:none}
+  .nav-dropdown{position:static;transform:none;opacity:1;visibility:visible;display:none;box-shadow:none;border:0;padding:0 0 12px 14px;min-width:0}
+  .nav-item.has-dropdown.open .nav-dropdown{display:block;transform:none}
+  .nav-item.has-dropdown:hover .nav-dropdown{transform:none}
+  .nav-dropdown a{display:flex;align-items:center;min-height:44px;padding:8px;font-size:13px}
+  .header-actions{margin-left:0}
+  .header-actions .button{min-height:44px}
+  .inquiry-cart-link{min-height:44px}
+  .public-body .hero-splash{min-height:0}
+  .public-body .hero-splash .hero-copy{padding-top:56px;padding-bottom:60px}
+  .public-body .hero-splash h1{font-size:clamp(48px,8.6vw,72px)}
+  .series-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .series-tile{min-height:190px}
+  .buyer-section{grid-template-columns:1fr;gap:28px}
+  .home-company-strip{grid-template-columns:1fr;gap:24px}
+  .home-video-grid:not(.count-1){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .blog-layout{grid-template-columns:minmax(0,1fr);gap:30px}
+  .blog-sidebar{position:static}
+  .insights-topics{grid-template-columns:1fr}
+  .insights-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-swatch-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sol-grid{grid-template-columns:1fr}
+  .video-reading-grid{grid-template-columns:minmax(0,1fr)}
+  .video-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .inquiry-panel{grid-template-columns:minmax(0,1fr);gap:24px}
+  .detail-data{grid-template-columns:minmax(0,1fr);gap:26px}
+  .footer-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+  .footer-main>.footer-col a:not(.brand){min-height:44px}
+  .footer-notes{grid-template-columns:1fr;gap:13px}
+  .footer-cta{flex-direction:column;align-items:flex-start}
+  .footer-cta-actions{max-width:none}
+  input,select,textarea{font-size:16px !important}
+  .recommend-check{min-height:44px}
+  .catalog-toolbar input,.catalog-toolbar select{min-height:48px}
+}
+/* Large phones + fold cover screens */
+@media (max-width:640px){
+  .utility-inner span:last-child{display:none}
+  .public-body .site-header{height:64px;gap:6px}
+  .site-nav{top:64px}
+  .site-nav.open{max-height:calc(100dvh - 64px)}
+  .public-body .brand-logo{width:112px;height:44px}
+  .header-actions .button{display:none}
+  .inquiry-cart-link{font-size:13px;gap:6px}
+  .public-body .hero-splash .hero-copy{padding-top:48px;padding-bottom:52px}
+  .public-body .hero-splash h1{font-size:clamp(42px,11.5vw,58px)}
+  .public-body .hero-splash .hero-actions{flex-direction:column;align-items:stretch;max-width:340px}
+  .public-body .hero-splash .hero-actions .button{min-height:50px;justify-content:center}
+  .section-heading{flex-direction:column;align-items:flex-start;gap:12px}
+  .series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .series-tile{min-height:150px}
+  .series-tile:last-child{grid-column:1/-1;min-height:120px}
+  .product-grid,.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-card-copy{padding:12px 11px 14px}
+  .product-card h3{font-size:15px}
+  .home-video-grid,.home-video-grid.count-2{grid-template-columns:1fr}
+  .home-project-grid{grid-template-columns:1fr}
+  .blog-grid{grid-template-columns:1fr}
+  .blog-hero img{aspect-ratio:16/10}
+  .insights-videos{grid-template-columns:1fr}
+  .about-cat-grid,.about-steps{grid-template-columns:1fr}
+  .about-series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-swatch-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sol-steps{grid-template-columns:1fr}
+  .recommend-steps{grid-template-columns:1fr}
+  .recommend-result{padding:22px 16px}
+  .recommend-cta{flex-direction:column;align-items:flex-start;margin-left:16px;margin-right:16px;padding:30px 22px}
+  .product-detail{grid-template-columns:minmax(0,1fr);gap:20px}
+  .product-detail-image{min-height:0;aspect-ratio:4/3}
+  .product-detail-image img{max-height:100%}
+  .detail-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .detail-actions .button,.detail-actions .add-inquiry-btn-large{flex:1 1 100%;justify-content:center;min-height:50px}
+  .catalog-toolbar{grid-template-columns:minmax(0,1fr) auto;padding:12px}
+  .catalog-toolbar label:first-child{grid-column:1/-1}
+  .catalog-help{flex-direction:column;align-items:stretch;padding:26px 20px}
+  .catalog-help .button{width:100%;justify-content:center;min-height:50px}
+  .quote-band{flex-direction:column;align-items:flex-start;margin-left:16px;margin-right:16px;padding:30px 22px}
+  .quote-band .button{width:100%;justify-content:center}
+  .video-sidebar{grid-template-columns:1fr}
+  .video-list-item{grid-template-columns:minmax(0,1fr)}
+  .inquiry-form{grid-template-columns:minmax(0,1fr);padding:16px}
+  .inquiry-form input,.inquiry-form select,.inquiry-form textarea{min-height:48px}
+  .inquiry-cart-item{flex-wrap:wrap}
+  .inquiry-cart-qty input{min-height:44px}
+  .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+  .footer-brand-col,.footer-latest{grid-column:1/-1}
+  .footer-cta-actions .button,.footer-whatsapp{width:100%;justify-content:center;min-height:50px}
+  .whatsapp-float{padding:12px 17px;font-size:14px}
+  .spec-row{grid-template-columns:104px minmax(0,1fr)}
+  .article-list-item{grid-template-columns:32px minmax(0,1fr) 18px;gap:10px}
+}
+/* Small phones / narrow fold cover (Galaxy Z Flip, Z Fold cover) */
+@media (max-width:430px){
+  .recommend-items{grid-template-columns:minmax(0,1fr)}
+  .footer-stats{gap:10px}
+  .footer-stats strong{font-size:19px}
+}
+@media (max-width:380px){
+  .public-body .brand-logo{width:98px;height:39px}
+  .inquiry-cart-link{font-size:12px}
+  .mobile-menu-toggle{width:42px;height:44px}
+  .public-body .hero-splash h1{font-size:clamp(38px,11.8vw,46px)}
+  .page-intro h1,.video-detail-heading h1,.article-detail h1{font-size:clamp(34px,10.5vw,44px)}
+  .product-card h3{font-size:14px}
+  .product-card-copy{padding:10px 9px 12px}
+  .add-inquiry-btn{font-size:12px;padding:10px 8px}
+  .insights-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .about-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .spec-row{grid-template-columns:92px minmax(0,1fr);font-size:11px}
+  .whatsapp-float{padding:11px 15px;font-size:13px}
+}
+/* Very tall cover screens */
+@media (max-width:480px) and (max-aspect-ratio:1/2){
+  .public-body .hero-splash .hero-copy{padding-top:38px;padding-bottom:42px}
+  .public-body .hero-splash h1{font-size:clamp(38px,11vw,50px)}
+}
+/* Near-square unfolded foldables */
+@media (min-width:600px) and (max-width:1100px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:4/3){
+  .public-body .hero-splash{min-height:0}
+  .public-body .hero-splash .hero-copy{padding-top:48px;padding-bottom:52px}
+  .series-tile{min-height:170px}
+}
+/* Landscape phones */
+@media (max-height:500px) and (orientation:landscape){
+  .public-body .site-header{height:58px}
+  .site-nav{top:58px}
+  .site-nav.open{max-height:calc(100dvh - 58px)}
+  .public-body .brand-logo{width:104px;height:41px}
+  .public-body .hero-splash{min-height:0}
+  .public-body .hero-splash .hero-copy{padding-top:34px;padding-bottom:38px}
+  .public-body .hero-splash h1{font-size:clamp(36px,6vw,52px)}
+  .utility-bar{display:none}
+}
+/* Dual-fold hinge avoidance (where the browser exposes segments) */
+@media (horizontal-viewport-segments:2){
+  .public-body .hero-splash .hero-copy{padding-right:calc(env(viewport-segment-width 0 0,50vw) - 24px)}
+  .product-grid,.catalog-grid,.home-video-grid,.blog-grid,.footer-main{gap:24px}
+  .site-nav.open{columns:2;column-gap:28px}
+  .nav-item{break-inside:avoid}
+  .whatsapp-float{right:calc(18px + env(viewport-segment-width 1 0,0px) * 0)}
+}
+/* Tri-fold: three segments */
+@media (horizontal-viewport-segments:3){
+  .product-grid,.catalog-grid{gap:26px}
+  .site-nav.open{columns:3;column-gap:26px}
+  .nav-item{break-inside:avoid}
+  .public-body .hero-splash .hero-copy{max-width:calc(env(viewport-segment-width 0 0,33vw) * 2)}
+}
