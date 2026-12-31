@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const tls = require('node:tls');
 const BLOG_POSTS = require('./blog-posts.js');
 const CUSTOMIZATION = require('./customization.js');
+const { buildRecommendation, generatePdf, RECOMMEND_FAQS } = require('./recommend.js');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -24,6 +25,7 @@ const MAX_VIDEO_BYTES = 70 * 1024 * 1024;
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 const sessions = new Map();
 const loginAttempts = new Map();
+const recommendHits = new Map();
 
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return;
@@ -55,6 +57,7 @@ function initialDatabase() {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
     seed.admins = [];
     seed.inquiries = [];
+    seed.recommendations = [];
     seed.settings.contactEmail = (!seed.settings.contactEmail || seed.settings.contactEmail === 'To be provided') ? 'wderfitness@gmail.com' : seed.settings.contactEmail;
     seed.settings.whatsapp = (!seed.settings.whatsapp || seed.settings.whatsapp === 'To be provided') ? '+86 136 1642 7825' : seed.settings.whatsapp;
     return seed;
@@ -144,7 +147,7 @@ function readDatabase() {
   }
   try {
     const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    for (const name of ['settings', 'products', 'videos', 'articles', 'cases', 'faqs', 'inquiries', 'admins', 'aiGenerations']) {
+    for (const name of ['settings', 'products', 'videos', 'articles', 'cases', 'faqs', 'inquiries', 'admins', 'aiGenerations', 'recommendations']) {
       if (db[name] === undefined) db[name] = name === 'settings' ? {} : [];
     }
     return db;
@@ -298,25 +301,41 @@ function summarizeDashboard() {
 }
 
 
-function sendGmailSmtp(inquiry, to) {
+function buildMimeMessage({ from, to, replyTo, subject, text, attachment }) {
+  const boundary = `wder-${crypto.randomBytes(12).toString('hex')}`;
+  const headers = [
+    `From: WDER Fitness Equipment <${from}>`, `To: ${to}`,
+    replyTo ? `Reply-To: ${replyTo}` : null,
+    `Subject: ${subject}`, 'MIME-Version: 1.0',
+  ];
+  let body;
+  if (attachment) {
+    const b64 = attachment.content.toString('base64').replace(/(.{76})/g, '$1\r\n');
+    headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`);
+    body = [
+      `--${boundary}`,
+      'Content-Type: text/plain; charset=utf-8',
+      'Content-Transfer-Encoding: 8bit', '',
+      text, '',
+      `--${boundary}`,
+      `Content-Type: application/pdf; name="${attachment.filename}"`,
+      'Content-Transfer-Encoding: base64',
+      `Content-Disposition: attachment; filename="${attachment.filename}"`, '',
+      b64, '',
+      `--${boundary}--`, '',
+    ].join('\r\n');
+  } else {
+    headers.push('Content-Type: text/plain; charset=utf-8');
+    body = text;
+  }
+  return [...headers.filter(Boolean), '', body].join('\r\n').replace(/^\./gm, '..');
+}
+
+function sendGmailMessage({ to, replyTo, subject, text, attachment }) {
   const user = process.env.GMAIL_USER || 'wderfitness@gmail.com';
   const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, '');
   if (!pass) return Promise.resolve(null);
-  const subject = `New website inquiry from ${inquiry.company} - lifefitnesssupply.com`;
-  const lines = [
-    'New WDER website inquiry', '',
-    `Name: ${inquiry.name}`, `Company: ${inquiry.company}`,
-    `Email: ${inquiry.email || 'Not provided'}`, `WhatsApp: ${inquiry.whatsapp || 'Not provided'}`,
-    `Country: ${inquiry.country}`, `Product: ${inquiry.productName || 'Not specified'}`,
-    `Quantity: ${inquiry.quantity}`, '', 'Project requirements:', inquiry.message, '',
-    `Source: ${inquiry.sourcePage} ${inquiry.sourceVideoTitle || ''}`,
-  ];
-  const message = [
-    `From: WDER Website <${user}>`, `To: ${to}`,
-    inquiry.email ? `Reply-To: ${inquiry.email}` : null,
-    `Subject: ${subject}`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', '',
-    lines.join('\r\n'),
-  ].filter(Boolean).join('\r\n').replace(/^\./gm, '..');
+  const message = buildMimeMessage({ from: user, to, replyTo, subject, text, attachment });
   return new Promise((resolve) => {
     const socket = tls.connect(465, 'smtp.gmail.com', { servername: 'smtp.gmail.com' });
     let buffer = ''; let step = 0;
@@ -331,7 +350,7 @@ function sendGmailSmtp(inquiry, to) {
       `${message}\r\n.`,
       'QUIT',
     ];
-    const timer = setTimeout(() => { socket.destroy(); resolve({ status: 'failed', note: 'Gmail SMTP timeout. The inquiry was saved.' }); }, 20000);
+    const timer = setTimeout(() => { socket.destroy(); resolve({ status: 'failed', note: 'Gmail SMTP timeout.' }); }, 30000);
     socket.setEncoding('utf8');
     socket.on('data', (chunk) => {
       buffer += chunk;
@@ -340,12 +359,26 @@ function sendGmailSmtp(inquiry, to) {
       const last = linesIn[linesIn.length - 1];
       if (/^\d{3}-/.test(last)) return;
       const code = Number(last.slice(0, 3));
-      if (code >= 400) { clearTimeout(timer); socket.destroy(); resolve({ status: 'failed', note: `Gmail SMTP rejected (${code}). The inquiry was saved.` }); return; }
-      if (step >= commands.length) { clearTimeout(timer); socket.end(); resolve({ status: 'sent', note: 'Email notification sent via Gmail.' }); return; }
+      if (code >= 400) { clearTimeout(timer); socket.destroy(); resolve({ status: 'failed', note: `Gmail SMTP rejected (${code}).` }); return; }
+      if (step >= commands.length) { clearTimeout(timer); socket.end(); resolve({ status: 'sent', note: 'Email sent via Gmail.' }); return; }
       socket.write(`${commands[step++]}\r\n`);
     });
-    socket.on('error', (error) => { clearTimeout(timer); resolve({ status: 'failed', note: `Gmail SMTP error: ${error.message}. The inquiry was saved.` }); });
+    socket.on('error', (error) => { clearTimeout(timer); resolve({ status: 'failed', note: `Gmail SMTP error: ${error.message}.` }); });
   });
+}
+
+function sendGmailSmtp(inquiry, to) {
+  const subject = `New website inquiry from ${inquiry.company} - lifefitnesssupply.com`;
+  const lines = [
+    'New WDER website inquiry', '',
+    `Name: ${inquiry.name}`, `Company: ${inquiry.company}`,
+    `Email: ${inquiry.email || 'Not provided'}`, `WhatsApp: ${inquiry.whatsapp || 'Not provided'}`,
+    `Country: ${inquiry.country}`, `Product: ${inquiry.productName || 'Not specified'}`,
+    `Quantity: ${inquiry.quantity}`, '', 'Project requirements:', inquiry.message, '',
+    `Source: ${inquiry.sourcePage} ${inquiry.sourceVideoTitle || ''}`,
+  ];
+  return sendGmailMessage({ to, replyTo: inquiry.email || null, subject, text: lines.join('\r\n') })
+    .then((result) => (result ? { status: result.status, note: result.status === 'sent' ? 'Email notification sent via Gmail.' : `${result.note} The inquiry was saved.` } : null));
 }
 
 async function sendInquiryEmail(inquiry) {
@@ -545,6 +578,11 @@ function pageSeoFor(pathname, data) {
     };
     const route = pathname.split('/')[2];
     if (solutionTitles[route]) [title, description] = solutionTitles[route];
+  } else if (pathname === '/recommend') {
+    title = 'Gym Equipment Recommendation: Instant List + PDF by Email | WDER';
+    description = 'Tell WDER your gym type, floor area, training focus and budget. Get an instant zoned equipment list from 335 catalog models with quantities and reference prices, emailed to you as a PDF.';
+    schema.push({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'WDER Gym Equipment Recommendation', url: `${siteUrl()}/recommend`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, provider: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl() } });
+    schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: RECOMMEND_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (pathname === '/contact' || pathname === '/inquiry') {
     title = 'Request a Fitness Equipment Quote | WDER';
     description = 'Send WDER your company, destination country, product and quantity requirements to request a project quotation.';
@@ -702,7 +740,7 @@ function homePage(data) {
   if (products.length < 8) products.push(...data.products.filter((item) => !products.includes(item)).slice(0, 8 - products.length));
   const videos = [...data.videos].filter((v) => v.videoUrl).sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 6);
   const series = [...new Set(data.products.map((item) => item.series))];
-  return `<main><section class="hero hero-splash"><div class="hero-media"><img src="/assets/illustrative-gym.png" alt="Illustrative commercial strength training space" fetchpriority="high"><span class="image-caption">Illustrative training-space image</span></div><div class="hero-copy"><div class="hero-rule"></div><h1>Strength equipment.<br>For serious spaces.</h1><p>WDER supplies commercial strength equipment, free weights and gym packages for brands, distributors and gym projects. Explore catalog models, then share your requirements for an OEM or equipment quotation.</p><div class="hero-actions"><a class="button button-dark" href="/products">Explore the catalog <span>↗</span></a><a class="button button-quiet" href="/inquiry">Talk through a project</a></div><div class="hero-facts"><span>Commercial strength</span><i></i><span>Free weights</span><i></i><span>Gym packages</span></div></div></section><section class="section series-section"><div class="section-heading"><div><span class="section-overline">PRODUCT RANGE</span><h2>Explore by series.</h2></div><a class="text-link" href="/products">Browse every model <span>↗</span></a></div><div class="series-grid">${series.map((s, index) => seriesTile(s, index, data.products)).join('')}</div></section><section class="section buyer-section"><div class="buyer-intro"><span class="section-overline">BUILT FOR B2B BUYERS</span><h2>One catalog.<br>Many kinds of projects.</h2><p>WDER's published buyer scope includes distributors, importers, gym operators and private-label fitness brands. Product selection and project terms are confirmed around each inquiry.</p></div><div class="buyer-list"><a href="/solutions/commercial-gyms"><span>01</span><div><h3>Commercial gyms & health clubs</h3><p>Review strength, cardio, free-weight and functional training needs for your floor.</p></div><b>↗</b></a><a href="/solutions/training-studios"><span>02</span><div><h3>Studios & training facilities</h3><p>Compare equipment categories with your space and training format.</p></div><b>↗</b></a><a href="/solutions/importers-distributors"><span>03</span><div><h3>Importers & distributors</h3><p>Explore models, private-label topics and export packing requirements.</p></div><b>↗</b></a><a href="/solutions/hospitality-projects"><span>04</span><div><h3>Hotels & fitness projects</h3><p>Share the project type, product categories and target quantities.</p></div><b>↗</b></a></div></section><section class="section home-company-strip"><div><span class="section-overline">ABOUT WDER</span><h2>Factory profile and project support.</h2><p>WDER's published company profile describes a manufacturing base in Ningjin, Dezhou, Shandong, China, with OEM/ODM service, quality inspection and export packing support. Its public site reports a 7,000 m² factory, 200+ employees and exports to 80+ countries.</p><a class="text-link" href="/about">Read the company profile <span>↗</span></a></div><div class="home-company-metrics"><div><strong>7,000 m²</strong><span>Factory area reported by WDER</span></div><div><strong>200+</strong><span>Employees reported by WDER</span></div><div><strong>80+</strong><span>Export countries reported by WDER</span></div></div></section><section class="featured-section"><div class="section-heading"><div><span class="section-overline">FROM THE CATALOG</span><h2>Start with a few models.</h2></div><a class="text-link" href="/products">View the full catalog <span>↗</span></a></div><div class="product-grid">${products.map(productCard).join('')}</div><p class="catalog-note">Prices are catalog references in USD. Confirm the current quote, freight, MOQ and order terms before purchase.</p></section>${homeProjectGallerySection(data)}${homeVideosSection(videos)}<section class="quote-band"><div><span class="section-overline">NEXT STEP</span><h2>Have a model in mind?</h2><p>Send WDER your product list, quantities and destination country.</p></div><a class="button button-light" href="/inquiry">Request a project quote <span>↗</span></a></section></main>`;
+  return `<main><section class="hero hero-splash"><div class="hero-media"><img src="/assets/illustrative-gym.png" alt="Illustrative commercial strength training space" fetchpriority="high"><span class="image-caption">Illustrative training-space image</span></div><div class="hero-copy"><div class="hero-rule"></div><h1>Strength equipment.<br>For serious spaces.</h1><p>WDER supplies commercial strength equipment, free weights and gym packages for brands, distributors and gym projects. Explore catalog models, then share your requirements for an OEM or equipment quotation.</p><div class="hero-actions"><a class="button button-dark" href="/products">Explore the catalog <span>↗</span></a><a class="button button-quiet" href="/inquiry">Talk through a project</a></div><div class="hero-facts"><span>Commercial strength</span><i></i><span>Free weights</span><i></i><span>Gym packages</span></div></div></section><section class="section series-section"><div class="section-heading"><div><span class="section-overline">PRODUCT RANGE</span><h2>Explore by series.</h2></div><a class="text-link" href="/products">Browse every model <span>↗</span></a></div><div class="series-grid">${series.map((s, index) => seriesTile(s, index, data.products)).join('')}</div></section><section class="section buyer-section"><div class="buyer-intro"><span class="section-overline">BUILT FOR B2B BUYERS</span><h2>One catalog.<br>Many kinds of projects.</h2><p>WDER's published buyer scope includes distributors, importers, gym operators and private-label fitness brands. Product selection and project terms are confirmed around each inquiry.</p></div><div class="buyer-list"><a href="/solutions/commercial-gyms"><span>01</span><div><h3>Commercial gyms & health clubs</h3><p>Review strength, cardio, free-weight and functional training needs for your floor.</p></div><b>↗</b></a><a href="/solutions/training-studios"><span>02</span><div><h3>Studios & training facilities</h3><p>Compare equipment categories with your space and training format.</p></div><b>↗</b></a><a href="/solutions/importers-distributors"><span>03</span><div><h3>Importers & distributors</h3><p>Explore models, private-label topics and export packing requirements.</p></div><b>↗</b></a><a href="/solutions/hospitality-projects"><span>04</span><div><h3>Hotels & fitness projects</h3><p>Share the project type, product categories and target quantities.</p></div><b>↗</b></a></div></section><section class="section home-company-strip"><div><span class="section-overline">ABOUT WDER</span><h2>Factory profile and project support.</h2><p>WDER's published company profile describes a manufacturing base in Ningjin, Dezhou, Shandong, China, with OEM/ODM service, quality inspection and export packing support. Its public site reports a 7,000 m² factory, 200+ employees and exports to 80+ countries.</p><a class="text-link" href="/about">Read the company profile <span>↗</span></a></div><div class="home-company-metrics"><div><strong>7,000 m²</strong><span>Factory area reported by WDER</span></div><div><strong>200+</strong><span>Employees reported by WDER</span></div><div><strong>80+</strong><span>Export countries reported by WDER</span></div></div></section><section class="featured-section"><div class="section-heading"><div><span class="section-overline">FROM THE CATALOG</span><h2>Start with a few models.</h2></div><a class="text-link" href="/products">View the full catalog <span>↗</span></a></div><div class="product-grid">${products.map(productCard).join('')}</div><p class="catalog-note">Prices are catalog references in USD. Confirm the current quote, freight, MOQ and order terms before purchase.</p></section>${homeProjectGallerySection(data)}${homeVideosSection(videos)}<section class="recommend-cta"><div><span class="section-overline">ONLINE RECOMMENDATION</span><h2>Not sure what your gym needs?</h2><p>Tell us your gym type and floor area — home or commercial — and get an instant equipment list from the catalog, emailed to you as a PDF.</p></div><a class="button button-dark" href="/recommend">Build my equipment list <span>↗</span></a></section><section class="quote-band"><div><span class="section-overline">NEXT STEP</span><h2>Have a model in mind?</h2><p>Send WDER your product list, quantities and destination country.</p></div><a class="button button-light" href="/inquiry">Request a project quote <span>↗</span></a></section></main>`;
 }
 
 function productsPage(data, url) {
@@ -1127,6 +1165,43 @@ function blogPostPage(post) {
   return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/blog">Blog</a><span>/</span><span>${escapeHtml(post.title)}</span></div><article><header class="page-intro"><span class="section-overline">${escapeHtml(post.category)}</span><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt)}</p><span class="blog-meta">WDER Fitness Equipment · Published ${escapeHtml(post.publishedAt)} · Updated ${escapeHtml(post.updatedAt || post.publishedAt)} · ${post.readingMinutes} min read</span></header><figure class="blog-hero"><img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt)}"><figcaption>${escapeHtml(post.heroAlt)}</figcaption></figure><div class="blog-layout"><div class="blog-body"><div class="blog-answer"><strong>Short answer:</strong> ${escapeHtml(post.answerBox)}</div><div class="blog-takeaways"><strong>Key takeaways</strong><ul>${post.keyTakeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>${body}<section><h2>Frequently asked questions</h2>${faqItems(post.faqs)}</section></div><aside class="blog-sidebar"><nav class="blog-toc"><strong>On this page</strong>${toc}</nav><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Planning a gym or an import order?</h3><p>Send your floor plan, model list and destination country for a confirmed quotation.</p><a class="button button-dark" href="/inquiry?sourcePage=${encodeURIComponent(`/blog/${post.slug}`)}">Request a quote <span>↗</span></a></div>${post.relatedLinks?.length ? `<nav class="blog-toc"><strong>Related pages</strong>${post.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)} ↗</a>`).join('')}</nav>` : ''}</aside></div></article><section><h2>More from the blog</h2><div class="blog-grid">${related.map(blogCard).join('')}</div></section></main>`;
 }
 
+function recommendPage(data) {
+  const focusOptions = [['balanced', 'Balanced full-body'], ['strength', 'Strength machines'], ['lower', 'Lower body & glutes'], ['functional', 'Functional & cable'], ['freeweights', 'Free weights']]
+    .map(([value, label]) => `<label class="recommend-check"><input type="checkbox" name="focus" value="${value}" ${value === 'balanced' ? 'checked' : ''}><span>${label}</span></label>`).join('');
+  return `<main class="page-main recommend-page"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Equipment recommendation</span></div><span class="section-overline">ONLINE RECOMMENDATION</span><h1>Tell us your space.<br>Get your equipment list.</h1><p>Answer a few questions — gym type, floor area, training focus and budget — and we instantly build a zoned equipment list from the 335-model WDER catalog, with quantities and catalog reference prices. Leave your email and the list is sent to you as a PDF.</p></section>
+<section class="recommend-steps"><div><strong>1</strong><span>Describe your gym</span><p>Home, commercial, hotel or studio, plus your floor area.</p></div><div><strong>2</strong><span>See your list instantly</span><p>Real catalog models grouped by training zone, with quantities.</p></div><div><strong>3</strong><span>PDF in your inbox</span><p>The same list as a PDF, ready to share or send back for a quote.</p></div></section>
+<section class="inquiry-panel recommend-panel"><div class="inquiry-copy"><span class="section-overline">YOUR REQUIREMENTS</span><h2>Build my list.</h2><p>Home gym or commercial floor — the recommendation scales stations and quantities to your area, users and budget. Prices shown are catalog references; your final quote, freight and lead time are confirmed by the WDER team.</p><div class="contact-lines"><div><span>Email</span><b>wderfitness@gmail.com</b></div><div><span>WhatsApp</span><b><a href="https://wa.me/8613616427825" target="_blank" rel="noopener">+86 136 1642 7825</a></b></div></div><p><a class="text-link" href="/solutions">See package guides by project type <span>↗</span></a></p></div>
+<form class="inquiry-form recommend-form" data-form="recommend">
+<label>Gym type<select name="gymType" required><option value="home">Home gym</option><option value="commercial" selected>Commercial gym</option><option value="hotel">Hotel / hospitality gym</option><option value="studio">Training studio</option></select></label>
+<label>Floor area<span class="recommend-area"><input name="area" type="number" min="5" max="100000" step="1" required placeholder="e.g. 300"><select name="areaUnit" aria-label="Area unit"><option value="m2" selected>m²</option><option value="ft2">ft²</option></select></span></label>
+<fieldset class="full-span recommend-focus"><legend>Main training focus (choose any)</legend><div class="recommend-checks">${focusOptions}</div></fieldset>
+<label>Expected users / members<input name="users" type="number" min="0" max="10000" placeholder="e.g. 300"></label>
+<label>Budget range (USD)<select name="budget"><option value="">Not specified</option><option value="under-5k">Under $5,000</option><option value="5k-15k">$5,000–$15,000</option><option value="15k-30k">$15,000–$30,000</option><option value="30k-60k">$30,000–$60,000</option><option value="60k-plus">$60,000+</option></select></label>
+<label>Preferred series<select name="series"><option value="">Any series (W1–W5)</option><option value="W1">W1 series</option><option value="W2">W2 series</option><option value="W3">W3 series</option><option value="W4">W4 series</option><option value="W5">W5 series</option></select></label>
+<label>Country<input name="country" autocomplete="country-name" maxlength="120" placeholder="Country / region"></label>
+<label>Your name<input name="name" autocomplete="name" maxlength="100" placeholder="Your name"></label>
+<label>Email for the PDF<input name="email" type="email" autocomplete="email" required maxlength="200" placeholder="name@company.com"></label>
+<label>WhatsApp (optional)<input name="whatsapp" autocomplete="tel" maxlength="80" placeholder="Country code + number"></label>
+<label class="recommend-check recommend-custom"><input type="checkbox" name="customization" value="1"><span>I want customization (frame / cushion colors)</span></label>
+<label class="full-span">Notes (optional)<textarea name="notes" rows="3" maxlength="1000" placeholder="Ceiling height, opening date, brands you like, anything else…"></textarea></label>
+<label class="recommend-honeypot" aria-hidden="true">Website<input name="website_url" tabindex="-1" autocomplete="off"></label>
+<button class="button button-dark full-span" type="submit">Generate my equipment list <span>↗</span></button>
+<p class="form-response full-span" aria-live="polite"></p>
+<p class="form-hint full-span">Your list appears here instantly and a PDF copy is emailed to the address above. No spam — one email with your list, and the WDER team may follow up about your project.</p>
+</form></section>
+<section class="recommend-result" data-recommend-result hidden></section>
+<section class="recommend-guide"><div class="section-heading"><div><span class="section-overline">PLANNING GUIDE</span><h2>What different spaces usually need.</h2></div><a class="text-link" href="/blog/complete-commercial-gym-equipment-list-by-size">Equipment list by gym size <span>↗</span></a></div>
+<div class="table-wrap"><table class="recommend-table"><thead><tr><th>Space</th><th>Typical core stations</th><th>Planning note</th></tr></thead><tbody>
+<tr><td>Home gym 20–40 m²</td><td>Multi-function Smith, functional trainer, adjustable bench</td><td>Multi-function stations save the most floor space.</td></tr>
+<tr><td>Hotel gym 50–120 m²</td><td>Functional trainer, leg press, chest/back/shoulder machines, benches</td><td>Selectorized, quiet and low-maintenance choices suit guests.</td></tr>
+<tr><td>Studio 100–250 m²</td><td>2 racks, Smith, cable station, hip thrust, hack squat, benches</td><td>Duplicate the stations your classes queue for.</td></tr>
+<tr><td>Commercial 300–500 m²</td><td>Smith + racks, 2 cable stations, full strength line, lower-body zone</td><td>Allow 4–8 m² per station including circulation.</td></tr>
+<tr><td>Commercial 700 m²+</td><td>Duplicated racks/cable/benches, 3–5 models per muscle group</td><td>Zone the floor: racks, machines, lower body, free weights.</td></tr>
+</tbody></table></div></section>
+<section class="recommend-faq"><span class="section-overline">QUESTIONS</span><h2>Before you generate your list.</h2>${faqItems(RECOMMEND_FAQS)}</section>
+<section class="quote-band"><div><span class="section-overline">PREFER A HUMAN?</span><h2>Send us your floor plan.</h2><p>Share your layout, model list and destination country for a checked quotation.</p></div><a class="button button-light" href="/inquiry?sourcePage=/recommend">Request a project quote <span>↗</span></a></section></main>`;
+}
+
 function routePublic(url) {
   let pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
   if (pathname === '/en' || pathname.startsWith('/en/')) pathname = pathname.slice(3) || '/';
@@ -1150,6 +1225,7 @@ function routePublic(url) {
   else if (segments[0] === 'insights') body = insightsPage(data.articles.find((item) => item.slug === segments[1]), data);
   else if (pathname === '/cases') body = casesPage(data, null);
   else if (segments[0] === 'cases') body = casesPage(data, data.cases.find((item) => item.slug === segments[1]), projectPhotoCases().find((item) => item.slug === segments[1] && !isImportedGymCase(item)));
+  else if (pathname === '/recommend') body = recommendPage(data);
   else if (pathname === '/contact' || pathname === '/inquiry') body = inquiryPage(data, url);
   else if (segments[0] === 'zh') {
     body = `<main class="page-main"><section class="page-intro"><span class="section-overline">LANGUAGE</span><h1>中文内容待补充</h1><p>中文站点页面已预留。请先查看英文产品目录，或通过询盘表单联系 WDER。</p><a class="button button-dark" href="${escapeHtml('/' + segments.slice(1).join('/'))}">View the English page <span>↗</span></a></section></main>`;
@@ -1167,9 +1243,9 @@ function renderDocument(pathname, body, data, url) {
     ...seo.schema,
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbSchema(pathname) },
   ];
-  const nav = `<div class="utility-bar"><div class="utility-inner"><span>WDER · Commercial fitness equipment</span><span>For brands · importers · distributors · gym projects</span></div></div><header class="site-header"><a class="brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="site-nav"><a href="/products" class="${pathname.startsWith('/products') ? 'active' : ''}">Products</a><a href="/solutions" class="${pathname.startsWith('/solutions') ? 'active' : ''}">Solutions</a><a href="/videos" class="${pathname.startsWith('/videos') ? 'active' : ''}">Videos</a><a href="/cases" class="${pathname.startsWith('/cases') ? 'active' : ''}">Cases</a><a href="/insights" class="${pathname.startsWith('/insights') ? 'active' : ''}">Insights</a><a href="/blog" class="${pathname.startsWith('/blog') ? 'active' : ''}">Blog</a><a href="/customization" class="${pathname === '/customization' ? 'active' : ''}">Customization</a><a href="/about" class="${pathname === '/about' ? 'active' : ''}">About</a></nav><div class="header-actions"><a class="inquiry-cart-link" href="/inquiry" aria-label="View your inquiry list">Inquiry <span class="inquiry-cart-count" data-cart-count hidden>0</span></a><a class="language-link" href="${escapeHtml(languageHref)}">${isZhPlaceholder ? 'English' : '中文'}</a><a class="button button-small button-dark" href="/inquiry">Request a quote <span>↗</span></a></div></header>`;
-  const footer = `<footer class="site-footer"><div class="footer-main"><div><a class="brand footer-brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><p>${escapeHtml(data.settings.companyIntro)}</p></div><div><h3>Explore</h3><a href="/products">Products</a><a href="/solutions">Solutions</a><a href="/videos">Video & guides</a><a href="/insights">Buyer guides</a><a href="/blog">Blog</a><a href="/customization">Customization</a></div><div><h3>Buyer help</h3><a href="/cases">Project cases</a><a href="/faq">FAQs</a><a href="/about">About WDER</a><a href="/inquiry">Project inquiry</a></div><div><h3>Contact</h3><span>Email · <a href="mailto:wderfitness@gmail.com">wderfitness@gmail.com</a></span><span>WhatsApp · <a href="https://wa.me/8613616427825" target="_blank" rel="noopener">+86 136 1642 7825</a></span></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}.</span><span>Catalog specifications and USD prices are shown as supplied. Confirm current project terms.</span><a href="/admin">Admin</a></div></footer>`;
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + (pathname === '/' ? '/en' : '/en' + pathname))}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high"><link rel="stylesheet" href="/styles.css?v=6"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=3" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
+  const nav = `<div class="utility-bar"><div class="utility-inner"><span>WDER · Commercial fitness equipment</span><span>For brands · importers · distributors · gym projects</span></div></div><header class="site-header"><a class="brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="site-nav"><a href="/products" class="${pathname.startsWith('/products') ? 'active' : ''}">Products</a><a href="/solutions" class="${pathname.startsWith('/solutions') ? 'active' : ''}">Solutions</a><a href="/recommend" class="${pathname === '/recommend' ? 'active' : ''}">Recommend</a><a href="/videos" class="${pathname.startsWith('/videos') ? 'active' : ''}">Videos</a><a href="/cases" class="${pathname.startsWith('/cases') ? 'active' : ''}">Cases</a><a href="/insights" class="${pathname.startsWith('/insights') ? 'active' : ''}">Insights</a><a href="/blog" class="${pathname.startsWith('/blog') ? 'active' : ''}">Blog</a><a href="/customization" class="${pathname === '/customization' ? 'active' : ''}">Customization</a><a href="/about" class="${pathname === '/about' ? 'active' : ''}">About</a></nav><div class="header-actions"><a class="inquiry-cart-link" href="/inquiry" aria-label="View your inquiry list">Inquiry <span class="inquiry-cart-count" data-cart-count hidden>0</span></a><a class="language-link" href="${escapeHtml(languageHref)}">${isZhPlaceholder ? 'English' : '中文'}</a><a class="button button-small button-dark" href="/inquiry">Request a quote <span>↗</span></a></div></header>`;
+  const footer = `<footer class="site-footer"><div class="footer-main"><div><a class="brand footer-brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><p>${escapeHtml(data.settings.companyIntro)}</p></div><div><h3>Explore</h3><a href="/products">Products</a><a href="/solutions">Solutions</a><a href="/videos">Video & guides</a><a href="/insights">Buyer guides</a><a href="/blog">Blog</a><a href="/customization">Customization</a><a href="/recommend">Equipment recommendation</a></div><div><h3>Buyer help</h3><a href="/cases">Project cases</a><a href="/faq">FAQs</a><a href="/about">About WDER</a><a href="/inquiry">Project inquiry</a></div><div><h3>Contact</h3><span>Email · <a href="mailto:wderfitness@gmail.com">wderfitness@gmail.com</a></span><span>WhatsApp · <a href="https://wa.me/8613616427825" target="_blank" rel="noopener">+86 136 1642 7825</a></span></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}.</span><span>Catalog specifications and USD prices are shown as supplied. Confirm current project terms.</span><a href="/admin">Admin</a></div></footer>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + (pathname === '/' ? '/en' : '/en' + pathname))}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high"><link rel="stylesheet" href="/styles.css?v=7"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=4" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
 }
 
 function breadcrumbSchema(pathname) {
@@ -1189,7 +1265,7 @@ function xmlEscape(value) {
 }
 
 function sitemap() {
-  const urls = ['/', '/products', '/videos', '/solutions', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', ...BLOG_POSTS.map((post) => `/blog/${post.slug}`)];
+  const urls = ['/', '/products', '/videos', '/solutions', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend', ...BLOG_POSTS.map((post) => `/blog/${post.slug}`)];
   for (const item of db.products) if (item.status === 'published') urls.push(`/products/${item.slug}`);
   for (const item of db.videos) if (item.status === 'published') urls.push(`/videos/${item.slug}`);
   for (const item of db.articles) if (item.status === 'published') urls.push(`/insights/${item.slug}`);
@@ -1300,6 +1376,117 @@ async function api(req, res, url) {
     inquiry.notificationNote = notification.note;
     writeDatabase();
     return send(res, 201, { ok: true, inquiryId: inquiry.id, notification: notification.status, message: 'Your inquiry was saved. ' + notification.note });
+  }
+  if ((route === '/api/recommend' || route === '/api/recommend/pdf') && req.method === 'POST') {
+    const input = await readJson(req);
+    // Honeypot: real visitors never fill this hidden field.
+    if (normalizeText(input.website_url, 200)) return send(res, 400, { error: 'Please try again.' });
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+    const nowMs = Date.now();
+    const hits = (recommendHits.get(ip) || []).filter((t) => nowMs - t < 10 * 60 * 1000);
+    const isPdfOnly = route === '/api/recommend/pdf';
+    if (hits.length >= (isPdfOnly ? 30 : 6)) return send(res, 429, { error: 'Too many requests. Please wait a few minutes and try again, or message us on WhatsApp.' });
+    hits.push(nowMs); recommendHits.set(ip, hits);
+
+    const areaValue = Number(input.area);
+    if (!Number.isFinite(areaValue) || areaValue <= 0) return send(res, 400, { error: 'Please enter your floor area.' });
+    const areaM2 = input.areaUnit === 'ft2' ? areaValue / 10.7639 : areaValue;
+    if (areaM2 < 5 || areaM2 > 10000) return send(res, 400, { error: 'Please enter a floor area between 5 and 10,000 m².' });
+    const needs = {
+      gymType: normalizeText(input.gymType, 30),
+      areaM2,
+      focus: Array.isArray(input.focus) ? input.focus.map((f) => normalizeText(f, 30)).slice(0, 5) : [normalizeText(input.focus, 30)],
+      users: Number(input.users) || 0,
+      budget: normalizeText(input.budget, 30),
+      series: normalizeText(input.series, 10),
+      customization: Boolean(input.customization),
+      country: normalizeText(input.country, 120),
+    };
+    const rec = buildRecommendation(db.products.filter((item) => item.status === 'published'), needs);
+    const name = normalizeText(input.name, 100);
+    const email = normalizeText(input.email, 200);
+    const pdf = generatePdf(rec, { name, email });
+    if (isPdfOnly) {
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-disposition': 'attachment; filename="WDER-gym-equipment-list.pdf"',
+        'content-length': pdf.length,
+        'x-content-type-options': 'nosniff',
+        'cache-control': 'no-store',
+      });
+      return res.end(pdf);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address so we can send the PDF.' });
+    const whatsapp = normalizeText(input.whatsapp, 80);
+    const notes = normalizeText(input.notes, 1000);
+    const lead = {
+      id: uid(), name, email, whatsapp, notes,
+      needs: rec.needs, itemCount: rec.items.length, units: rec.units, totalUsd: rec.totalUsd,
+      models: rec.items.map((i) => `${i.model} x${i.qty}`),
+      status: 'new', createdAt: now(), emailStatus: 'not_sent', emailNote: '',
+    };
+    if (!Array.isArray(db.recommendations)) db.recommendations = [];
+    db.recommendations.unshift(lead);
+    writeDatabase();
+
+    const itemLines = rec.zones.flatMap((zone) => [
+      '', zone.zone,
+      ...zone.items.map((i) => `- ${i.model} ${i.name} (${i.series} series) x ${i.qty} - ${asMoney(i.unitPriceUsd)} catalog reference`),
+    ]);
+    const customerText = [
+      `Hello ${name || 'there'},`, '',
+      'Thanks for using the WDER online equipment recommendation. Your equipment list is attached as a PDF and summarized below.', '',
+      `Gym type: ${rec.needs.gymTypeLabel}`,
+      `Floor area: about ${rec.needs.areaM2} m2 (${rec.needs.areaFt2.toLocaleString('en-US')} ft2)`,
+      `Focus: ${rec.needs.focusLabels.join(', ')}`,
+      `Budget: ${rec.needs.budgetLabel}`,
+      ...itemLines, '',
+      `Estimated total (catalog reference): ${asMoney(rec.totalUsd)} - ${rec.items.length} models, ${rec.units} units.`,
+      'Prices are catalog references in USD. Final quotation, freight, MOQ, customization and lead time are to be confirmed for your order.', '',
+      'Next step: reply to this email or message WDER on WhatsApp (+86 136 1642 7825) with your destination country and any changes, and we will confirm a quotation.',
+      'Full catalog: https://www.lifefitnesssupply.com/products', '',
+      'WDER Fitness Equipment',
+      'wderfitness@gmail.com | WhatsApp +86 136 1642 7825',
+    ].join('\r\n');
+    const customerResult = await sendGmailMessage({
+      to: email,
+      replyTo: 'wderfitness@gmail.com',
+      subject: 'Your WDER gym equipment list - lifefitnesssupply.com',
+      text: customerText,
+      attachment: { filename: 'WDER-gym-equipment-list.pdf', content: pdf },
+    });
+    const emailSent = customerResult?.status === 'sent';
+    lead.emailStatus = customerResult ? customerResult.status : 'not_sent';
+    lead.emailNote = customerResult ? customerResult.note : 'Gmail SMTP is not configured.';
+    writeDatabase();
+    // Notify WDER of the lead (summary only, no customer data beyond the lead).
+    const ownerText = [
+      'New equipment recommendation lead from lifefitnesssupply.com/recommend', '',
+      `Name: ${name || 'Not provided'}`, `Email: ${email}`,
+      `WhatsApp: ${whatsapp || 'Not provided'}`, `Country: ${rec.needs.country || 'Not provided'}`,
+      `Gym type: ${rec.needs.gymTypeLabel}`, `Area: ${rec.needs.areaM2} m2`,
+      `Focus: ${rec.needs.focusLabels.join(', ')}`, `Users: ${rec.needs.users || 'Not specified'}`,
+      `Budget: ${rec.needs.budgetLabel}`, `Series: ${rec.needs.series || 'Any'}`,
+      `Customization: ${rec.needs.customization ? 'Yes' : 'No'}`,
+      `List: ${rec.items.length} models, ${rec.units} units, catalog reference total ${asMoney(rec.totalUsd)}`,
+      `PDF emailed to customer: ${emailSent ? 'Yes' : 'No (' + lead.emailNote + ')'}`,
+      '', 'Models:', ...lead.models.map((m) => `- ${m}`),
+      '', 'Customer notes:', notes || 'None',
+    ].join('\r\n');
+    await sendGmailMessage({
+      to: db.settings.contactEmail || 'wderfitness@gmail.com',
+      replyTo: email,
+      subject: `New recommendation lead: ${rec.needs.gymTypeLabel}, ${rec.needs.areaM2} m2 - lifefitnesssupply.com`,
+      text: ownerText,
+    }).catch(() => null);
+    return send(res, 201, {
+      ok: true,
+      recommendation: rec,
+      emailSent,
+      message: emailSent
+        ? `Your equipment list is ready and the PDF was sent to ${email}. Please check your inbox (and spam folder).`
+        : 'Your equipment list is ready below. The PDF email could not be sent right now — please use the Download PDF button or message us on WhatsApp.',
+    });
   }
   if (route === '/api/admin/login' && req.method === 'POST') {
     const input = await readJson(req);

@@ -92,7 +92,9 @@
     }));
   }
   function initInquiryCart() {
-    $$('[data-add-inquiry]').forEach((button) => button.addEventListener('click', (event) => {
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-add-inquiry]');
+      if (!button) return;
       event.preventDefault();
       event.stopPropagation();
       const items = readCart();
@@ -101,11 +103,11 @@
         saveCart(items.filter((item) => item.model !== model));
         toast(`${model} removed from your inquiry list.`);
       } else {
-        items.push({ model, name: button.dataset.name || '', slug: button.dataset.slug || '', image: button.dataset.image || '', series: button.dataset.series || '', qty: 1 });
+        items.push({ model, name: button.dataset.name || '', slug: button.dataset.slug || '', image: button.dataset.image || '', series: button.dataset.series || '', qty: Number(button.dataset.qty) || 1 });
         saveCart(items);
         toast(`${model} added to your inquiry list.`);
       }
-    }));
+    });
     updateCartUI();
   }
 
@@ -117,6 +119,7 @@
       menu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
     $$('[data-form="public-inquiry"]').forEach((form) => form.addEventListener('submit', submitInquiry));
+    $$('[data-form="recommend"]').forEach((form) => form.addEventListener('submit', submitRecommend));
     initInquiryCart();
   }
 
@@ -152,6 +155,128 @@
     } finally {
       button.disabled = false;
       button.innerHTML = 'Send inquiry <span>↗</span>';
+    }
+  }
+
+  // ---- Online equipment recommendation ----
+  let lastRecommendPayload = null;
+  async function submitRecommend(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const responseNode = $('.form-response', form);
+    const button = $('button[type="submit"]', form);
+    const data = new FormData(form);
+    const payload = {
+      gymType: data.get('gymType'),
+      area: Number(data.get('area')),
+      areaUnit: data.get('areaUnit'),
+      focus: data.getAll('focus'),
+      users: Number(data.get('users')) || 0,
+      budget: data.get('budget') || '',
+      series: data.get('series') || '',
+      country: data.get('country') || '',
+      name: data.get('name') || '',
+      email: data.get('email') || '',
+      whatsapp: data.get('whatsapp') || '',
+      customization: Boolean(data.get('customization')),
+      notes: data.get('notes') || '',
+      website_url: data.get('website_url') || '',
+    };
+    if (!payload.focus.length) payload.focus = ['balanced'];
+    button.disabled = true;
+    button.textContent = 'Building your list…';
+    responseNode.textContent = '';
+    try {
+      const result = await api('/api/recommend', { method: 'POST', body: JSON.stringify(payload) });
+      lastRecommendPayload = payload;
+      responseNode.dataset.tone = result.emailSent ? 'success' : 'error';
+      responseNode.textContent = result.message;
+      renderRecommendResult(result);
+    } catch (error) {
+      responseNode.dataset.tone = 'error';
+      responseNode.textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Generate my equipment list <span>↗</span>';
+    }
+  }
+
+  function renderRecommendResult(result) {
+    const container = $('[data-recommend-result]');
+    if (!container) return;
+    const rec = result.recommendation;
+    const n = rec.needs;
+    const zoneHtml = rec.zones.map((zone) => `
+      <div class="recommend-zone"><h3>${escapeHtml(zone.zone)}</h3>
+      <div class="recommend-items">${zone.items.map((item) => `
+        <article class="recommend-item">
+          <a class="recommend-item-image" href="/products/${escapeHtml(item.slug)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} ${escapeHtml(item.model)}" loading="lazy"></a>
+          <div class="recommend-item-copy">
+            <div class="product-card-top"><span>${escapeHtml(item.series)} series</span><span>Qty ${item.qty}</span></div>
+            <h4><a href="/products/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></h4>
+            <p class="model">Model ${escapeHtml(item.model)}</p>
+            ${item.specs?.length ? `<p class="recommend-specs">${item.specs.map(escapeHtml).join(' · ')}</p>` : ''}
+            <div class="product-price">${money(item.unitPriceUsd)} <small>catalog reference${item.qty > 1 ? ` · line ${money(item.lineTotalUsd)}` : ''}</small></div>
+            <button type="button" class="add-inquiry-btn" data-add-inquiry data-model="${escapeHtml(item.model)}" data-name="${escapeHtml(item.name)}" data-slug="${escapeHtml(item.slug)}" data-image="${escapeHtml(item.image)}" data-series="${escapeHtml(item.series)}" data-qty="${item.qty}" aria-pressed="false"><span class="add-inquiry-icon" aria-hidden="true">+</span><span class="add-inquiry-label">Add to Inquiry</span></button>
+          </div>
+        </article>`).join('')}</div></div>`).join('');
+    container.hidden = false;
+    container.innerHTML = `
+      <div class="recommend-result-head">
+        <span class="section-overline">YOUR EQUIPMENT LIST</span>
+        <h2>${escapeHtml(n.gymTypeLabel)} · about ${n.areaM2} m²</h2>
+        <p>${escapeHtml(n.focusLabels.join(', '))}${n.users ? ` · ${n.users} users/members` : ''} · Budget: ${escapeHtml(n.budgetLabel)}</p>
+        <p class="recommend-email-status ${result.emailSent ? 'is-sent' : 'is-failed'}">${result.emailSent ? '✓ PDF sent to your email — please check your inbox and spam folder.' : 'The PDF email could not be sent right now. Download the PDF below or message us on WhatsApp.'}</p>
+        <div class="recommend-total"><strong>${money(rec.totalUsd)}</strong><span>estimated total, catalog reference · ${rec.items.length} models · ${rec.units} units. Final quote, freight, MOQ and lead time to be confirmed.</span></div>
+        <div class="recommend-actions">
+          <button type="button" class="button button-dark" data-recommend-download>Download PDF <span>↓</span></button>
+          <button type="button" class="button button-quiet" data-recommend-add-all>Add all to Inquiry</button>
+          <a class="button button-quiet" href="https://wa.me/8613616427825?text=${encodeURIComponent(`Hello WDER, I generated an equipment list for a ${n.gymTypeLabel.toLowerCase()} of about ${n.areaM2} m2 (${rec.items.length} models, catalog reference ${money(rec.totalUsd)}). Please confirm a quotation.`)}" target="_blank" rel="noopener">Send via WhatsApp ↗</a>
+          <a class="button button-quiet" href="/inquiry?sourcePage=/recommend">Request a quote</a>
+        </div>
+      </div>
+      ${zoneHtml}
+      <div class="recommend-notes"><h3>Planning notes</h3><ul>${rec.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>`;
+    updateCartUI();
+    $('[data-recommend-download]', container)?.addEventListener('click', downloadRecommendPdf);
+    $('[data-recommend-add-all]', container)?.addEventListener('click', () => {
+      const items = readCart();
+      let added = 0;
+      for (const item of rec.items) {
+        const existing = items.find((entry) => entry.model === item.model);
+        if (existing) existing.qty = Math.max(Number(existing.qty) || 1, item.qty);
+        else { items.push({ model: item.model, name: item.name, slug: item.slug, image: item.image, series: item.series, qty: item.qty }); added += 1; }
+      }
+      saveCart(items);
+      toast(added ? `${added} models added to your inquiry list.` : 'All models are already in your inquiry list.');
+    });
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function downloadRecommendPdf(event) {
+    if (!lastRecommendPayload) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/recommend/pdf', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(lastRecommendPayload),
+      });
+      if (!response.ok) throw new Error('PDF download failed. Please try again.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'WDER-gym-equipment-list.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      button.disabled = false;
     }
   }
 
