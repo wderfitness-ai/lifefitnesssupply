@@ -2511,3 +2511,230 @@ input,select,textarea{color-scheme:dark}
 .public-body .language-link{color:#d7d9db}
 .public-body .breadcrumbs{color:#9ba0a5}
 .public-body .breadcrumbs a{color:#ff7a29}
+
+/* ===== Readability pass 2027-01-01: WCAG AA contrast + larger body text site-wide =====
+   Fixes dark-redesign leftovers: white text on light panels, dark text on dark,
+   dim gray secondary text, 9-12px body copy. Design (charcoal + orange) unchanged. */
+:root{--muted:#c9cbcd;--faint:#aeb3b8}
+.public-body{font-size:16px;line-height:1.65}
+.public-body p{font-size:16px;line-height:1.72;color:#e6e7e4}
+.public-body li{font-size:15.5px;line-height:1.65;color:#e6e7e4}
+.public-body small{font-size:12.5px;color:#c9cbcd}
+.public-body .section-overline{font-size:12px;color:#ff8a3d}
+.public-body .text-link{font-size:13px;color:#ff8a3d}
+.public-body .button{font-size:14px}
+.public-body .button-small{font-size:13px}
+.public-body .breadcrumbs{font-size:13.5px;color:#c9cbcd}
+.public-body .breadcrumbs a{color:#ff8a3d}
+.public-body .language-link{font-size:13px;color:#e8e9ea}
+.public-body .site-nav a{font-size:13.5px;color:#f0f0ee}
+.public-body .nav-dropdown a{font-size:14.5px;color:#f0f0ee}
+.public-body .dropdown-title{font-size:12px;color:#ff8a3d}
+.public-body .utility-bar,.public-body .utility-bar span{color:#111;font-size:12px}
+.public-body .page-intro>p,.public-body .video-detail-heading>p,.public-body .detail-description{font-size:17px;line-height:1.7;color:#e6e7e4}
+.public-body .catalog-note{font-size:13px;line-height:1.6;color:#c9cbcd}
+/* light panels left over from light theme -> dark panels, light text */
+.public-body .inquiry-panel,.public-body .faq-aside,.public-body .detail-side,.public-body .transcript-box,.public-body .sidebar-panel,.public-body .contact-secondary,.public-body .video-list-item,.public-body .buyer-section,.public-body .home-video-section,.public-body .blog-answer,.public-body .blog-takeaways,.public-body .inquiry-cart,.public-body .recommend-notes,.public-body .recommend-cta,.public-body .about-mark{background:#15171b;color:#f4f4f2;border-color:#2a2d33}
+.public-body .inquiry-panel p,.public-body .faq-aside p,.public-body .detail-side p,.public-body .transcript-box p,.public-body .sidebar-panel p,.public-body .contact-secondary p,.public-body .buyer-section p,.public-body .home-video-section p,.public-body .blog-answer p,.public-body .blog-takeaways li,.public-body .recommend-notes p,.public-body .recommend-cta p{color:#e6e7e4}
+.public-body .inquiry-panel a,.public-body .faq-aside a,.public-body .detail-side a,.public-body .contact-secondary a{color:#ff8a3d}
+.public-body .inquiry-panel .button-dark,.public-body .recommend-cta .button-dark{color:#111}
+.public-body .blog-answer{border-left:4px solid #ff5a00}
+.public-body .custom-note{background:#15171b;color:#e6e7e4}
+/* quote / CTA band: orange bg, near-black text (was red bg, low contrast) */
+.public-body .quote-band{background:#ff5a00;color:#111}
+.public-body .quote-band h2{color:#111}
+.public-body .quote-band p{color:#1d0e02;font-weight:600;font-size:16.5px}
+.public-body .quote-band .section-overline{color:#111}
+.public-body .quote-band .button-light{background:#111;color:#fff}
+.public-body .quote-band .button-quiet{border-color:#111;color:#111}
+.public-body .solution-card:hover{background:#1d2026;color:#f4f4f2;border-color:#ff5a00}
+/* tables */
+.public-body table{font-size:15px}
+.public-body table th{background:#1d2026;color:#fff;font-size:13.5px;line-height:1.45}
+.public-body table td{color:#eef0ee;font-size:15px;line-height:1.6;background:#101216}
+.public-body table tr:nth-child(even) td{background:#15171b}
+.public-body .blog-table th{background:#1d2026;color:#fff}
+.public-body .blog-table td{background:#101216;color:#eef0ee}
+.public-body caption{color:#e6e7e4;font-size:14px;line-height:1.6;text-align:left}
+.public-body .recommend-table{background:#101216;font-size:14.5px}
+/* forms */
+.public-body label{font-size:13.5px;font-weight:700;color:#f0f0ee}
+.public-body input,.public-body select,.public-body textarea{font-size:16px;color:#fff;background:#0b0c0e;border-color:#4a4e55}
+.public-body input::placeholder,.public-body textarea::placeholder{color:#aeb3b8;opacity:1}
+.public-body .form-hint{font-size:13px;line-height:1.6;color:#d7d9db}
+.public-body .recommend-form label.recommend-check{font-size:14.5px;color:#f0f0ee;background:#15171b;border-color:#4a4e55}
+/* product cards / detail */
+.public-body .product-card-top{font-size:11.5px;color:#d7d9db}
+.public-body .product-card h3{font-size:17px;line-height:1.35}
+.public-body .model{font-size:13px;color:#d7d9db}
+.public-body .product-price{font-size:18px;color:#ff8a3d}
+.public-body .product-price small{font-size:12px;color:#d7d9db}
+.public-body .add-inquiry-btn{font-size:13px}
+.public-body .spec-row{font-size:15px}
+.public-body .spec-row dt{color:#d7d9db}
+.public-body .spec-row dd{color:#fff;font-weight:600}
+.public-body .price-box p,.public-body .price-box small{color:#ffe3d1}
+.public-body .catalog-toolbar label,.public-body .catalog-toolbar span{color:#f0f0ee;font-size:13.5px}
+/* blog / article / faq */
+.public-body .article-detail p,.public-body .blog-article p{font-size:17px;line-height:1.78;color:#ececea}
+.public-body .article-detail li,.public-body .blog-article li{font-size:16.5px;line-height:1.72}
+.public-body .blog-meta{font-size:13px;color:#d7d9db}
+.public-body .blog-card p{font-size:15px;line-height:1.65;color:#e6e7e4}
+.public-body .faq-item summary{font-size:16px;font-weight:700;color:#fff;line-height:1.5}
+.public-body .faq-item p{font-size:15.5px;line-height:1.7;color:#e6e7e4}
+.public-body figcaption,.public-body .image-caption{font-size:11.5px}
+.public-body .image-caption{background:rgba(0,0,0,.75);color:#fff;padding:5px 8px}
+.public-body .hero-us .image-caption{background:#ff5a00;color:#111}
+/* series / segments / packages / home cards */
+.public-body .series-index{color:#ffb38a;font-size:12px}
+.public-body .series-tile>span:nth-of-type(2){color:#e6e7e4;font-size:13.5px}
+.public-body .series-arrow{color:#ff8a3d}
+.public-body .series-tile:hover,.public-body .series-tile:hover .series-index,.public-body .series-tile:hover>span:nth-of-type(2),.public-body .series-tile:hover .series-arrow{color:#111}
+.public-body .hero-stats span,.public-body .segment-agent-stats span{color:#d7d9db;font-size:11.5px}
+.public-body .segment-copy p,.public-body .package-grid p{font-size:15.5px;line-height:1.65;color:#e6e7e4}
+.public-body .package-grid small{color:#d7d9db;font-size:13px}
+.public-body .home-video-link,.public-body .home-project-card-action{color:#ff8a3d;font-size:12.5px}
+.public-body .home-video-card p,.public-body .home-project-card p{font-size:14.5px;color:#e6e7e4}
+.public-body .custom-badge{background:#ff5a00;color:#111;font-size:11.5px;font-weight:900}
+.public-body .solution-index{color:#ffb38a;font-size:12px}
+/* insights / about / customization / recommend */
+.public-body .insights-stats span,.public-body .about-fact span{color:#d7d9db;font-size:13px}
+.public-body .insights-topic p,.public-body .about-step p,.public-body .recommend-steps p,.public-body .recommend-item p{font-size:15px;line-height:1.65;color:#e6e7e4}
+.public-body .about-source-note{font-size:13px;line-height:1.65;color:#d7d9db}
+.public-body .custom-card p,.public-body .custom-swatch-name{color:#eef0ee;font-size:13.5px}
+.public-body .custom-swatch-code,.public-body .custom-card small{color:#d7d9db;font-size:12.5px}
+.public-body .recommend-email-status.is-sent{background:#123524;color:#b9f0cd}
+.public-body .recommend-email-status.is-failed{background:#3d1712;color:#ffc9bd}
+/* whatsapp buttons: white on bright green failed -> dark green bg */
+.public-body .insights-whatsapp,.public-body .button-whatsapp{background:#0e7a3d;color:#fff;border-color:#0e7a3d}
+.public-body .footer-whatsapp{color:#4ade80;border-color:#4ade80}
+/* footer */
+.public-body .site-footer{color:#e6e7e4}
+.public-body .footer-col h3{color:#ff8a3d;font-size:13px}
+.public-body .footer-col a{color:#eef0ee;font-size:14px;line-height:1.6}
+.public-body .footer-col a:hover{color:#ff8a3d}
+.public-body .footer-cta p,.public-body .footer-brand-col>p{color:#e6e7e4;font-size:15px;line-height:1.65}
+.public-body .footer-cta-overline{color:#ffb38a;font-size:12px}
+.public-body .footer-stats span{color:#d7d9db;font-size:12px}
+.public-body .footer-notes,.public-body .footer-bottom{color:#c9cbcd;font-size:12.5px;line-height:1.65}
+.public-body .footer-notes strong{color:#fff}
+.public-body .footer-bottom a{color:#ff8a3d}
+@media(max-width:640px){
+  .public-body{font-size:16px}
+  .public-body p{font-size:16px}
+  .public-body table td,.public-body table th{font-size:14.5px}
+  .public-body .spec-row{font-size:14px}
+  .public-body .product-card h3{font-size:15.5px}
+  .public-body .article-detail p,.public-body .blog-article p{font-size:16.5px}
+}
+@media(max-width:380px){
+  .public-body .spec-row{font-size:13.5px}
+  .public-body .product-card-top{font-size:11px}
+}
+/* Readability pass round 2: higher-specificity leftovers */
+.public-body .footer-main>div:first-child>p{color:#e6e7e4;font-size:14.5px;line-height:1.65}
+.public-body .footer-main a:not(.brand),.public-body .footer-main span{color:#eef0ee;font-size:14px;line-height:1.6}
+.public-body .footer-main a:not(.brand):hover{color:#ff8a3d}
+.public-body .footer-main h3{color:#ff8a3d;font-size:13px}
+.public-body .footer-bottom a{color:#ff8a3d}
+.public-body .inquiry-form label,.public-body .catalog-toolbar label{color:#f0f0ee;font-size:13.5px}
+.public-body .detail-side .spec-row dt{color:#d7d9db}
+.public-body .detail-side .spec-row dd{color:#fff}
+.public-body .inquiry-copy>p,.public-body .video-list-copy>p,.public-body .sidebar-panel>p{color:#e6e7e4;font-size:15.5px}
+.public-body .buyer-list h3{color:#fff;font-size:18px}
+.public-body .buyer-list p,.public-body .buyer-intro>p{color:#e6e7e4;font-size:15px;line-height:1.65}
+.public-body .buyer-list>a>span,.public-body .buyer-list>a>b{color:#ff8a3d;font-size:13px}
+.public-body .buyer-list>a:hover{background:#1d2026}
+.public-body .buyer-section .section-overline,.public-body .home-project-heading .section-overline,.public-body .home-project-copy .section-overline,.public-body .home-video-heading .section-overline,.public-body .home-video-kind{color:#ff8a3d;font-size:12px}
+.public-body .home-company-strip{background:#101216;border-color:#2a2d33;color:#f4f4f2}
+.public-body .home-project-card,.public-body .home-video-card,.public-body .home-video-empty{background:#15171b;border-color:#2a2d33;color:#f4f4f2}
+.public-body .home-project-copy strong,.public-body .home-video-card strong,.public-body .home-video-card a{color:#fff}
+.public-body .home-video-heading>.text-link,.public-body .home-video-link,.public-body .home-video-link span{color:#ff8a3d}
+.public-body .text-link{color:#ff8a3d}
+.public-body .section-heading .text-link{color:#ff8a3d}
+.public-body .series-tile{background:#15171b;border-color:#2a2d33}
+.public-body .series-tile::after{inset:22% 0 0;background:linear-gradient(180deg,rgba(10,11,13,0) 0%,rgba(10,11,13,.88) 55%,rgba(10,11,13,.96) 100%)}
+.public-body .series-index{background:#ff5a00;color:#111;font-size:12px}
+.public-body .series-copy strong{color:#fff}
+.public-body .series-copy small{color:#f0f0ee;font-size:12.5px}
+.public-body .series-arrow{color:#ff8a3d}
+.public-body .series-tile:hover{background:#15171b}
+.public-body .series-tile:hover .series-copy strong,.public-body .series-tile:hover .series-copy small{color:#fff}
+.public-body .product-card-top span:first-child{color:#ffb38a}
+.public-body .product-price small{color:#d7d9db}
+.public-body .site-nav a:hover,.public-body .site-nav a.active{color:#ff8a3d}
+.public-body .breadcrumbs a:hover,.public-body .product-card h3 a:hover{color:#ff8a3d}
+.public-body a[href="/customization"]{color:#ff8a3d}
+.public-body .home-video-badge,.public-body .home-project-index{background:#ff5a00;color:#111;font-size:10.5px}
+.public-body .inquiry-cart-count{background:#ff5a00;color:#111}
+@media(max-width:850px){
+  .public-body .site-nav{background:#0b0c0e;border-color:#2a2d33}
+  .public-body .site-nav a{color:#f0f0ee;font-size:15px}
+  .public-body .mobile-menu-toggle{color:#f4f4f2}
+}
+/* Readability pass round 3 */
+.public-body .section{background:transparent}
+.public-body .about-facts>div,.public-body .about-fact{background:#15171b;border-color:#2a2d33;color:#f4f4f2}
+.public-body .about-facts span,.public-body .about-fact span{color:#d7d9db;font-size:12.5px}
+.public-body .blog-toc a,.public-body .article-toc a,.public-body aside a{color:#eef0ee;font-size:14.5px;line-height:1.6}
+.public-body .blog-toc strong,.public-body .article-toc strong,.public-body aside strong{color:#fff}
+.public-body figcaption{color:#d7d9db;font-size:13px;line-height:1.6}
+.public-body legend{color:#f0f0ee;font-size:14px;font-weight:700}
+.public-body .brand-wordmark small{font-size:9.5px;color:#d7d9db}
+.public-body .about-source-note{color:#d7d9db}
+.public-body .about-cat-card span,.public-body .about-series-card span,.public-body .insights-topic span,.public-body .solution-card span{color:#e6e7e4}
+.public-body .about-cat-card b,.public-body .about-series-card b,.public-body .insights-topic b,.public-body .buyer-list b{color:#ff8a3d}
+.public-body .insights-stats strong,.public-body .about-facts strong{color:#fff}
+.public-body .page-intro p,.public-body .section-heading p{color:#e6e7e4}
+.public-body .button-dark{color:#111}
+.public-body .button-dark span{color:#111}
+.public-body .footer-main a[href="/customization"],.public-body .footer-col a[href="/customization"]{color:#ff8a3d}
+.public-body .series-tile .series-index{color:#111}
+.public-body .recommend-check span{color:#f0f0ee}
+.public-body .custom-swatch span{color:#eef0ee}
+.public-body .video-player{color:#e6e7e4}
+/* Readability pass round 4 */
+.public-body h1,.public-body h2,.public-body h3,.public-body h4{color:#f4f4f2}
+.public-body .quote-band h2,.public-body .insights-cta h2{color:#111}
+.public-body .page-main p{color:#e6e7e4}
+.public-body .page-main .text-link{color:#ff8a3d;font-size:13px}
+.public-body .insights-cta{background:#ff5a00;color:#111}
+.public-body .insights-cta p{color:#1d0e02;font-weight:600}
+.public-body .insights-cta .section-overline{color:#111}
+.public-body .insights-cta .button-light{background:#111;color:#fff}
+.public-body .insights-cta .button-quiet{border-color:#111;color:#111}
+.public-body .add-inquiry-icon{background:#ff5a00;color:#111}
+.public-body .recommend-form label.recommend-check:has(input:checked){background:#2a1a10;border-color:#ff5a00;color:#fff}
+.public-body .about-swatch{background:#15171b;border-color:#2a2d33;color:#f4f4f2}
+.public-body .about-series-card .series-index,.public-body .series-index{background:#ff5a00;color:#111}
+.public-body .brand .brand-wordmark small,.public-body .footer-brand .brand-wordmark small{font-size:9.5px;line-height:1.4;color:#d7d9db}
+.public-body p.about-source-note{font-size:13px;line-height:1.65;color:#d7d9db}
+.public-body .about-step>span,.public-body .insights-topic>span{color:#ffb38a}
+.public-body .footer-main a{color:#eef0ee}
+/* Readability pass round 5: stubborn legacy rules */
+.public-body main p,.public-body main li{color:#e6e7e4!important}
+.public-body main h1,.public-body main h2,.public-body main h3,.public-body main h4{color:#f4f4f2!important}
+.public-body main .quote-band h2,.public-body main .insights-cta h2{color:#111!important}
+.public-body main .quote-band p,.public-body main .insights-cta p{color:#1d0e02!important}
+.public-body .insights-stats strong,.public-body .about-facts strong,.public-body .hero-stats strong{color:#fff!important}
+.public-body .button-dark,.public-body .button-dark span{color:#111!important}
+.public-body .series-index{color:#111!important;background:#ff5a00!important}
+.public-body .about-cta p{color:#1d0e02!important}
+.public-body .about-cta a,.public-body .about-cta-mail{color:#111!important;font-weight:800}
+.public-body .brand-wordmark small{font-size:9.5px!important;line-height:1.4!important;color:#d7d9db!important}
+.public-body .about-source-note{font-size:13px!important;line-height:1.65!important;color:#d7d9db!important}
+.public-body .about-step>span,.public-body .insights-topic>span,.public-body .buyer-list>a>span,.public-body .buyer-list>a>b{color:#ffb38a!important}
+.public-body main a.text-link{color:#ff8a3d!important}
+.public-body main,.public-body .page-main{color:#f4f4f2}
+.public-body main strong{color:#fff}
+.public-body .quote-band strong,.public-body .insights-cta strong{color:#111}
+.public-body .about-mark span{font-size:11px;line-height:1.5;color:#d7d9db}
+.public-body .site-footer a{color:#eef0ee}
+.public-body .site-footer a:hover{color:#ff8a3d}
+.public-body .insights-stats span{color:#d7d9db;font-size:13px}
+.public-body .custom-card{background:#15171b!important;color:#f4f4f2;border-color:#2a2d33}
+.public-body .custom-card strong{color:#fff}
+.public-body .article-list-item b,.public-body .article-list-item>span{color:#ff8a3d!important}
+.public-body .insights-hero .insights-stats span,.public-body .insights-stats>div>span{color:#d7d9db!important;font-size:13px}
+.public-body .custom-card span,.public-body .custom-card p{color:#e6e7e4!important;font-size:13.5px}
+.public-body .article-list-item>span,.public-body .insights-topic>span,.public-body .article-index{color:#ffb38a!important}
