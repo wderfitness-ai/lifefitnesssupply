@@ -7,6 +7,7 @@ const BLOG_POSTS = require('./blog-posts.js');
 const CUSTOMIZATION = require('./customization.js');
 const { buildRecommendation, generatePdf, RECOMMEND_FAQS } = require('./recommend.js');
 const ES_SITE = require('./lang-es.js');
+const { productSeoEn, clampTitle, clampDescription } = require('./product-seo.js');
 const esCtx = (data) => ({ data, escapeHtml, siteUrl, CUSTOMIZATION });
 
 const ROOT = __dirname;
@@ -507,10 +508,11 @@ function pageSeoFor(pathname, data) {
   if (data.settings.whatsapp && data.settings.whatsapp !== 'To be provided') org.contactPoint = { '@type': 'ContactPoint', contactType: 'sales', telephone: data.settings.whatsapp };
   schema.push(org);
   if (product) {
-    title = product.seoTitle || `${product.name} ${product.model} | ${data.settings.brandName}`;
-    description = product.seoDescription || product.description;
+    const generated = productSeoEn(product);
+    title = generated.title;
+    description = generated.description;
     image = product.image || image;
-    schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${product.name} ${product.model}`, sku: product.model, description: product.description, category: product.category, brand: { '@type': 'Brand', name: data.settings.brandName }, image: product.image ? `${siteUrl()}${product.image}` : undefined });
+    schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${product.name} ${product.model}`, sku: product.model, description: product.description, category: product.category, brand: { '@type': 'Brand', name: data.settings.brandName }, image: product.image ? `${siteUrl()}${product.image}` : undefined, offers: { '@type': 'Offer', url: `${siteUrl()}/products/${product.slug}`, priceCurrency: 'USD', price: Number(product.priceUsd || 0), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: data.settings.brandName } } });
   } else if (video) {
     title = video.seoTitle || `${video.title} | ${data.settings.brandName}`;
     description = video.seoDescription || video.summary;
@@ -541,12 +543,12 @@ function pageSeoFor(pathname, data) {
     description = 'Watch practical equipment and project planning videos. Each landing page includes a transcript, product details, FAQs and an inquiry form.';
   } else if (pathname === '/solutions') {
     title = 'Gym Equipment Solutions & Packages by Project Type | WDER';
-    description = 'Commercial gym, studio, importer and hotel fitness equipment solutions from WDER: package quantities for 300/500/1000 m2 gyms and 50/100/200 m2 hotel gyms, zone planning, OEM colors and a 335-model catalog.';
+    description = 'Gym, studio, importer and hotel equipment solutions: packages by sq ft, zone planning, OEM colors and a 335-model catalog.';
     schema.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'WDER Gym Equipment Solutions', url: `${siteUrl()}/solutions` });
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SOLUTIONS_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (pathname === '/blog') {
-    title = 'Commercial Gym Equipment Blog: Buying Guides & Zone Planning | WDER';
-    description = 'Data-led commercial gym equipment guides for gym owners, importers and distributors: strength machines, racks, lower-body equipment, startup budgets, zone planning and importing from China.';
+    title = 'Commercial Gym Equipment Blog & Buying Guides | WDER';
+    description = 'Data-led gym equipment guides for US dealers and gym owners: strength machines, racks, budgets, zone planning and importing from China.';
     schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'WDER Gym Equipment Blog', url: `${siteUrl()}/blog`, blogPost: BLOG_POSTS.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: `${siteUrl()}/blog/${post.slug}`, datePublished: post.publishedAt })) });
   } else if (pathname.startsWith('/blog/')) {
     const post = BLOG_POSTS.find((item) => item.slug === pathname.split('/')[2]);
@@ -559,7 +561,7 @@ function pageSeoFor(pathname, data) {
       if (post.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: post.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
     }
   } else if (pathname === '/insights') {
-    title = 'Gym Equipment Buyer Resource Hub: Costs, Lists & Comparisons | WDER';
+    title = 'Gym Equipment Buyer Guides: Costs & Lists | WDER';
     description = 'Buyer resource hub for commercial gym equipment: opening budgets, equipment lists by size, plate-loaded vs selectorized comparisons, import checklists, videos and FAQs.';
     schema.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'WDER Gym Equipment Buyer Resource Hub', url: `${siteUrl()}/insights`, hasPart: BLOG_POSTS.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: `${siteUrl()}/blog/${post.slug}` })) });
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: INSIGHTS_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
@@ -572,11 +574,11 @@ function pageSeoFor(pathname, data) {
     description = 'Answers on WDER product categories, factory profile, OEM support, catalog references and B2B project inquiries.';
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: data.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (pathname === '/customization') {
-    title = 'Gym Equipment Customization: 25 Frame Colors & 19 Cushion Leathers | WDER';
-    description = 'Customize WDER commercial gym equipment: 25 electrostatic powder-coating frame colors with order codes and 19 microfiber cushion leather options, PANTONE-matched.';
+    title = 'Customization: 25 Frame Colors, 19 Leathers | WDER';
+    description = 'Customize WDER gym equipment: 25 powder-coating frame colors with order codes and 19 microfiber cushion leathers, PANTONE-matched.';
   } else if (pathname === '/about') {
-    title = 'About WDER Fitness Equipment: 335-Model Catalog, OEM & Export Supply';
-    description = 'WDER Fitness Equipment supplies commercial strength equipment, free weights and gym packages to brands, importers, distributors and gym projects: 335 catalog models across W1-W5, 25 frame colors, 19 cushion leathers, OEM support and export packing.';
+    title = 'About WDER: 335-Model Catalog, OEM & Export | WDER';
+    description = 'WDER supplies commercial strength equipment and gym packages: 335 models across W1-W5, 25 frame colors, 19 leathers, OEM and export packing.';
     schema.push({ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About WDER Fitness Equipment', url: `${siteUrl()}/about`, mainEntity: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl(), description: data.settings.companyIntro, email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825' } } });
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: ABOUT_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (pathname.startsWith('/solutions/')) {
@@ -589,15 +591,18 @@ function pageSeoFor(pathname, data) {
     const route = pathname.split('/')[2];
     if (solutionTitles[route]) [title, description] = solutionTitles[route];
   } else if (pathname === '/recommend') {
-    title = 'Gym Equipment Recommendation: Instant List + PDF by Email | WDER';
-    description = 'Tell WDER your gym type, floor area, training focus and budget. Get an instant zoned equipment list from 335 catalog models with quantities and reference prices, emailed to you as a PDF.';
+    title = 'Gym Equipment List Generator + PDF | WDER';
+    description = 'Enter gym type, floor area and budget for an instant zoned equipment list from 335 models, with quantities and prices, emailed as a PDF.';
     schema.push({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'WDER Gym Equipment Recommendation', url: `${siteUrl()}/recommend`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, provider: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl() } });
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: RECOMMEND_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
-  } else if (pathname === '/contact' || pathname === '/inquiry') {
-    title = 'Request a Fitness Equipment Quote | WDER';
-    description = 'Send WDER your company, US destination port or ZIP, product and quantity requirements to request dealer pricing.';
+  } else if (pathname === '/contact') {
+    title = 'Contact WDER: Email, WhatsApp & Sales Team | WDER';
+    description = 'Contact WDER Fitness Equipment by email or WhatsApp for product questions, dealer programs and agent territories in the USA.';
+  } else if (pathname === '/inquiry') {
+    title = 'Request Dealer Pricing & a Gym Equipment Quote | WDER';
+    description = 'Send your company, US port or ZIP, models and quantities to request dealer, wholesale or container pricing from WDER.';
   }
-  return { title, description, schema, image, ogType };
+  return { title: clampTitle(title), description: clampDescription(description), schema, image, ogType };
 }
 
 function addToInquiryButton(product, extraClass = '') {
@@ -757,7 +762,7 @@ function productsPage(data, url) {
   if (query) products = products.filter((item) => `${item.name} ${item.model} ${item.series} ${item.category}`.toLowerCase().includes(query));
   const visible = products.slice(0, 72);
   const seriesOptions = [...new Set(data.products.map((item) => item.series))].map((s) => `<option value="${escapeHtml(s)}" ${series === s ? 'selected' : ''}>${escapeHtml(s)} series</option>`).join('');
-  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Products</span></div><span class="section-overline">WDER PRODUCT CATALOG</span><h1>Find the right model for your project.</h1><p>Browse 335 models across the W1, W2, W3, W4 and W5 series. Product details and catalog prices are shown as supplied. Final terms require confirmation.</p><div class="catalog-count"><strong>335</strong><span>models from the supplied priced catalog</span></div></section><form class="catalog-toolbar" action="/products"><label class="search-field"><span>Search by model or product type</span><input name="q" value="${escapeHtml(query)}" placeholder="Try WDER-W1-001 or Smith"></label><label><span>Series</span><select name="series"><option value="">All series</option>${seriesOptions}</select></label><button class="button button-dark" type="submit">Search</button></form><div class="catalog-results-head"><p><strong>${products.length}</strong> matching models</p><span>Catalog price USD · project terms to confirm</span></div>${visible.length ? `<div class="product-grid catalog-grid">${visible.map(productCard).join('')}</div>` : '<div class="empty-state"><h2>No models match this search.</h2><p>Try a model number, product type or another series.</p><a class="button button-dark" href="/products">Clear filters</a></div>'}${products.length > visible.length ? `<p class="catalog-more">Showing the first ${visible.length} matches. Narrow the search to view a specific model.</p>` : ''}<section class="catalog-help"><div><span class="section-overline">NEED HELP WITH A LIST?</span><h2>Send the models and quantities together.</h2><p>Use the inquiry form to request a combined project quotation.</p></div><a class="button button-dark" href="/inquiry">Prepare an inquiry <span>↗</span></a></section></main>`;
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Products</span></div><span class="section-overline">WDER PRODUCT CATALOG</span><h1>Find the right model for your project.</h1><p>Browse 335 models across the W1, W2, W3, W4 and W5 series. Product details and catalog prices are shown as supplied. Final terms require confirmation.</p><div class="catalog-count"><strong>335</strong><span>models from the supplied priced catalog</span></div></section><form class="catalog-toolbar" action="/products"><label class="search-field"><span>Search by model or product type</span><input name="q" value="${escapeHtml(query)}" placeholder="Try WDER-W1-001 or Smith"></label><label><span>Series</span><select name="series"><option value="">All series</option>${seriesOptions}</select></label><button class="button button-dark" type="submit">Search</button></form><div class="catalog-results-head"><p><strong>${products.length}</strong> matching models</p><span>Catalog price USD · project terms to confirm</span></div>${visible.length ? `<div class="product-grid catalog-grid">${visible.map(productCard).join('')}</div>` : '<div class="empty-state"><h2>No models match this search.</h2><p>Try a model number, product type or another series.</p><a class="button button-dark" href="/products">Clear filters</a></div>'}${products.length > visible.length ? `<p class="catalog-more">Showing the first ${visible.length} matches. Narrow the search to view a specific model.</p>` : ''}${allModelsIndex(data)}<section class="catalog-help"><div><span class="section-overline">NEED HELP WITH A LIST?</span><h2>Send the models and quantities together.</h2><p>Use the inquiry form to request a combined project quotation.</p></div><a class="button button-dark" href="/inquiry">Prepare an inquiry <span>↗</span></a></section></main>`;
 }
 
 
@@ -805,6 +810,74 @@ function imperialNote(value) {
   if (kg) notes.push(`≈${Math.round(Number(kg[1]) * 2.20462).toLocaleString('en-US')} lb`);
   return notes.length ? ` <span class="imperial-note">(${notes.join(' · ')})</span>` : '';
 }
+
+// Balanced related-products ring (audit I3): neighbors inside the same
+// category by catalog index, so every model receives inlinks, not only the
+// first models of each series.
+function relatedProducts(product, data, count = 4) {
+  const sameCat = data.products.filter((item) => item.category === product.category);
+  const idx = sameCat.findIndex((item) => item.id === product.id);
+  const picks = [];
+  const seen = new Set([product.id]);
+  const push = (item) => { if (item && !seen.has(item.id)) { seen.add(item.id); picks.push(item); } };
+  // Same-name variants first (direct comparison shoppers).
+  data.products.filter((item) => item.name === product.name && item.id !== product.id).slice(0, 2).forEach(push);
+  for (const offset of [1, 3, 7, 13, 29, 53]) {
+    if (picks.length >= count) break;
+    if (idx >= 0 && sameCat.length > 1) push(sameCat[(idx + offset) % sameCat.length]);
+  }
+  return picks.slice(0, count);
+}
+// Match content (blog/video/case) to relevant catalog models by name terms
+// and category keywords (audit I2).
+const CONTENT_CATEGORY_TERMS = [
+  [/smith|rack|squat rack|power rack/i, 'Racks & Smith Machines'],
+  [/leg press|hack squat|hip thrust|belt squat|pendulum|leg extension|leg curl|glute|lower.body/i, 'Lower Body Strength'],
+  [/dumbbell|bench|free weight/i, 'Benches & Free Weights'],
+  [/cable|functional trainer|pulley/i, 'Strength & Accessories'],
+  [/chest press|shoulder press|lat pulldown|row|selectorized|plate.loaded|strength machine/i, 'Strength Machines'],
+];
+function productsForContent(text, data, count = 4) {
+  const hay = String(text || '').toLowerCase();
+  const scored = data.products.map((product) => {
+    let score = 0;
+    const name = product.name.toLowerCase();
+    if (hay.includes(name)) score += 10;
+    for (const word of name.split(/[^a-z]+/).filter((w) => w.length > 3)) {
+      if (hay.includes(word)) score += 1;
+    }
+    for (const [re, cat] of CONTENT_CATEGORY_TERMS) if (re.test(hay) && product.category === cat) score += 3;
+    return { product, score };
+  }).filter((x) => x.score > 3).sort((a, b) => b.score - a.score);
+  const picks = []; const names = new Set();
+  for (const { product } of scored) {
+    if (names.has(product.name)) continue;
+    names.add(product.name); picks.push(product);
+    if (picks.length >= count) break;
+  }
+  if (picks.length < count) {
+    for (const model of ['WDER-W1-001', 'WDER-W2-054', 'WDER-W5-002', 'WDER-W1-045']) {
+      const p = data.products.find((item) => item.model === model);
+      if (p && !picks.includes(p)) picks.push(p);
+      if (picks.length >= count) break;
+    }
+  }
+  return picks;
+}
+function contentProductLinks(products, heading) {
+  if (!products.length) return '';
+  const inline = products.map((p) => `<a href="/products/${escapeHtml(p.slug)}">${escapeHtml(p.name)} ${escapeHtml(p.model)}</a>`).join(', ');
+  return `<section class="section content-product-links"><div class="section-heading"><div><span class="section-overline">FROM THE CATALOG</span><h2>${escapeHtml(heading)}</h2></div><a class="text-link" href="/products">View all 335 models <span>↗</span></a></div><p>Models discussed in this guide: ${inline}. Each product page lists catalog specifications, the USD reference price and dealer-pricing inquiry options.</p><div class="product-grid">${products.map(productCard).join('')}</div></section>`;
+}
+function allModelsIndex(data) {
+  const series = ['W1', 'W2', 'W3', 'W4', 'W5'];
+  const groups = series.map((s) => {
+    const items = data.products.filter((p) => p.series === s);
+    return `<details class="model-index-group"><summary>${s} series — ${items.length} models</summary><ul>${items.map((p) => `<li><a href="/products/${escapeHtml(p.slug)}">${escapeHtml(p.name)} ${escapeHtml(p.model)}</a></li>`).join('')}</ul></details>`;
+  }).join('');
+  return `<section class="section model-index"><div class="section-heading"><div><span class="section-overline">FULL CATALOG INDEX</span><h2>Every model, one click away.</h2></div></div>${groups}</section>`;
+}
+
 function productDetailPage(product, data) {
   if (!product) return notFoundPage();
   const specRows = (product.specifications || []).map((spec) => {
@@ -813,8 +886,8 @@ function productDetailPage(product, data) {
     const value = index >= 0 ? spec.slice(index + 1).trim() : spec;
     return `<div class="spec-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}${imperialNote(value)}</dd></div>`;
   }).join('');
-  const related = data.products.filter((item) => item.series === product.series && item.id !== product.id).slice(0, 4);
-  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/products">Products</a><span>/</span><span>${escapeHtml(product.model)}</span></div><section class="product-detail"><div class="product-detail-image"><img src="${escapeHtml(product.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(product.name)} model ${escapeHtml(product.model)}" fetchpriority="high"><span>Catalog image · model ${escapeHtml(product.model)}</span></div><div class="product-detail-copy"><span class="section-overline">${escapeHtml(product.series)} SERIES · MODEL ${escapeHtml(product.model)}</span><h1>${escapeHtml(product.name)}</h1><p class="detail-description">${escapeHtml(product.description)}</p><div class="price-box"><span>Catalog price reference (USD)</span><small class="price-dealer-note">Dealer / container pricing on request</small><strong>${asMoney(product.priceUsd)}</strong><small>Shown as supplied in the product catalog. Current quote and order terms need confirmation.</small></div><div class="detail-actions"><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Get dealer pricing <span>↗</span></a><a class="button button-quiet" href="/contact">Ask a product question</a>${addToInquiryButton(product, 'add-inquiry-btn-large')}</div><p class="detail-disclaimer">MOQ, stock, price validity, freight, delivery lead time and customization are not stated here. Please confirm them for your order.</p></div></section><section class="detail-data"><div><span class="section-overline">PRODUCT DETAILS</span><h2>Specifications from the catalog.</h2><dl class="spec-list">${specRows || `<div class="spec-row"><dt>Specifications</dt><dd>${pending}</dd></div>`}</dl></div><div class="detail-side"><h3>Project details</h3><div class="spec-row"><dt>Application</dt><dd>${escapeHtml(product.application || pending)}</dd></div><div class="spec-row"><dt>Customization</dt><dd>${escapeHtml(product.customization || pending)}</dd></div><div class="spec-row"><dt>MOQ</dt><dd>${escapeHtml(product.moq || pending)}</dd></div><div class="spec-row"><dt>Catalog source</dt><dd>WDER supplied priced catalog, page ${escapeHtml(product.sourceCatalogPage)}</dd></div></div></section>${customizationSection(product)}${related.length ? `<section class="related-products"><div class="section-heading"><div><span class="section-overline">MORE FROM ${escapeHtml(product.series)}</span><h2>Related models.</h2></div><a class="text-link" href="/products?series=${encodeURIComponent(product.series)}">View the series <span>↗</span></a></div><div class="product-grid">${related.map(productCard).join('')}</div></section>` : ''}<section class="question-strip"><p>Need to confirm a specification or project quantity?</p><a class="text-link" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Include ${escapeHtml(product.model)} in an inquiry <span>↗</span></a></section></main>`;
+  const related = relatedProducts(product, data, 4);
+  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/products">Products</a><span>/</span><span>${escapeHtml(product.model)}</span></div><section class="product-detail"><div class="product-detail-image"><img src="${escapeHtml(product.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(product.name)} model ${escapeHtml(product.model)}" fetchpriority="high"><span>Catalog image · model ${escapeHtml(product.model)}</span></div><div class="product-detail-copy"><span class="section-overline">${escapeHtml(product.series)} SERIES · MODEL ${escapeHtml(product.model)}</span><h1>${escapeHtml(productSeoEn(product).h1)}</h1><p class="detail-description">${escapeHtml(product.description)}</p><div class="price-box"><span>Catalog price reference (USD)</span><small class="price-dealer-note">Dealer / container pricing on request</small><strong>${asMoney(product.priceUsd)}</strong><small>Shown as supplied in the product catalog. Current quote and order terms need confirmation.</small></div><div class="detail-actions"><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Get dealer pricing <span>↗</span></a><a class="button button-quiet" href="/contact">Ask a product question</a>${addToInquiryButton(product, 'add-inquiry-btn-large')}</div><p class="detail-disclaimer">MOQ, stock, price validity, freight, delivery lead time and customization are not stated here. Please confirm them for your order.</p></div></section><section class="detail-data"><div><span class="section-overline">PRODUCT DETAILS</span><h2>Specifications from the catalog.</h2><dl class="spec-list">${specRows || `<div class="spec-row"><dt>Specifications</dt><dd>${pending}</dd></div>`}</dl></div><div class="detail-side"><h3>Project details</h3><div class="spec-row"><dt>Application</dt><dd>${escapeHtml(product.application || pending)}</dd></div><div class="spec-row"><dt>Customization</dt><dd>${escapeHtml(product.customization || pending)}</dd></div><div class="spec-row"><dt>MOQ</dt><dd>${escapeHtml(product.moq || pending)}</dd></div><div class="spec-row"><dt>Catalog source</dt><dd>WDER supplied priced catalog, page ${escapeHtml(product.sourceCatalogPage)}</dd></div></div></section>${customizationSection(product)}${related.length ? `<section class="related-products"><div class="section-heading"><div><span class="section-overline">COMPARE &amp; COMBINE</span><h2>Related models.</h2></div><a class="text-link" href="/products?series=${encodeURIComponent(product.series)}">View the series <span>↗</span></a></div><div class="product-grid">${related.map(productCard).join('')}</div></section>` : ''}<section class="question-strip"><p>Need to confirm a specification or project quantity?</p><a class="text-link" href="/inquiry?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/products/${product.slug}`)}">Include ${escapeHtml(product.model)} in an inquiry <span>↗</span></a></section></main>`;
 }
 
 function videosPage(data) {
@@ -827,7 +900,7 @@ function videoDetailPage(video, data) {
   const media = video.videoUrl ? `<video class="video-player" controls playsinline preload="metadata" poster="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" src="${escapeHtml(video.videoUrl)}">Your browser does not support HTML video.</video>` : `<div class="video-demo-placeholder"><img src="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" alt="${escapeHtml(video.posterAlt || 'Illustrative commercial strength training space')}"><div><span class="placeholder-icon">▶</span><strong>Demo placeholder</strong><p>No video file has been uploaded for this landing page.</p></div></div>`;
   const points = (video.keyPoints || []).map((point, index) => `<li><span>0${index + 1}</span>${escapeHtml(point)}</li>`).join('');
   const faqs = video.faqs?.length ? video.faqs : data.faqs.slice(0, 3);
-  return `<main class="page-main video-detail-page"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/videos">Video & guides</a><span>/</span><span>${escapeHtml(video.title)}</span></div><section class="video-detail-heading"><span class="section-overline">${video.aiGenerated ? 'AI-GENERATED · REVIEWED' : (video.isDemo ? 'DEMO VIDEO LANDING PAGE' : 'WDER VIDEO GUIDE')}</span><h1>${escapeHtml(video.title)}</h1><p>${escapeHtml(video.summary)}</p></section><section class="video-detail-media">${media}</section><div class="video-reading-grid"><div class="video-main-copy"><section class="article-section"><span class="section-overline">KEY TAKEAWAYS</span><h2>What this guide covers.</h2><ul class="takeaway-list">${points}</ul></section><section class="article-section"><span class="section-overline">ENGLISH TRANSCRIPT</span><h2>Read the full text.</h2><div class="transcript-box"><p>${escapeHtml(video.transcript || video.script).replace(/\n\n/g, '</p><p>')}</p></div></section><section class="article-section"><span class="section-overline">BUYER QUESTIONS</span><h2>Answers grounded in current site information.</h2>${faqItems(faqs)}</section></div><aside class="video-sidebar"><div class="sidebar-panel"><span class="section-overline">RELATED PRODUCT</span>${product ? `<a class="sidebar-product-image" href="/products/${escapeHtml(product.slug)}"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)} ${escapeHtml(product.model)}"></a><h3><a href="/products/${escapeHtml(product.slug)}">${escapeHtml(product.name)}</a></h3><p>Model ${escapeHtml(product.model)} · ${escapeHtml(product.series)} series</p><strong>${asMoney(product.priceUsd)}</strong>` : '<p>Product association to be confirmed.</p>'}<a class="text-link" href="/products/${product ? escapeHtml(product.slug) : ''}">View product details <span>↗</span></a></div><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Ask about this product.</h3><p>Its model will be included with the inquiry.</p><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product?.slug || '')}&sourceVideo=${encodeURIComponent(video.id)}&sourcePage=${encodeURIComponent(`/videos/${video.slug}`)}">Request a quote <span>↗</span></a></div></aside></div>${inquiryForm(data, { productId: product?.id || '', videoId: video.id, sourcePage: `/videos/${video.slug}` })}</main>`;
+  return `<main class="page-main video-detail-page"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/videos">Video & guides</a><span>/</span><span>${escapeHtml(video.title)}</span></div><section class="video-detail-heading"><span class="section-overline">${video.aiGenerated ? 'AI-GENERATED · REVIEWED' : (video.isDemo ? 'DEMO VIDEO LANDING PAGE' : 'WDER VIDEO GUIDE')}</span><h1>${escapeHtml(video.title)}</h1><p>${escapeHtml(video.summary)}</p></section><section class="video-detail-media">${media}</section><div class="video-reading-grid"><div class="video-main-copy"><section class="article-section"><span class="section-overline">KEY TAKEAWAYS</span><h2>What this guide covers.</h2><ul class="takeaway-list">${points}</ul></section><section class="article-section"><span class="section-overline">ENGLISH TRANSCRIPT</span><h2>Read the full text.</h2><div class="transcript-box"><p>${escapeHtml(video.transcript || video.script).replace(/\n\n/g, '</p><p>')}</p></div></section><section class="article-section"><span class="section-overline">BUYER QUESTIONS</span><h2>Answers grounded in current site information.</h2>${faqItems(faqs)}</section></div><aside class="video-sidebar"><div class="sidebar-panel"><span class="section-overline">RELATED PRODUCT</span>${product ? `<a class="sidebar-product-image" href="/products/${escapeHtml(product.slug)}"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)} ${escapeHtml(product.model)}"></a><h3><a href="/products/${escapeHtml(product.slug)}">${escapeHtml(product.name)}</a></h3><p>Model ${escapeHtml(product.model)} · ${escapeHtml(product.series)} series</p><strong>${asMoney(product.priceUsd)}</strong>` : '<p>Product association to be confirmed.</p>'}<a class="text-link" href="/products/${product ? escapeHtml(product.slug) : ''}">View product details <span>↗</span></a></div><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Ask about this product.</h3><p>Its model will be included with the inquiry.</p><a class="button button-dark" href="/inquiry?product=${encodeURIComponent(product?.slug || '')}&sourceVideo=${encodeURIComponent(video.id)}&sourcePage=${encodeURIComponent(`/videos/${video.slug}`)}">Request a quote <span>↗</span></a></div></aside></div>${contentProductLinks(productsForContent(`${video.title} ${video.summary || ''} ${product ? product.name + ' ' + product.category : ''}`, data, 4).filter((p) => !product || p.id !== product.id), 'Models in this guide.')}${inquiryForm(data, { productId: product?.id || '', videoId: video.id, sourcePage: `/videos/${video.slug}` })}</main>`;
 }
 
 const SOLUTIONS_FAQS = [
@@ -1076,7 +1149,7 @@ function insightsPage(article, data) {
   if (article) {
     const relatedPosts = BLOG_POSTS.slice(0, 3);
     const otherGuides = data.articles.filter((item) => item.slug !== article.slug);
-    return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/insights">Buyer guides</a><span>/</span><span>${escapeHtml(article.title)}</span></div><article class="article-detail"><header><span class="section-overline">BUYER GUIDE</span><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt)}</p></header><div class="article-body">${escapeHtml(article.body).split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article>${otherGuides.length ? `<section class="insights-section"><div class="section-heading"><div><span class="section-overline">KEEP READING</span><h2>More buyer guides.</h2></div><a class="text-link" href="/insights">All insights <span>↗</span></a></div><div class="article-list">${otherGuides.map((item, index) => `<a class="article-list-item" href="/insights/${escapeHtml(item.slug)}"><span class="article-index">0${index + 1}</span><div><span class="section-overline">BUYER GUIDE</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.excerpt)}</p></div><b>↗</b></a>`).join('')}</div></section>` : ''}<section class="insights-section"><div class="section-heading"><div><span class="section-overline">FROM THE BLOG</span><h2>Guides with numbers.</h2></div><a class="text-link" href="/blog">Browse the blog <span>↗</span></a></div><div class="blog-grid">${relatedPosts.map(blogCard).join('')}</div></section><section class="insights-cta"><div><span class="section-overline">NEXT STEP</span><h2>Have a model list ready?</h2><p>Send your models, quantities and destination country for a confirmed quotation.</p></div><div class="insights-cta-actions"><a class="button button-light" href="/inquiry?sourcePage=${encodeURIComponent(`/insights/${article.slug}`)}">Request a quote <span>↗</span></a><a class="button insights-whatsapp" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener">Chat on WhatsApp</a></div></section></main>`;
+    return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/insights">Buyer guides</a><span>/</span><span>${escapeHtml(article.title)}</span></div><article class="article-detail"><header><span class="section-overline">BUYER GUIDE</span><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt)}</p></header><div class="article-body">${escapeHtml(article.body).split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article>${contentProductLinks(productsForContent(`${article.title} ${article.excerpt || ''}`, data, 4), 'Models buyers compare.')}${otherGuides.length ? `<section class="insights-section"><div class="section-heading"><div><span class="section-overline">KEEP READING</span><h2>More buyer guides.</h2></div><a class="text-link" href="/insights">All insights <span>↗</span></a></div><div class="article-list">${otherGuides.map((item, index) => `<a class="article-list-item" href="/insights/${escapeHtml(item.slug)}"><span class="article-index">0${index + 1}</span><div><span class="section-overline">BUYER GUIDE</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.excerpt)}</p></div><b>↗</b></a>`).join('')}</div></section>` : ''}<section class="insights-section"><div class="section-heading"><div><span class="section-overline">FROM THE BLOG</span><h2>Guides with numbers.</h2></div><a class="text-link" href="/blog">Browse the blog <span>↗</span></a></div><div class="blog-grid">${relatedPosts.map(blogCard).join('')}</div></section><section class="insights-cta"><div><span class="section-overline">NEXT STEP</span><h2>Have a model list ready?</h2><p>Send your models, quantities and destination country for a confirmed quotation.</p></div><div class="insights-cta-actions"><a class="button button-light" href="/inquiry?sourcePage=${encodeURIComponent(`/insights/${article.slug}`)}">Request a quote <span>↗</span></a><a class="button insights-whatsapp" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener">Chat on WhatsApp</a></div></section></main>`;
   }
   const playableVideos = data.videos.filter((video) => video.videoUrl);
   const latestVideos = [...playableVideos].sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 4);
@@ -1141,7 +1214,7 @@ function insightsPage(article, data) {
 
 function casesPage(data, item, photoCase = null) {
   if (item?.image) return projectPhotoCasePage(item);
-  if (item) return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/cases">Project cases</a><span>/</span><span>${escapeHtml(item.title)}</span></div><article class="article-detail"><header><span class="section-overline">PROJECT CASE</span><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(item.excerpt || '')}</p></header><div class="article-body">${escapeHtml(item.body || '').split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article><section class="question-strip"><p>Planning a similar project?</p><a class="text-link" href="/inquiry?sourcePage=${encodeURIComponent(`/cases/${item.slug}`)}">Share your project brief <span>↗</span></a></section></main>`;
+  if (item) return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/cases">Project cases</a><span>/</span><span>${escapeHtml(item.title)}</span></div><article class="article-detail"><header><span class="section-overline">PROJECT CASE</span><h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(item.excerpt || '')}</p></header><div class="article-body">${escapeHtml(item.body || '').split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article>${contentProductLinks(productsForContent(`${item.title} ${item.category || ''} ${item.excerpt || ''}`, data, 4), 'Equipment for a similar floor.')}<section class="question-strip"><p>Planning a similar project?</p><a class="text-link" href="/inquiry?sourcePage=${encodeURIComponent(`/cases/${item.slug}`)}">Share your project brief <span>↗</span></a></section></main>`;
   if (photoCase) return projectPhotoCasePage(photoCase);
   const entries = [...data.cases, ...projectPhotoCases().filter((entry) => !isImportedGymCase(entry))];
   return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Project cases</span></div><span class="section-overline">PROJECT REFERENCES</span><h1>Commercial gym project references.</h1><p>Review hotel and club layouts, project size and training zones. Concept visuals are labelled, and model details and order terms are confirmed for each inquiry.</p></section>${entries.length ? `<div class="article-list">${entries.map((entry, index) => `<a class="article-list-item" href="/cases/${escapeHtml(entry.slug)}"><span class="article-index">0${String(index + 1).padStart(2, '0')}</span><div><span class="section-overline">${escapeHtml(entry.category || 'SPACE REFERENCE')}</span><h2>${escapeHtml(entry.title)}</h2><p>${escapeHtml(entry.excerpt)}</p></div><b>↗</b></a>`).join('')}</div>` : '<div class="empty-state"><strong>Case information to be provided</strong><p>No project stories have been supplied for publication.</p><a class="button button-dark" href="/inquiry">Discuss a project <span>↗</span></a></div>'}</main>`;
@@ -1158,7 +1231,7 @@ function inquiryPage(data, url) {
 }
 
 function notFoundPage() {
-  return `<main class="page-main"><section class="empty-state"><span class="section-overline">PAGE NOT FOUND</span><h1>That page could not be found.</h1><p>The product or content may have been unpublished. Return to the catalog or contact WDER.</p><a class="button button-dark" href="/products">Browse products</a></section></main>`;
+  return `<main class="page-main"><section class="empty-state"><span class="section-overline">404 · PAGE NOT FOUND</span><h1>That page could not be found.</h1><p>The product or content may have moved or been unpublished. Browse the 335-model catalog, build an equipment list, or talk to WDER on WhatsApp.</p><p><a class="button button-dark" href="/products">Browse products</a> <a class="button button-quiet" href="/recommend">Build my equipment list</a> <a class="button button-quiet" href="/blog">Read buyer guides</a> <a class="button button-quiet" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20need%20gym%20equipment%20pricing." target="_blank" rel="noopener">WhatsApp WDER</a></p></section></main>`;
 }
 
 
@@ -1173,12 +1246,12 @@ function blogTable(table) {
   if (!table) return '';
   return `<div class="blog-table-wrap"><table class="blog-table">${table.caption ? `<caption>${escapeHtml(table.caption)}</caption>` : ''}<thead><tr>${table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-function blogPostPage(post) {
+function blogPostPage(post, data) {
   if (!post) return notFoundPage();
   const toc = post.sections.map((section, i) => `<a href="#section-${i + 1}">${i + 1}. ${escapeHtml(section.heading)}</a>`).join('');
   const related = BLOG_POSTS.filter((item) => item.slug !== post.slug).slice(0, 3);
   const body = post.sections.map((section, i) => `<section id="section-${i + 1}"><h2>${escapeHtml(section.heading)}</h2>${(section.paragraphs || []).map((para) => `<p>${escapeHtml(para)}</p>`).join('')}${section.list?.length ? `<ul>${section.list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}${blogTable(section.table)}${section.image ? `<figure class="blog-figure"><img src="${escapeHtml(section.image.src)}" alt="${escapeHtml(section.image.alt)}" loading="lazy"><figcaption>${escapeHtml(section.image.caption || '')}</figcaption></figure>` : ''}</section>`).join('');
-  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/blog">Blog</a><span>/</span><span>${escapeHtml(post.title)}</span></div><article><header class="page-intro"><span class="section-overline">${escapeHtml(post.category)}</span><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt)}</p><span class="blog-meta">WDER Fitness Equipment · Published ${escapeHtml(post.publishedAt)} · Updated ${escapeHtml(post.updatedAt || post.publishedAt)} · ${post.readingMinutes} min read</span></header><figure class="blog-hero"><img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt)}"><figcaption>${escapeHtml(post.heroAlt)}</figcaption></figure><div class="blog-layout"><div class="blog-body"><div class="blog-answer"><strong>Short answer:</strong> ${escapeHtml(post.answerBox)}</div><div class="blog-takeaways"><strong>Key takeaways</strong><ul>${post.keyTakeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>${body}<section><h2>Frequently asked questions</h2>${faqItems(post.faqs)}</section></div><aside class="blog-sidebar"><nav class="blog-toc"><strong>On this page</strong>${toc}</nav><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Planning a gym or an import order?</h3><p>Send your floor plan, model list and destination country for a confirmed quotation.</p><a class="button button-dark" href="/inquiry?sourcePage=${encodeURIComponent(`/blog/${post.slug}`)}">Request a quote <span>↗</span></a></div>${post.relatedLinks?.length ? `<nav class="blog-toc"><strong>Related pages</strong>${post.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)} ↗</a>`).join('')}</nav>` : ''}</aside></div></article><section><h2>More from the blog</h2><div class="blog-grid">${related.map(blogCard).join('')}</div></section></main>`;
+  return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/blog">Blog</a><span>/</span><span>${escapeHtml(post.title)}</span></div><article><header class="page-intro"><span class="section-overline">${escapeHtml(post.category)}</span><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt)}</p><span class="blog-meta">WDER Fitness Equipment · Published ${escapeHtml(post.publishedAt)} · Updated ${escapeHtml(post.updatedAt || post.publishedAt)} · ${post.readingMinutes} min read</span></header><figure class="blog-hero"><img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt)}"><figcaption>${escapeHtml(post.heroAlt)}</figcaption></figure><div class="blog-layout"><div class="blog-body"><div class="blog-answer"><strong>Short answer:</strong> ${escapeHtml(post.answerBox)}</div><div class="blog-takeaways"><strong>Key takeaways</strong><ul>${post.keyTakeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>${body}<section><h2>Frequently asked questions</h2>${faqItems(post.faqs)}</section></div><aside class="blog-sidebar"><nav class="blog-toc"><strong>On this page</strong>${toc}</nav><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Planning a gym or an import order?</h3><p>Send your floor plan, model list and destination country for a confirmed quotation.</p><a class="button button-dark" href="/inquiry?sourcePage=${encodeURIComponent(`/blog/${post.slug}`)}">Request a quote <span>↗</span></a></div>${post.relatedLinks?.length ? `<nav class="blog-toc"><strong>Related pages</strong>${post.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)} ↗</a>`).join('')}</nav>` : ''}</aside></div></article>${data ? contentProductLinks(productsForContent(`${post.title} ${post.category} ${post.sections.map((s) => s.heading).join(' ')}`, data, 4), 'Equipment for this guide.') : ''}<section><h2>More from the blog</h2><div class="blog-grid">${related.map(blogCard).join('')}</div></section></main>`;
 }
 
 function recommendPage(data) {
@@ -1225,46 +1298,67 @@ function routePublic(url) {
   const data = publicData();
   const segments = pathname.split('/').filter(Boolean);
   let body;
+  let status = 200;
+  const notFound = () => { status = 404; return pathname.startsWith('/es') ? ES_SITE.notFoundEs(esCtx(data)) : notFoundPage(); };
   if (pathname === '/') body = homePage(data);
   else if (pathname === '/products') body = productsPage(data, url);
-  else if (segments[0] === 'products' && segments[1]) body = productDetailPage(data.products.find((item) => item.slug === segments[1]), data);
+  else if (segments[0] === 'products' && segments.length === 2) { const p = data.products.find((item) => item.slug === segments[1]); body = p ? productDetailPage(p, data) : notFound(); }
   else if (pathname === '/videos') body = videosPage(data);
-  else if (segments[0] === 'videos' && segments[1]) body = videoDetailPage(data.videos.find((item) => item.slug === segments[1]), data);
+  else if (segments[0] === 'videos' && segments.length === 2) { const v = data.videos.find((item) => item.slug === segments[1]); body = v ? videoDetailPage(v, data) : notFound(); }
   else if (pathname === '/solutions') body = solutionsPage('', data);
-  else if (segments[0] === 'solutions') body = solutionsPage(segments[1], data);
+  else if (segments[0] === 'solutions' && segments.length === 2 && ['commercial-gyms', 'training-studios', 'importers-distributors', 'hospitality-projects'].includes(segments[1])) body = solutionsPage(segments[1], data);
   else if (pathname === '/customization') body = customizationPage();
   else if (pathname === '/about') body = aboutPage(data);
   else if (pathname === '/faq') body = faqPage(data);
   else if (pathname === '/blog') body = blogListPage();
-  else if (segments[0] === 'blog' && segments[1]) body = blogPostPage(BLOG_POSTS.find((item) => item.slug === segments[1]));
+  else if (segments[0] === 'blog' && segments.length === 2) { const post = BLOG_POSTS.find((item) => item.slug === segments[1]); body = post ? blogPostPage(post, data) : notFound(); }
   else if (pathname === '/insights') body = insightsPage(null, data);
-  else if (segments[0] === 'insights') body = insightsPage(data.articles.find((item) => item.slug === segments[1]), data);
+  else if (segments[0] === 'insights' && segments.length === 2) { const a = data.articles.find((item) => item.slug === segments[1]); body = a ? insightsPage(a, data) : notFound(); }
   else if (pathname === '/cases') body = casesPage(data, null);
-  else if (segments[0] === 'cases') body = casesPage(data, data.cases.find((item) => item.slug === segments[1]), projectPhotoCases().find((item) => item.slug === segments[1] && !isImportedGymCase(item)));
+  else if (segments[0] === 'cases' && segments.length === 2) {
+    const item = data.cases.find((entry) => entry.slug === segments[1]);
+    const photo = projectPhotoCases().find((entry) => entry.slug === segments[1] && !isImportedGymCase(entry));
+    body = (item || photo) ? casesPage(data, item, photo) : notFound();
+  }
   else if (pathname === '/recommend') body = recommendPage(data);
   else if (pathname === '/contact' || pathname === '/inquiry') body = inquiryPage(data, url);
-  else if (segments[0] === 'es') body = ES_SITE.renderEs(pathname === '/es' ? '/es/' : pathname, url, esCtx(data));
-  else body = notFoundPage();
-  return { body, data, pathname };
+  else if (segments[0] === 'es') {
+    const esPath = pathname === '/es' ? '/es/' : pathname;
+    if (ES_SITE.isValidEs(esPath, esCtx(data))) body = ES_SITE.renderEs(esPath, url, esCtx(data));
+    else body = notFound();
+  }
+  else body = notFound();
+  return { body, data, pathname, status };
 }
 
 function footerColEs(title, links) {
   return `<nav class="footer-col" aria-label="${escapeHtml(title)}"><h3>${escapeHtml(title)}</h3>${links.map(([text, url]) => `<a href="${url}">${escapeHtml(text)}</a>`).join('')}</nav>`;
 }
-function renderDocument(pathname, body, data, url) {
+function renderDocument(pathname, body, data, url, status = 200) {
   const isEs = pathname === '/es' || pathname.startsWith('/es/');
-  const seo = isEs ? ES_SITE.seoEs(pathname === '/es' ? '/es/' : pathname, esCtx(data)) : pageSeoFor(pathname, data);
+  let seo = isEs ? ES_SITE.seoEs(pathname === '/es' ? '/es/' : pathname, esCtx(data)) : pageSeoFor(pathname, data);
+  if (status === 404) seo = { ...seo, title: isEs ? 'Página no encontrada | WDER' : 'Page not found | WDER', description: isEs ? 'La página que buscas no existe. Explora el catálogo WDER o pide presupuesto por WhatsApp.' : 'That page could not be found. Browse the WDER catalog or request dealer pricing.', schema: [] };
   const canonical = `${siteUrl()}${pathname === '/es' ? '/es/' : pathname}`;
   const language = isEs ? 'es' : 'en';
-  const enHref = isEs ? ES_SITE.enCounterpart(pathname) : pathname;
-  const esHref = isEs ? (pathname === '/es' ? '/es/' : pathname) : '/es/';
-  const hreflangLinks = `<link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + enHref)}"><link rel="alternate" hreflang="es" href="${escapeHtml(siteUrl() + esHref)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(siteUrl() + enHref)}">`;
+  const enPair = isEs ? ES_SITE.enCounterpart(pathname === '/es' ? '/es/' : pathname) : pathname;
+  const esPair = isEs ? (pathname === '/es' ? '/es/' : pathname) : ES_SITE.esCounterpart(pathname);
+  const enHref = enPair || '/';
+  const esHref = esPair || '/es/';
+  const hreflangLinks = [
+    enPair ? `<link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + enPair)}">` : '',
+    esPair ? `<link rel="alternate" hreflang="es" href="${escapeHtml(siteUrl() + esPair)}">` : '',
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(siteUrl() + (enPair || esPair || '/'))}">`,
+  ].join('');
   const languageMenu = `<span class="language-menu"><a class="language-link" href="${escapeHtml(enHref)}" hreflang="en">EN</a><a class="language-link" href="${escapeHtml(esHref)}" hreflang="es">ES</a></span>`;
   const schemas = [
     ...seo.schema,
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbSchema(pathname) },
   ];
-  const shell = (navHtml, footerHtml, waText, waLabel) => `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b0c0e"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}">${hreflangLinks}<meta name="robots" content="index,follow,max-image-preview:large">${pathname === '/' ? '<link rel="preload" href="/assets/blog-ai/us-hero-gym.webp" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=14"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=7" defer></script></head><body class="public-body${isEs ? ' es-latam' : '' }">${navHtml}${body}${footerHtml}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" aria-label="${escapeHtml(waLabel)}">WhatsApp</a></body></html>`;
+  const shell = (navHtml, footerHtml, waText, waLabel) => `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b0c0e"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}">${hreflangLinks}${status === 404 ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/blog-ai/us-hero-gym.webp" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=15"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=7" defer></script></head><body class="public-body${isEs ? ' es-latam' : '' }">${navHtml}${body}${footerHtml}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" aria-label="${escapeHtml(waLabel)}">WhatsApp</a></body></html>`;
+  body = body
+    .replace(/<img src="\/assets\/catalog\//g, '<img width="800" height="800" src="/assets/catalog/')
+    .replace(/<img src="\/assets\/blog-ai\/(frame|cushion)-/g, '<img width="400" height="225" src="/assets/blog-ai/$1-')
+    .replace(/<img src="\/assets\/wder-logo\.png"/g, '<img width="480" height="240" src="/assets/wder-logo.png"');
   const latestVideos = [...(data.videos || [])].filter((v) => v.videoUrl).sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 4);
   const navItem = (label, href, active, groups) => {
     if (!groups) return `<div class="nav-item"><a href="${href}" class="${active ? 'active' : ''}">${label}</a></div>`;
@@ -1372,15 +1466,15 @@ function sitemap() {
   const dateOnly = (value) => { const d = value ? new Date(value) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : ''; };
   for (const route of ['/', '/products', '/videos', '/solutions', '/solutions/commercial-gyms', '/solutions/training-studios', '/solutions/importers-distributors', '/solutions/hospitality-projects', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend']) add(route);
   for (const post of BLOG_POSTS) add(`/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
-  for (const item of db.products) if (item.status === 'published') add(`/products/${item.slug}`);
+  for (const item of db.products) if (item.status === 'published') add(`/products/${item.slug}`, '2027-01-01');
   for (const item of db.videos) if (item.status === 'published') add(`/videos/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of db.articles) if (item.status === 'published') add(`/insights/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of db.cases) if (item.status === 'published') add(`/cases/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
-  for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) add(`/cases/${item.slug}`);
+  for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) add(`/cases/${item.slug}`, '2027-01-01');
   for (const route of ES_SITE.ES_STATIC_ROUTES) add(route, '2027-01-01');
   for (const post of ES_SITE.ES_POSTS) add(`/es/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
   for (const video of ES_SITE.ES_VIDEOS) add(`/es/videos/${video.slug}`, '2027-01-01');
-  for (const item of db.products) if (item.status === 'published') add(`/es/productos/${item.slug}`);
+  for (const item of db.products) if (item.status === 'published') add(`/es/productos/${item.slug}`, '2027-01-01');
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...entries].map(([route, lastmod]) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('')}</urlset>`;
 }
 
@@ -1913,7 +2007,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/admin')) return send(res, 200, adminDocument(), { 'cache-control': 'no-store' });
     const page = routePublic(url);
     if (!page) return send(res, 404, 'Not found');
-    return send(res, 200, renderDocument(page.pathname, page.body, page.data, url), { 'cache-control': 'no-cache' });
+    return send(res, page.status || 200, renderDocument(page.pathname, page.body, page.data, url, page.status || 200), { 'cache-control': page.status === 404 ? 'public, max-age=300' : 'no-cache' });
   } catch (error) {
     const status = error.status || 500;
     const message = status === 500 ? 'The server encountered an error. Check the local server output.' : error.message;
@@ -1924,7 +2018,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 function adminDocument() {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=14"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=15"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
 }
 
 ensureImportedCaseRecords();

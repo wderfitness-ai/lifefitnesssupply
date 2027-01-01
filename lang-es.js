@@ -4,6 +4,7 @@
 // English pages: topics, keywords and market notes are written for the
 // Spanish-speaking market. Product data reuses the 335-model catalog.
 const ES_VIDEOS = require('./es-videos.json');
+const { productSeoEs, clampTitle, clampDescription } = require('./product-seo.js');
 
 const WA = 'https://wa.me/8613616427825';
 const waText = (t) => `${WA}?text=${encodeURIComponent(t)}`;
@@ -261,6 +262,66 @@ function helpers(ctx) {
   return { e, money, videoBySlug, videoBlock, addBtn, productCard, faqList, blogCard, videoCard, ctaBand };
 }
 
+
+function relatedEs(ctx, product, count = 4) {
+  const sameCat = ctx.data.products.filter((item) => item.category === product.category);
+  const idx = sameCat.findIndex((item) => item.id === product.id);
+  const picks = []; const seen = new Set([product.id]);
+  const push = (item) => { if (item && !seen.has(item.id)) { seen.add(item.id); picks.push(item); } };
+  ctx.data.products.filter((item) => item.name === product.name && item.id !== product.id).slice(0, 2).forEach(push);
+  for (const offset of [1, 3, 7, 13, 29, 53]) {
+    if (picks.length >= count) break;
+    if (idx >= 0 && sameCat.length > 1) push(sameCat[(idx + offset) % sameCat.length]);
+  }
+  return picks.slice(0, count);
+}
+const CONTENT_TERMS_ES = [
+  [/smith|rack|jaula/i, 'Racks & Smith Machines'],
+  [/prensa|hack|hip thrust|belt squat|pendular|cuádriceps|femoral|glúteo|pierna/i, 'Lower Body Strength'],
+  [/mancuerna|banco|peso libre/i, 'Benches & Free Weights'],
+  [/polea|funcional/i, 'Strength & Accessories'],
+  [/press|jalón|remo|hombro|pecho|fuerza/i, 'Strength Machines'],
+];
+function productsForContentEs(ctx, text, count = 4) {
+  const hay = String(text || '').toLowerCase();
+  const scored = ctx.data.products.map((product) => {
+    let score = 0;
+    const name = nameEs(product).toLowerCase();
+    if (hay.includes(name)) score += 10;
+    for (const word of name.split(/[^a-záéíóúñ]+/).filter((w) => w.length > 3)) if (hay.includes(word)) score += 1;
+    for (const [re, cat] of CONTENT_TERMS_ES) if (re.test(hay) && product.category === cat) score += 3;
+    return { product, score };
+  }).filter((x) => x.score > 3).sort((a, b) => b.score - a.score);
+  const picks = []; const names = new Set();
+  for (const { product } of scored) {
+    if (names.has(product.name)) continue;
+    names.add(product.name); picks.push(product);
+    if (picks.length >= count) break;
+  }
+  if (picks.length < count) {
+    for (const model of ['WDER-W1-001', 'WDER-W2-054', 'WDER-W5-002', 'WDER-W1-045']) {
+      const prod = ctx.data.products.find((item) => item.model === model);
+      if (prod && !picks.includes(prod)) picks.push(prod);
+      if (picks.length >= count) break;
+    }
+  }
+  return picks;
+}
+function contentProductLinksEs(ctx, products, heading) {
+  const h = helpers(ctx); const { e } = h;
+  if (!products.length) return '';
+  const inline = products.map((prod) => `<a href="/es/productos/${e(prod.slug)}">${e(nameEs(prod))} ${e(prod.model)}</a>`).join(', ');
+  return `<section class="section content-product-links"><div class="section-heading"><div><span class="section-overline">DEL CATÁLOGO</span><h2>${e(heading)}</h2></div><a class="text-link" href="/es/productos">Ver los 335 modelos <span>↗</span></a></div><p>Modelos de esta guía: ${inline}. Cada ficha trae especificaciones, precio de referencia en USD y consulta de distribuidor.</p><div class="product-grid">${products.map(h.productCard).join('')}</div></section>`;
+}
+function allModelsIndexEs(ctx) {
+  const { e } = helpers(ctx);
+  const groups = ['W1', 'W2', 'W3', 'W4', 'W5'].map((serie) => {
+    const items = ctx.data.products.filter((prod) => prod.series === serie);
+    return `<details class="model-index-group"><summary>Serie ${serie} — ${items.length} modelos</summary><ul>${items.map((prod) => `<li><a href="/es/productos/${e(prod.slug)}">${e(nameEs(prod))} ${e(prod.model)}</a></li>`).join('')}</ul></details>`;
+  }).join('');
+  return `<section class="section model-index"><div class="section-heading"><div><span class="section-overline">ÍNDICE COMPLETO</span><h2>Todos los modelos, a un clic.</h2></div></div>${groups}</section>`;
+}
+
 function inquiryFormEs(ctx, params = {}) {
   const { e } = helpers(ctx);
   const products = ctx.data.products.map((p) => `<option value="${e(p.id)}" ${p.id === params.productId ? 'selected' : ''}>${e(p.model)} · ${e(nameEs(p))}</option>`).join('');
@@ -309,7 +370,7 @@ function productsEs(ctx, url) {
   ${visible.length ? `<div class="product-grid catalog-grid">${visible.map(h.productCard).join('')}</div>` : '<div class="empty-state"><h2>Sin resultados.</h2><p>Prueba con un modelo o quita filtros.</p><a class="button button-dark" href="/es/productos">Limpiar filtros</a></div>'}
   ${products.length > visible.length ? `<p class="catalog-more">Mostrando los primeros ${visible.length}. Afina la búsqueda para ver un modelo concreto.</p>` : ''}
   ${h.videoBlock(h.videoBySlug(categoria === 'racks' ? 'racks-smith-entrenamiento-funcional' : categoria === 'pierna' || categoria === 'fuerza' ? 'maquinas-fuerza-pierna-gluteo' : 'catalogo-335-modelos-series-w1-w5'))}
-  <section class="catalog-help"><div><span class="section-overline">¿NECESITAS UNA LISTA COMPLETA?</span><h2>Genera tu lista según tus metros.</h2><p>El recomendador crea tu lista por zonas y te la envía en PDF.</p></div><a class="button button-dark" href="/es/recomendador">Usar el recomendador <span>↗</span></a></section></main>`;
+  ${allModelsIndexEs(ctx)}<section class="catalog-help"><div><span class="section-overline">¿NECESITAS UNA LISTA COMPLETA?</span><h2>Genera tu lista según tus metros.</h2><p>El recomendador crea tu lista por zonas y te la envía en PDF.</p></div><a class="button button-dark" href="/es/recomendador">Usar el recomendador <span>↗</span></a></section></main>`;
 }
 
 const SPEC_ES = { Size: 'Medidas', Stack: 'Lastre', 'N.W/G.W': 'Peso neto/bruto', Weight: 'Peso', Color: 'Color' };
@@ -322,12 +383,12 @@ function productDetailEs(ctx, product) {
     const value = i >= 0 ? spec.slice(i + 1).trim() : spec;
     return `<div class="spec-row"><dt>${e(SPEC_ES[label] || label)}</dt><dd>${e(value)}</dd></div>`;
   }).join('');
-  const related = ctx.data.products.filter((p) => p.series === product.series && p.id !== product.id).slice(0, 4);
+  const related = relatedEs(ctx, product, 4);
   const cards = customizationCardsEs(ctx);
   const videoSlug = product.category === 'Racks & Smith Machines' ? 'racks-smith-entrenamiento-funcional' : product.category === 'Lower Body Strength' || product.category === 'Strength Machines' ? 'maquinas-fuerza-pierna-gluteo' : 'catalogo-335-modelos-series-w1-w5';
   return `<main class="page-main"><div class="breadcrumbs"><a href="/es/">Inicio</a><span>/</span><a href="/es/productos">Productos</a><span>/</span><span>${e(product.model)}</span></div>
   <section class="product-detail"><div class="product-detail-image"><img src="${e(product.image || '/assets/illustrative-gym.png')}" alt="${e(nameEs(product))} modelo ${e(product.model)}" fetchpriority="high"><span>Imagen de catálogo · modelo ${e(product.model)}</span></div>
-  <div class="product-detail-copy"><span class="section-overline">SERIE ${e(product.series)} · MODELO ${e(product.model)}</span><h1>${e(nameEs(product))}</h1><p class="detail-description">${e(nameEs(product))} de la serie ${e(product.series)} de WDER, dentro de ${e(catLabel(product.category))}. Especificaciones y precio de referencia según catálogo; confirma encaje en tu sala y condiciones finales en tu consulta.</p>
+  <div class="product-detail-copy"><span class="section-overline">SERIE ${e(product.series)} · MODELO ${e(product.model)}</span><h1>${e(productSeoEs(product, nameEs(product)).h1)}</h1><p class="detail-description">${e(nameEs(product))} de la serie ${e(product.series)} de WDER, dentro de ${e(catLabel(product.category))}. Especificaciones y precio de referencia según catálogo; confirma encaje en tu sala y condiciones finales en tu consulta.</p>
   <div class="price-box"><span>Precio de referencia de catálogo</span><strong>${h.money(product.priceUsd)}</strong><small>En USD, según catálogo. Presupuesto, transporte e impuestos según destino, a confirmar.</small></div>
   <div class="detail-actions"><a class="button button-dark" href="/es/consulta?product=${encodeURIComponent(product.slug)}&sourcePage=${encodeURIComponent(`/es/productos/${product.slug}`)}">Pedir presupuesto <span>↗</span></a><a class="button button-quiet" href="${waText(`Hola WDER, quiero presupuesto del modelo ${product.model} para mi gimnasio.`)}" target="_blank" rel="noopener">WhatsApp</a>${h.addBtn(product, 'add-inquiry-btn-large')}</div>
   <p class="detail-disclaimer">Cantidad mínima, stock, validez del precio, transporte, plazo y personalización se confirman por pedido.</p></div></section>
@@ -418,7 +479,7 @@ function blogPostEs(ctx, post) {
   <aside class="blog-sidebar"><nav class="blog-toc"><strong>En esta página</strong>${post.sections.map((s, i) => `<a href="#seccion-${i + 1}">${i + 1}. ${e(s.heading)}</a>`).join('')}</nav>
   <div class="sidebar-panel sidebar-cta"><span class="section-overline">CONSULTA</span><h3>¿Planeas un gimnasio o una importación?</h3><p>Envía tu plano, lista de modelos y ciudad de destino.</p><a class="button button-dark" href="/es/consulta?sourcePage=${encodeURIComponent(`/es/blog/${post.slug}`)}">Pedir presupuesto <span>↗</span></a></div>
   ${post.relatedLinks?.length ? `<nav class="blog-toc"><strong>Páginas relacionadas</strong>${post.relatedLinks.map((l) => `<a href="${e(l.href)}">${e(l.label)} ↗</a>`).join('')}</nav>` : ''}</aside></div></article>
-  <section><h2>Más del blog</h2><div class="blog-grid">${related.map(h.blogCard).join('')}</div></section></main>`;
+  ${contentProductLinksEs(ctx, productsForContentEs(ctx, `${post.title} ${post.category} ${post.sections.map((x) => x.heading).join(' ')}`, 4), 'Equipamiento para esta guía.')}<section><h2>Más del blog</h2><div class="blog-grid">${related.map(h.blogCard).join('')}</div></section></main>`;
 }
 
 function videosEs(ctx) {
@@ -440,7 +501,7 @@ function videoDetailEs(ctx, video) {
   <section class="article-section"><span class="section-overline">PREGUNTAS DE COMPRADORES</span><h2>Respuestas claras.</h2>${h.faqList(video.faqs)}</section></div>
   <aside class="video-sidebar"><div class="sidebar-panel"><span class="section-overline">PÁGINA RELACIONADA</span><h3>${e(video.relatedLabel)}</h3><a class="text-link" href="${e(video.related)}">Ir a la página <span>↗</span></a></div>
   <div class="sidebar-panel sidebar-cta"><span class="section-overline">CONSULTA</span><h3>Pide tu presupuesto en español.</h3><p>Ciudad, metros y lista de modelos.</p><a class="button button-dark" href="/es/consulta?sourcePage=${encodeURIComponent(`/es/videos/${video.slug}`)}">Pedir presupuesto <span>↗</span></a></div></aside></div>
-  ${inquiryFormEs(ctx, { sourcePage: `/es/videos/${video.slug}` })}</main>`;
+  ${contentProductLinksEs(ctx, productsForContentEs(ctx, `${video.title} ${video.summary || ''}`, 4), 'Modelos de esta guía.')}${inquiryFormEs(ctx, { sourcePage: `/es/videos/${video.slug}` })}</main>`;
 }
 
 const SOLUTIONS_ES = {
@@ -493,7 +554,7 @@ function inquiryEs(ctx, url) {
 
 function notFoundEs(ctx) {
   const h = helpers(ctx);
-  return `<main class="page-main"><section class="page-intro"><span class="section-overline">404</span><h1>Página no encontrada.</h1><p>La página que buscas no existe en la versión en español. Vuelve al inicio o explora el catálogo.</p><p><a class="button button-dark" href="/es/">Ir al inicio <span>↗</span></a> <a class="button button-quiet" href="/es/productos">Ver productos</a></p></section>
+  return `<main class="page-main"><section class="page-intro"><span class="section-overline">404 · PÁGINA NO ENCONTRADA</span><h1>Página no encontrada.</h1><p>La página que buscas no existe en la versión en español. Explora el catálogo de 335 modelos, genera tu lista por metros o escríbenos por WhatsApp.</p><p><a class="button button-dark" href="/es/productos">Ver productos <span>↗</span></a> <a class="button button-quiet" href="/es/recomendador">Generar mi lista</a> <a class="button button-quiet" href="/es/blog">Blog en español</a> <a class="button button-quiet" href="${waText('Hola WDER, quiero un presupuesto de equipamiento.')}" target="_blank" rel="noopener">WhatsApp WDER</a></p></section>
   ${h.videoBlock(h.videoBySlug('bienvenido-wder-equipamiento-gimnasios'))}</main>`;
 }
 
@@ -520,8 +581,8 @@ function seoEs(pathname, ctx) {
   const site = ctx.siteUrl();
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'WDER Fitness Equipment', url: `${site}/es/`, inLanguage: 'es', email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825', availableLanguage: ['es', 'en'] } };
   const schema = [org];
-  let title = 'Equipamiento para gimnasios en Latinoamérica: distribuidores y marca propia | WDER';
-  let description = 'WDER para Latinoamérica: 335 modelos de fuerza para distribuidores, mayoristas, dueños de gimnasio y agentes en México, Colombia, Chile, Perú, Argentina y Ecuador. Contenedor, OEM/marca propia, precios USD y WhatsApp directo.';
+  let title = 'Equipamiento para gimnasios en Latinoamérica | WDER';
+  let description = '335 modelos de fuerza para distribuidores y gimnasios en México, Colombia, Chile, Perú y Argentina. Contenedor, marca propia, USD y WhatsApp.';
   let image = '/assets/blog-ai/es-latam-hero.webp';
   let ogType = 'website';
   const seg = pathname.split('/').filter(Boolean);
@@ -530,10 +591,11 @@ function seoEs(pathname, ctx) {
   if (rest[0] === 'productos' && rest[1]) {
     const p = ctx.data.products.find((x) => x.slug === rest[1]);
     if (p) {
-      title = `${nameEs(p)} ${p.model} | WDER`;
-      description = `${nameEs(p)} modelo ${p.model} (serie ${p.series}, ${catLabel(p.category)}): especificaciones del catálogo y precio de referencia en USD. Pide presupuesto en español con destino a tu puerto en Latinoamérica.`;
+      const generated = productSeoEs(p, nameEs(p));
+      title = generated.title;
+      description = generated.description;
       image = p.image || image;
-      schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${nameEs(p)} ${p.model}`, sku: p.model, category: catLabel(p.category), inLanguage: 'es', brand: { '@type': 'Brand', name: 'WDER Fitness Equipment' }, image: p.image ? `${site}${p.image}` : undefined });
+      schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${nameEs(p)} ${p.model}`, sku: p.model, category: catLabel(p.category), inLanguage: 'es', brand: { '@type': 'Brand', name: 'WDER Fitness Equipment' }, image: p.image ? `${site}${p.image}` : undefined, offers: { '@type': 'Offer', url: `${site}/es/productos/${p.slug}`, priceCurrency: 'USD', price: Number(p.priceUsd || 0), itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'WDER Fitness Equipment' } } });
     }
   } else if (rest[0] === 'productos') {
     title = 'Catálogo de equipamiento profesional: 335 modelos | WDER';
@@ -590,20 +652,60 @@ function seoEs(pathname, ctx) {
     title = 'Pedir presupuesto de equipamiento | WDER en español';
     description = 'Envía tu proyecto en español: ciudad de destino, metros, modelos y cantidades. Respuesta con presupuesto confirmado.';
   }
-  return { title, description, schema, image, ogType };
+  return { title: clampTitle(title), description: clampDescription(description), schema, image, ogType };
 }
 
-// English counterpart for hreflang (best equivalent page).
+// hreflang counterparts: only return a URL when a true equivalent page
+// exists in the other language (audit S2). Null = omit that alternate.
+const SOLUTION_PAIRS = {
+  'commercial-gyms': 'gimnasios-comerciales',
+  'training-studios': 'estudios',
+  'importers-distributors': 'importadores',
+  'hospitality-projects': 'hoteles',
+};
+const STATIC_PAIRS = {
+  '/': '/es/',
+  '/products': '/es/productos',
+  '/customization': '/es/personalizacion',
+  '/recommend': '/es/recomendador',
+  '/inquiry': '/es/consulta',
+  '/blog': '/es/blog',
+  '/videos': '/es/videos',
+  '/solutions': '/es/soluciones',
+  '/about': '/es/sobre-wder',
+  '/faq': '/es/preguntas-frecuentes',
+};
+function esCounterpart(enPath) {
+  if (STATIC_PAIRS[enPath]) return STATIC_PAIRS[enPath];
+  const seg = enPath.split('/').filter(Boolean);
+  if (seg[0] === 'products' && seg[1] && seg.length === 2) return `/es/productos/${seg[1]}`;
+  if (seg[0] === 'solutions' && SOLUTION_PAIRS[seg[1]]) return `/es/soluciones/${SOLUTION_PAIRS[seg[1]]}`;
+  return null;
+}
 function enCounterpart(pathname) {
   const seg = pathname.split('/').filter(Boolean);
   const rest = seg.slice(1);
   if (!rest.length) return '/';
-  const map = { productos: '/products', personalizacion: '/customization', recomendador: '/recommend', consulta: '/inquiry', contacto: '/contact', blog: '/blog', videos: '/videos', soluciones: '/solutions', 'sobre-wder': '/about', 'preguntas-frecuentes': '/faq' };
-  if (rest[0] === 'productos' && rest[1]) return `/products/${rest[1]}`;
-  if (rest[0] === 'soluciones' && rest[1]) return '/solutions';
-  return map[rest[0]] || '/';
+  for (const [en, es] of Object.entries(STATIC_PAIRS)) if (es === pathname) return en;
+  if (rest[0] === 'productos' && rest[1] && rest.length === 2) return `/products/${rest[1]}`;
+  if (rest[0] === 'soluciones' && rest[1]) {
+    const en = Object.keys(SOLUTION_PAIRS).find((k) => SOLUTION_PAIRS[k] === rest[1]);
+    return en ? `/solutions/${en}` : null;
+  }
+  if (rest[0] === 'contacto') return '/contact';
+  return null;
+}
+function isValidEs(pathname, ctx) {
+  const seg = pathname.split('/').filter(Boolean);
+  const rest = seg.slice(1);
+  if (!rest.length) return true;
+  if (rest[0] === 'productos') return rest.length === 1 || (rest.length === 2 && ctx.data.products.some((p) => p.slug === rest[1]));
+  if (rest[0] === 'blog') return rest.length === 1 || (rest.length === 2 && ES_POSTS.some((p) => p.slug === rest[1]));
+  if (rest[0] === 'videos') return rest.length === 1 || (rest.length === 2 && ES_VIDEOS.some((v) => v.slug === rest[1]));
+  if (rest[0] === 'soluciones') return rest.length === 1 || (rest.length === 2 && Boolean(SOLUTIONS_ES[rest[1]]));
+  return rest.length === 1 && ['personalizacion', 'recomendador', 'consulta', 'contacto', 'sobre-wder', 'preguntas-frecuentes'].includes(rest[0]);
 }
 
 const ES_STATIC_ROUTES = ['/es/', '/es/productos', '/es/personalizacion', '/es/recomendador', '/es/consulta', '/es/blog', '/es/videos', '/es/soluciones', '/es/soluciones/gimnasios-comerciales', '/es/soluciones/estudios', '/es/soluciones/importadores', '/es/soluciones/hoteles', '/es/sobre-wder', '/es/preguntas-frecuentes'];
 
-module.exports = { ES_VIDEOS, ES_POSTS, ES_FAQS, ES_STATIC_ROUTES, renderEs, seoEs, enCounterpart, nameEs, catLabel };
+module.exports = { ES_VIDEOS, ES_POSTS, ES_FAQS, ES_STATIC_ROUTES, renderEs, seoEs, enCounterpart, esCounterpart, isValidEs, notFoundEs, nameEs, catLabel };

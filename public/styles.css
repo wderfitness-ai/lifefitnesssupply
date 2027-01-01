@@ -301,7 +301,6 @@ img { max-width: 100%; display: block; }
 .footer-bottom { min-height: 58px; max-width: var(--content); margin: auto; padding: 15px 30px; border-top: 1px solid rgba(255,255,255,.14); display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #9ca89d; font-size: 9px; }
 .footer-bottom a { color: #d6ded6; }
 
-/* Admin workspace */
 .admin-body { min-width: 320px; min-height: 100vh; background: #f4f5f2; color: #252c26; }
 .admin-layout { min-height: 100vh; display: grid; grid-template-columns: 255px minmax(0,1fr); }
 .admin-sidebar { min-height: 100vh; position: sticky; top: 0; height: 100vh; padding: 27px 15px 16px; display: flex; flex-direction: column; color: #e4ece5; background: #163c2c; }
@@ -784,7 +783,6 @@ img { max-width: 100%; display: block; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
 
-/* WDER industrial strength direction */
 :root {
   --paper: #101214;
   --white: #191c1f;
@@ -1109,7 +1107,6 @@ h1, h2, h3, .section-heading h2, .buyer-intro h2, .video-feature-copy h2, .quote
   .inquiry-panel, .contact-secondary, .catalog-help, .solution-card { color: #f0f1ee; }
 }
 
-/* Supplied WDER logo artwork is square with generous transparent canvas. Crop it to the lockup for the dark header and footer. */
 .brand { min-width: 180px; }
 .brand-logo {
   position: relative;
@@ -1212,7 +1209,6 @@ h1, h2, h3, .section-heading h2, .buyer-intro h2, .video-feature-copy h2, .quote
   .home-video-card-copy p { min-height: 0; }
 }
 
-/* WDER industrial palette revision. Keep strong accents while replacing the all-black canvas with concrete and graphite surfaces. */
 :root {
   --paper: #dfe2df;
   --white: #f2f3f0;
@@ -1399,7 +1395,6 @@ body { background: var(--paper); color: var(--ink); }
   .series-copy strong { font-size: 34px; }
 }
 
-/* Blend the supplied transparent logo into the graphite header instead of placing it on a light tile. */
 .brand-logo, .footer-brand .brand-logo {
   background: transparent;
   border: 0;
@@ -1408,7 +1403,6 @@ body { background: var(--paper); color: var(--ink); }
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .24));
 }
 
-/* White header and footer finish the lighter industrial palette. */
 .site-header {
   color: #1c2226;
   background: #fff;
@@ -1536,7 +1530,6 @@ body { background: var(--paper); color: var(--ink); }
   .case-facts dd { font-size: 10px; }
 }
 
-/* WDER black, white and red site refresh inspired by the supplied reference. */
 .public-body {
   --paper: #fff;
   --white: #fff;
@@ -1828,7 +1821,6 @@ body { background: var(--paper); color: var(--ink); }
   .public-body .inquiry-form { grid-template-columns: 1fr; padding: 16px; }
 }
 
-/* Blog */
 .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .blog-card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
 .blog-card-media img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
@@ -1858,7 +1850,6 @@ body { background: var(--paper); color: var(--ink); }
 .whatsapp-float{position:fixed;right:18px;bottom:18px;z-index:60;background:#25d366;color:#fff;font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);text-decoration:none;font-size:15px}
 .whatsapp-float:hover{background:#1eb856}
 
-/* Insights hub */
 .insights-hero{max-width:980px}
 .insights-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 8px}
 .insights-stats>div{border:1px solid var(--line);background:#fff;padding:20px 18px}
@@ -1896,7 +1887,6 @@ body { background: var(--paper); color: var(--ink); }
 @media(max-width:900px){.insights-topics{grid-template-columns:1fr}.insights-stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.insights-videos{grid-template-columns:1fr}.insights-section{margin:44px 0}.insights-cta{padding:30px 22px;flex-direction:column;align-items:flex-start}.insights-cta-actions{width:100%}.insights-cta-actions .button{width:100%;text-align:center}.insights-topic{padding:20px}}
 
-/* Inquiry cart */
 .add-inquiry-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:11px 14px;background:#fff;border:1.5px solid var(--green);color:var(--green);font-size:13px;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:background .2s,color .2s}
 .add-inquiry-btn:hover{background:var(--green-soft)}
 .add-inquiry-btn .add-inquiry-icon{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;line-height:1}
@@ -1921,7 +1911,6 @@ body { background: var(--paper); color: var(--ink); }
 .inquiry-cart-note{margin:10px 0 0;color:var(--muted);font-size:12px}
 @media(max-width:640px){.inquiry-cart-link{font-size:12px}.inquiry-cart-item{flex-wrap:wrap}.inquiry-cart-item img{width:52px;height:44px}.add-inquiry-btn-large{width:100%}}
 
-/* About page */
 .about-cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:18px}
 .about-cat-card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;color:inherit}
 .about-cat-card:hover{border-color:var(--green)}
@@ -1954,7 +1943,6 @@ body { background: var(--paper); color: var(--ink); }
 @media(max-width:900px){.about-cat-grid{grid-template-columns:repeat(2,1fr)}.about-steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.about-cat-grid,.about-steps{grid-template-columns:1fr}.about-series-grid{grid-template-columns:repeat(2,1fr)}.about-swatch-row{grid-template-columns:repeat(3,1fr)}}
 
-/* Solutions page */
 .sol-grid{grid-template-columns:repeat(2,1fr)}
 .sol-steps{grid-template-columns:repeat(5,1fr)}
 .sol-steps .about-step{padding:22px}
@@ -1962,7 +1950,6 @@ body { background: var(--paper); color: var(--ink); }
 @media(max-width:900px){.sol-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.sol-steps{grid-template-columns:1fr}}
 
-/* Online equipment recommendation */
 .recommend-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 34px}
 .recommend-steps>div{padding:22px;background:#fff;border:1px solid var(--line)}
 .recommend-steps strong{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border-radius:50%;background:var(--green);color:#fff;font-size:15px}
@@ -2026,7 +2013,6 @@ body { background: var(--paper); color: var(--ink); }
 }
 @media(max-width:440px){.recommend-items{grid-template-columns:1fr}}
 
-/* Header dropdown menus */
 .site-header{position:relative;z-index:60}
 .nav-item{position:relative;height:100%;display:flex;align-items:center}
 .nav-item>a{gap:4px}
@@ -2053,7 +2039,6 @@ body { background: var(--paper); color: var(--ink); }
   .nav-dropdown a{padding:9px 8px}
 }
 
-/* Rich footer */
 .footer-cta{max-width:var(--content);margin:auto;padding:46px 30px 8px;display:flex;justify-content:space-between;align-items:center;gap:34px}
 .footer-cta-overline{color:#946000;font-size:10px;font-weight:800;letter-spacing:.14em}
 .footer-cta h2{margin:8px 0 0;font:900 clamp(26px,3vw,38px)/1.08 var(--serif);letter-spacing:-.02em;text-transform:uppercase;color:#20262a}
@@ -2102,15 +2087,6 @@ body { background: var(--paper); color: var(--ink); }
   .footer-cta-actions .button,.footer-whatsapp{width:100%;justify-content:center}
 }
 
-/* ============================================================
-   Responsive system 2027-01-01
-   Devices: small/large phones, iPhone & Android, foldable cover
-   screens, dual-fold unfolded, tri-fold unfolded, tablets,
-   laptops, large/ultrawide desktops.
-   Tiers: <=380 small phone/fold cover · 381-600 phone ·
-   601-900 fold unfolded + tablet portrait · 901-1180 tablet
-   landscape/small laptop · 1181-1440 laptop · 1441+ desktop
-   ============================================================ */
 :root{
   --gutter:clamp(16px,3.2vw,30px);
   --safe-t:env(safe-area-inset-top,0px);
@@ -2132,7 +2108,7 @@ video{height:auto}
 .site-footer{padding-bottom:var(--safe-b)}
 .whatsapp-float{right:calc(18px + var(--safe-r));bottom:calc(18px + var(--safe-b));z-index:55;min-height:48px;display:inline-flex;align-items:center}
 .toast{right:calc(20px + var(--safe-r));bottom:calc(20px + var(--safe-b))}
-/* Grid/flex children must be allowed to shrink (tables, long words) */
+
 .blog-layout>*,.detail-data>*,.inquiry-panel>*,.product-detail>*,
 .buyer-section>*,.home-company-strip>*,.video-reading-grid>*,
 .faq-page-body>*,.about-editorial>*,.project-photo-detail>*{min-width:0}
@@ -2157,14 +2133,13 @@ video{height:auto}
   .nav-item.has-dropdown.open .nav-dropdown,.nav-item.has-dropdown:focus-within .nav-dropdown{opacity:1;visibility:visible}
 }
 
-/* Large desktop / ultrawide: keep readable measure */
 @media (min-width:1800px){
   :root{--content:1400px}
   .public-body .hero-splash{min-height:680px}
   .public-body .hero-splash h1{font-size:84px}
   .product-grid{gap:20px}
 }
-/* Laptop + tablet landscape */
+
 @media (max-width:1280px){
   .footer-main{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}
   .footer-latest{grid-column:span 2}
@@ -2193,7 +2168,7 @@ video{height:auto}
   .recommend-items{grid-template-columns:repeat(2,minmax(0,1fr))}
   .product-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
 }
-/* Fold unfolded / tablet portrait: hamburger nav, tablet grids */
+
 @media (max-width:900px){
   .public-body .site-header{height:72px}
   .mobile-menu-toggle{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;font-size:22px}
@@ -2240,7 +2215,7 @@ video{height:auto}
   .recommend-check{min-height:44px}
   .catalog-toolbar input,.catalog-toolbar select{min-height:48px}
 }
-/* Large phones + fold cover screens */
+
 @media (max-width:640px){
   .utility-inner span:last-child{display:none}
   .public-body .site-header{height:64px;gap:6px}
@@ -2296,7 +2271,7 @@ video{height:auto}
   .spec-row{grid-template-columns:104px minmax(0,1fr)}
   .article-list-item{grid-template-columns:32px minmax(0,1fr) 18px;gap:10px}
 }
-/* Small phones / narrow fold cover (Galaxy Z Flip, Z Fold cover) */
+
 @media (max-width:430px){
   .recommend-items{grid-template-columns:minmax(0,1fr)}
   .footer-stats{gap:10px}
@@ -2316,18 +2291,18 @@ video{height:auto}
   .spec-row{grid-template-columns:92px minmax(0,1fr);font-size:11px}
   .whatsapp-float{padding:11px 15px;font-size:13px}
 }
-/* Very tall cover screens */
+
 @media (max-width:480px) and (max-aspect-ratio:1/2){
   .public-body .hero-splash .hero-copy{padding-top:38px;padding-bottom:42px}
   .public-body .hero-splash h1{font-size:clamp(38px,11vw,50px)}
 }
-/* Near-square unfolded foldables */
+
 @media (min-width:600px) and (max-width:1100px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:4/3){
   .public-body .hero-splash{min-height:0}
   .public-body .hero-splash .hero-copy{padding-top:48px;padding-bottom:52px}
   .series-tile{min-height:170px}
 }
-/* Landscape phones */
+
 @media (max-height:500px) and (orientation:landscape){
   .public-body .site-header{height:58px}
   .site-nav{top:58px}
@@ -2338,7 +2313,7 @@ video{height:auto}
   .public-body .hero-splash h1{font-size:clamp(36px,6vw,52px)}
   .utility-bar{display:none}
 }
-/* Dual-fold hinge avoidance (where the browser exposes segments) */
+
 @media (horizontal-viewport-segments:2){
   .public-body .hero-splash .hero-copy{padding-right:calc(env(viewport-segment-width 0 0,50vw) - 24px)}
   .product-grid,.catalog-grid,.home-video-grid,.blog-grid,.footer-main{gap:24px}
@@ -2346,7 +2321,7 @@ video{height:auto}
   .nav-item{break-inside:avoid}
   .whatsapp-float{right:calc(18px + env(viewport-segment-width 1 0,0px) * 0)}
 }
-/* Tri-fold: three segments */
+
 @media (horizontal-viewport-segments:3){
   .product-grid,.catalog-grid{gap:26px}
   .site-nav.open{columns:3;column-gap:26px}
@@ -2354,7 +2329,6 @@ video{height:auto}
   .public-body .hero-splash .hero-copy{max-width:calc(env(viewport-segment-width 0 0,33vw) * 2)}
 }
 
-/* Language menu + Spanish site video blocks (2027-01-01) */
 .language-menu{display:inline-flex;gap:10px;align-items:center}
 .es-video-section{margin-top:3rem}
 .es-video-section .video-detail-media{max-width:960px}
@@ -2362,7 +2336,6 @@ video{height:auto}
 .solution-card{border:1px solid #e3e6e1;border-radius:14px;padding:20px;background:#fff}
 .solution-card h3{margin-top:0}
 
-/* ===== US dealer/gym-owner redesign 2027-01-01: dark charcoal + energy orange ===== */
 :root{--paper:#0b0c0e;--white:#15171b;--ink:#f4f4f2;--muted:#b9bcbe;--faint:#8b8f94;--line:#2a2d33;--soft-line:#23262c;--green:#ff5a00;--green-2:#ff7a29;--green-soft:#2a1a10;--yellow:#ffb800;--red:#ff3b30;--radius:3px;--serif:'Arial Narrow','Helvetica Neue',Arial,sans-serif;--sans:'Helvetica Neue',Arial,ui-sans-serif,system-ui,sans-serif}
 body{background:#0b0c0e;color:#f4f4f2}
 ::selection{background:#ff5a00;color:#fff}
@@ -2468,7 +2441,7 @@ table td,table th{border-color:#2a2d33}
 input,select,textarea{color-scheme:dark}
 @media(max-width:1180px){.segment-grid{grid-template-columns:1fr 1fr}.package-grid{grid-template-columns:1fr 1fr}.hero-us{grid-template-columns:1fr}.hero-us .hero-media{min-height:380px}.hero-us .hero-media>img{min-height:380px}}
 @media(max-width:640px){.segment-grid,.package-grid{grid-template-columns:1fr}.hero-stats{grid-template-columns:1fr 1fr}.hero-us .hero-copy{padding:40px 20px}.segment-inner{padding:48px 20px}.hero-us h1{font-size:44px}}
-/* specificity fixes vs .public-body light theme */
+
 .public-body{background:#0b0c0e;color:#f4f4f2}
 .public-body .site-header{background:#0b0c0e;border-bottom:2px solid #ff5a00}
 .public-body .utility-bar{background:#ff5a00;color:#111}
@@ -2512,9 +2485,6 @@ input,select,textarea{color-scheme:dark}
 .public-body .breadcrumbs{color:#9ba0a5}
 .public-body .breadcrumbs a{color:#ff7a29}
 
-/* ===== Readability pass 2027-01-01: WCAG AA contrast + larger body text site-wide =====
-   Fixes dark-redesign leftovers: white text on light panels, dark text on dark,
-   dim gray secondary text, 9-12px body copy. Design (charcoal + orange) unchanged. */
 :root{--muted:#c9cbcd;--faint:#aeb3b8}
 .public-body{font-size:16px;line-height:1.65}
 .public-body p{font-size:16px;line-height:1.72;color:#e6e7e4}
@@ -2533,14 +2503,14 @@ input,select,textarea{color-scheme:dark}
 .public-body .utility-bar,.public-body .utility-bar span{color:#111;font-size:12px}
 .public-body .page-intro>p,.public-body .video-detail-heading>p,.public-body .detail-description{font-size:17px;line-height:1.7;color:#e6e7e4}
 .public-body .catalog-note{font-size:13px;line-height:1.6;color:#c9cbcd}
-/* light panels left over from light theme -> dark panels, light text */
+
 .public-body .inquiry-panel,.public-body .faq-aside,.public-body .detail-side,.public-body .transcript-box,.public-body .sidebar-panel,.public-body .contact-secondary,.public-body .video-list-item,.public-body .buyer-section,.public-body .home-video-section,.public-body .blog-answer,.public-body .blog-takeaways,.public-body .inquiry-cart,.public-body .recommend-notes,.public-body .recommend-cta,.public-body .about-mark{background:#15171b;color:#f4f4f2;border-color:#2a2d33}
 .public-body .inquiry-panel p,.public-body .faq-aside p,.public-body .detail-side p,.public-body .transcript-box p,.public-body .sidebar-panel p,.public-body .contact-secondary p,.public-body .buyer-section p,.public-body .home-video-section p,.public-body .blog-answer p,.public-body .blog-takeaways li,.public-body .recommend-notes p,.public-body .recommend-cta p{color:#e6e7e4}
 .public-body .inquiry-panel a,.public-body .faq-aside a,.public-body .detail-side a,.public-body .contact-secondary a{color:#ff8a3d}
 .public-body .inquiry-panel .button-dark,.public-body .recommend-cta .button-dark{color:#111}
 .public-body .blog-answer{border-left:4px solid #ff5a00}
 .public-body .custom-note{background:#15171b;color:#e6e7e4}
-/* quote / CTA band: orange bg, near-black text (was red bg, low contrast) */
+
 .public-body .quote-band{background:#ff5a00;color:#111}
 .public-body .quote-band h2{color:#111}
 .public-body .quote-band p{color:#1d0e02;font-weight:600;font-size:16.5px}
@@ -2548,7 +2518,7 @@ input,select,textarea{color-scheme:dark}
 .public-body .quote-band .button-light{background:#111;color:#fff}
 .public-body .quote-band .button-quiet{border-color:#111;color:#111}
 .public-body .solution-card:hover{background:#1d2026;color:#f4f4f2;border-color:#ff5a00}
-/* tables */
+
 .public-body table{font-size:15px}
 .public-body table th{background:#1d2026;color:#fff;font-size:13.5px;line-height:1.45}
 .public-body table td{color:#eef0ee;font-size:15px;line-height:1.6;background:#101216}
@@ -2557,13 +2527,13 @@ input,select,textarea{color-scheme:dark}
 .public-body .blog-table td{background:#101216;color:#eef0ee}
 .public-body caption{color:#e6e7e4;font-size:14px;line-height:1.6;text-align:left}
 .public-body .recommend-table{background:#101216;font-size:14.5px}
-/* forms */
+
 .public-body label{font-size:13.5px;font-weight:700;color:#f0f0ee}
 .public-body input,.public-body select,.public-body textarea{font-size:16px;color:#fff;background:#0b0c0e;border-color:#4a4e55}
 .public-body input::placeholder,.public-body textarea::placeholder{color:#aeb3b8;opacity:1}
 .public-body .form-hint{font-size:13px;line-height:1.6;color:#d7d9db}
 .public-body .recommend-form label.recommend-check{font-size:14.5px;color:#f0f0ee;background:#15171b;border-color:#4a4e55}
-/* product cards / detail */
+
 .public-body .product-card-top{font-size:11.5px;color:#d7d9db}
 .public-body .product-card h3{font-size:17px;line-height:1.35}
 .public-body .model{font-size:13px;color:#d7d9db}
@@ -2575,7 +2545,7 @@ input,select,textarea{color-scheme:dark}
 .public-body .spec-row dd{color:#fff;font-weight:600}
 .public-body .price-box p,.public-body .price-box small{color:#ffe3d1}
 .public-body .catalog-toolbar label,.public-body .catalog-toolbar span{color:#f0f0ee;font-size:13.5px}
-/* blog / article / faq */
+
 .public-body .article-detail p,.public-body .blog-article p{font-size:17px;line-height:1.78;color:#ececea}
 .public-body .article-detail li,.public-body .blog-article li{font-size:16.5px;line-height:1.72}
 .public-body .blog-meta{font-size:13px;color:#d7d9db}
@@ -2585,7 +2555,7 @@ input,select,textarea{color-scheme:dark}
 .public-body figcaption,.public-body .image-caption{font-size:11.5px}
 .public-body .image-caption{background:rgba(0,0,0,.75);color:#fff;padding:5px 8px}
 .public-body .hero-us .image-caption{background:#ff5a00;color:#111}
-/* series / segments / packages / home cards */
+
 .public-body .series-index{color:#ffb38a;font-size:12px}
 .public-body .series-tile>span:nth-of-type(2){color:#e6e7e4;font-size:13.5px}
 .public-body .series-arrow{color:#ff8a3d}
@@ -2597,7 +2567,7 @@ input,select,textarea{color-scheme:dark}
 .public-body .home-video-card p,.public-body .home-project-card p{font-size:14.5px;color:#e6e7e4}
 .public-body .custom-badge{background:#ff5a00;color:#111;font-size:11.5px;font-weight:900}
 .public-body .solution-index{color:#ffb38a;font-size:12px}
-/* insights / about / customization / recommend */
+
 .public-body .insights-stats span,.public-body .about-fact span{color:#d7d9db;font-size:13px}
 .public-body .insights-topic p,.public-body .about-step p,.public-body .recommend-steps p,.public-body .recommend-item p{font-size:15px;line-height:1.65;color:#e6e7e4}
 .public-body .about-source-note{font-size:13px;line-height:1.65;color:#d7d9db}
@@ -2605,10 +2575,10 @@ input,select,textarea{color-scheme:dark}
 .public-body .custom-swatch-code,.public-body .custom-card small{color:#d7d9db;font-size:12.5px}
 .public-body .recommend-email-status.is-sent{background:#123524;color:#b9f0cd}
 .public-body .recommend-email-status.is-failed{background:#3d1712;color:#ffc9bd}
-/* whatsapp buttons: white on bright green failed -> dark green bg */
+
 .public-body .insights-whatsapp,.public-body .button-whatsapp{background:#0e7a3d;color:#fff;border-color:#0e7a3d}
 .public-body .footer-whatsapp{color:#4ade80;border-color:#4ade80}
-/* footer */
+
 .public-body .site-footer{color:#e6e7e4}
 .public-body .footer-col h3{color:#ff8a3d;font-size:13px}
 .public-body .footer-col a{color:#eef0ee;font-size:14px;line-height:1.6}
@@ -2631,7 +2601,7 @@ input,select,textarea{color-scheme:dark}
   .public-body .spec-row{font-size:13.5px}
   .public-body .product-card-top{font-size:11px}
 }
-/* Readability pass round 2: higher-specificity leftovers */
+
 .public-body .footer-main>div:first-child>p{color:#e6e7e4;font-size:14.5px;line-height:1.65}
 .public-body .footer-main a:not(.brand),.public-body .footer-main span{color:#eef0ee;font-size:14px;line-height:1.6}
 .public-body .footer-main a:not(.brand):hover{color:#ff8a3d}
@@ -2672,7 +2642,7 @@ input,select,textarea{color-scheme:dark}
   .public-body .site-nav a{color:#f0f0ee;font-size:15px}
   .public-body .mobile-menu-toggle{color:#f4f4f2}
 }
-/* Readability pass round 3 */
+
 .public-body .section{background:transparent}
 .public-body .about-facts>div,.public-body .about-fact{background:#15171b;border-color:#2a2d33;color:#f4f4f2}
 .public-body .about-facts span,.public-body .about-fact span{color:#d7d9db;font-size:12.5px}
@@ -2693,7 +2663,7 @@ input,select,textarea{color-scheme:dark}
 .public-body .recommend-check span{color:#f0f0ee}
 .public-body .custom-swatch span{color:#eef0ee}
 .public-body .video-player{color:#e6e7e4}
-/* Readability pass round 4 */
+
 .public-body h1,.public-body h2,.public-body h3,.public-body h4{color:#f4f4f2}
 .public-body .quote-band h2,.public-body .insights-cta h2{color:#111}
 .public-body .page-main p{color:#e6e7e4}
@@ -2711,7 +2681,7 @@ input,select,textarea{color-scheme:dark}
 .public-body p.about-source-note{font-size:13px;line-height:1.65;color:#d7d9db}
 .public-body .about-step>span,.public-body .insights-topic>span{color:#ffb38a}
 .public-body .footer-main a{color:#eef0ee}
-/* Readability pass round 5: stubborn legacy rules */
+
 .public-body main p,.public-body main li{color:#e6e7e4!important}
 .public-body main h1,.public-body main h2,.public-body main h3,.public-body main h4{color:#f4f4f2!important}
 .public-body main .quote-band h2,.public-body main .insights-cta h2{color:#111!important}
@@ -2739,7 +2709,6 @@ input,select,textarea{color-scheme:dark}
 .public-body .custom-card span,.public-body .custom-card p{color:#e6e7e4!important;font-size:13.5px}
 .public-body .article-list-item>span,.public-body .insights-topic>span,.public-body .article-index{color:#ffb38a!important}
 
-/* ===== Spanish LatAm identity 2027-01-01: deep green/teal + warm amber (scoped, EN unchanged) ===== */
 .es-latam{--latam-green:#0c3b2e;--latam-teal:#0e5c46;--latam-amber:#ffb020;--latam-amber-soft:#ffc95c}
 .es-latam .utility-bar{background:var(--latam-green);color:#eafff5}
 .es-latam .hero-kicker{background:var(--latam-amber);color:#171106}
@@ -2769,3 +2738,21 @@ input,select,textarea{color-scheme:dark}
 .es-latam .whatsapp-float{background:#0e7a3f;color:#fff;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .es-latam .hero-actions{flex-wrap:wrap}
 @media(max-width:640px){.es-latam .hero-actions .button{flex:1 1 100%;justify-content:center}.es-latam .cta-band-actions .button{flex:1 1 100%;justify-content:center}}
+
+.product-image { aspect-ratio: 1 / 1; }
+.product-detail-image img { aspect-ratio: 1 / 1; }
+.blog-card-media { aspect-ratio: 16 / 10; display: block; overflow: hidden; }
+.blog-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.blog-hero img { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; }
+.custom-card img { aspect-ratio: 16 / 9; }
+.series-visual { aspect-ratio: 4 / 3; display: block; overflow: hidden; }
+.series-visual img { width: 100%; height: 100%; object-fit: cover; }
+.video-thumb { aspect-ratio: 16 / 9; display: block; overflow: hidden; }
+.video-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.model-index-group { border-top: 1px solid var(--border, #2a2d33); padding: .8rem 0; }
+.model-index-group summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: .4rem 0; }
+.model-index-group ul { columns: 3; column-gap: 2rem; margin: .6rem 0 1rem; padding-left: 1.1rem; }
+.model-index-group li { break-inside: avoid; margin: .25rem 0; font-size: .95rem; }
+@media (max-width: 900px) { .model-index-group ul { columns: 2; } }
+@media (max-width: 560px) { .model-index-group ul { columns: 1; } }
+.content-product-links p { max-width: 860px; line-height: 1.7; }
