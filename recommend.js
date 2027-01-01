@@ -293,11 +293,12 @@ function generatePdf(rec, contact = {}) {
     return w;
   };
 
+  const es = contact.lang === 'es';
   newPage();
-  line('Your gym equipment list', 20, true, 26);
+  line(es ? 'Tu lista de equipamiento para tu gimnasio' : 'Your gym equipment list', 20, true, 26);
   line(`Generated ${new Date(rec.generatedAt).toISOString().slice(0, 10)} for ${contact.name || 'you'}${contact.email ? ` (${contact.email})` : ''}`, 10, false, 20);
   const n = rec.needs;
-  line('Your requirements', 13, true, 19);
+  line(es ? 'Tus requisitos' : 'Your requirements', 13, true, 19);
   para(`Gym type: ${n.gymTypeLabel}   |   Floor area: about ${n.areaM2} m2 (${n.areaFt2.toLocaleString('en-US')} ft2)   |   Focus: ${n.focusLabels.join(', ')}`);
   para(`Users/members: ${n.users || 'not specified'}   |   Budget: ${n.budgetLabel}   |   Preferred series: ${n.series || 'any'}   |   Country: ${n.country || 'not specified'}${n.customization ? '   |   Customization colors: yes' : ''}`);
   y -= 4;
@@ -317,8 +318,8 @@ function generatePdf(rec, contact = {}) {
     ensure(ROW_H + 52);
     line(zone.zone, 13, true, 18);
     ensure(16);
-    text('Photo', M, 9, true); text('Model / Equipment', M + 86, 9, true);
-    text('Qty', W - M - 150, 9, true); text('Catalog ref.', W - M - 118, 9, true); text('Line total', W - M - 52, 9, true);
+    text(es ? 'Foto' : 'Photo', M, 9, true); text(es ? 'Modelo / Equipo' : 'Model / Equipment', M + 86, 9, true);
+    text(es ? 'Cant.' : 'Qty', W - M - 150, 9, true); text(es ? 'Ref. catalogo' : 'Catalog ref.', W - M - 118, 9, true); text(es ? 'Total linea' : 'Line total', W - M - 52, 9, true);
     y -= 6; rule();
     for (const item of zone.items) {
       ensure(ROW_H);
@@ -341,11 +342,11 @@ function generatePdf(rec, contact = {}) {
     y -= 6;
   }
   rule();
-  line(`Estimated total (catalog reference): ${money(rec.totalUsd)} USD  -  ${rec.items.length} models, ${rec.units} units`, 12, true, 22);
-  line('Planning notes', 13, true, 19);
+  line(es ? `Total estimado (referencia de catalogo): ${money(rec.totalUsd)} USD  -  ${rec.items.length} modelos, ${rec.units} unidades` : `Estimated total (catalog reference): ${money(rec.totalUsd)} USD  -  ${rec.items.length} models, ${rec.units} units`, 12, true, 22);
+  line(es ? 'Notas de planificacion' : 'Planning notes', 13, true, 19);
   for (const note of rec.notes) { para(`- ${note}`); y -= 2; }
   y -= 6;
-  line('Next steps', 13, true, 19);
+  line(es ? 'Siguientes pasos' : 'Next steps', 13, true, 19);
   para('Reply to this email or message WDER on WhatsApp (+86 136 1642 7825) with this list and your destination country. WDER will confirm the final quotation, freight, MOQ, customization colors and lead time for your order. You can also adjust quantities or swap models - the full 335-model catalog is at lifefitnesssupply.com/products.');
   para('Disclaimer: this list is an automated planning suggestion based on the details you entered. Catalog prices are references in USD, not a final quotation. Confirm specifications, quantities and commercial terms before ordering.');
 

@@ -6,6 +6,8 @@
   const statusLabels = { new: '新询盘', follow_up: '跟进中', quoted: '已报价', won: '已成交', invalid: '无效' };
   const statusClass = { new: 'new', follow_up: 'follow', quoted: 'quoted', won: 'won', invalid: 'invalid' };
   const kindLabels = { product: '产品介绍', video: '短视频脚本', article: '买家文章', faq: 'FAQ', seo: 'SEO 设置' };
+  const IS_ES = document.documentElement.lang === 'es';
+  const T = IS_ES ? { added: 'Añadido ✓', add: 'Añadir a la consulta', cartHead: 'Tu lista de consulta', clear: 'Vaciar', qty: 'Cant.', remove: 'Quitar', cartNote: 'Estos modelos y cantidades se incluirán en tu consulta al enviar el formulario.', series: 'serie' } : { added: 'Added ✓', add: 'Add to Inquiry', cartHead: 'Your inquiry list', clear: 'Clear all', qty: 'Qty', remove: 'Remove', cartNote: 'These models and quantities will be included with your inquiry when you send the form.', series: 'series' };
   const state = { data: null, tab: 'dashboard', contentKind: 'articles', productPage: 0, productSearch: '', productSeries: '', editProductId: null, editVideoId: null, editContentId: null, editInquiryId: null, editDraftId: null, busy: false };
 
   async function api(url, options = {}) {
@@ -66,7 +68,7 @@
       button.classList.toggle('added', added);
       button.setAttribute('aria-pressed', added ? 'true' : 'false');
       const label = $('.add-inquiry-label', button);
-      if (label) label.textContent = added ? 'Added ✓' : 'Add to Inquiry';
+      if (label) label.textContent = added ? T.added : T.add;
       const icon = $('.add-inquiry-icon', button);
       if (icon) icon.textContent = added ? '✓' : '+';
     });
@@ -79,9 +81,9 @@
       return;
     }
     container.hidden = false;
-    container.innerHTML = `<div class="inquiry-cart-head"><strong>Your inquiry list (${cartCount(items)})</strong><button type="button" class="inquiry-cart-clear" data-cart-clear>Clear all</button></div>`
-      + items.map((item) => `<div class="inquiry-cart-item"><img src="${escapeHtml(item.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(item.name || item.model)}" loading="lazy"><div class="inquiry-cart-item-copy"><strong>${escapeHtml(item.model)}</strong><span>${escapeHtml(item.name || '')}${item.series ? ` · ${escapeHtml(item.series)} series` : ''}</span></div><label class="inquiry-cart-qty">Qty<input type="number" min="1" max="999" value="${Number(item.qty) || 1}" data-cart-qty="${escapeHtml(item.model)}" aria-label="Quantity for ${escapeHtml(item.model)}"></label><button type="button" class="inquiry-cart-remove" data-cart-remove="${escapeHtml(item.model)}" aria-label="Remove ${escapeHtml(item.model)} from inquiry list">Remove</button></div>`).join('')
-      + '<p class="inquiry-cart-note">These models and quantities will be included with your inquiry when you send the form.</p>';
+    container.innerHTML = `<div class="inquiry-cart-head"><strong>${T.cartHead} (${cartCount(items)})</strong><button type="button" class="inquiry-cart-clear" data-cart-clear>${T.clear}</button></div>`
+      + items.map((item) => `<div class="inquiry-cart-item"><img src="${escapeHtml(item.image || '/assets/illustrative-gym.png')}" alt="${escapeHtml(item.name || item.model)}" loading="lazy"><div class="inquiry-cart-item-copy"><strong>${escapeHtml(item.model)}</strong><span>${escapeHtml(item.name || '')}${item.series ? ` · ${T.series} ${escapeHtml(item.series)}` : ''}</span></div><label class="inquiry-cart-qty">${T.qty}<input type="number" min="1" max="999" value="${Number(item.qty) || 1}" data-cart-qty="${escapeHtml(item.model)}" aria-label="Quantity for ${escapeHtml(item.model)}"></label><button type="button" class="inquiry-cart-remove" data-cart-remove="${escapeHtml(item.model)}" aria-label="Remove ${escapeHtml(item.model)} from inquiry list">${T.remove}</button></div>`).join('')
+      + `<p class="inquiry-cart-note">${T.cartNote}</p>`;
     $('[data-cart-clear]', container)?.addEventListener('click', () => saveCart([]));
     $$('[data-cart-remove]', container).forEach((button) => button.addEventListener('click', () => {
       saveCart(readCart().filter((item) => item.model !== button.dataset.cartRemove));
@@ -101,11 +103,11 @@
       const model = button.dataset.model;
       if (items.some((item) => item.model === model)) {
         saveCart(items.filter((item) => item.model !== model));
-        toast(`${model} removed from your inquiry list.`);
+        toast(IS_ES ? `${model} eliminado de tu lista de consulta.` : `${model} removed from your inquiry list.`);
       } else {
         items.push({ model, name: button.dataset.name || '', slug: button.dataset.slug || '', image: button.dataset.image || '', series: button.dataset.series || '', qty: Number(button.dataset.qty) || 1 });
         saveCart(items);
-        toast(`${model} added to your inquiry list.`);
+        toast(IS_ES ? `${model} añadido a tu lista de consulta.` : `${model} added to your inquiry list.`);
       }
     });
     updateCartUI();
@@ -161,17 +163,17 @@
       if (!String(values.quantity || '').trim()) values.quantity = `${cartCount(cartItems)} units total`;
     }
     if (!String(values.email || '').trim() && !String(values.whatsapp || '').trim()) {
-      responseNode.textContent = 'Please provide an email address or WhatsApp number.';
+      responseNode.textContent = IS_ES ? 'Indica un correo electrónico o un número de WhatsApp.' : 'Please provide an email address or WhatsApp number.';
       responseNode.dataset.tone = 'error';
       return;
     }
     button.disabled = true;
-    button.textContent = 'Sending…';
+    button.textContent = IS_ES ? 'Enviando…' : 'Sending…';
     responseNode.textContent = '';
     try {
       const result = await api('/api/inquiries', { method: 'POST', body: JSON.stringify(values) });
       responseNode.dataset.tone = 'success';
-      responseNode.textContent = result.message;
+      responseNode.textContent = IS_ES ? 'Tu consulta se guardó y se envió al equipo de WDER. Te responderemos en español.' : result.message;
       form.reset();
       if (cartItems.length) saveCart([]);
     } catch (error) {
@@ -179,7 +181,7 @@
       responseNode.textContent = error.message;
     } finally {
       button.disabled = false;
-      button.innerHTML = 'Send inquiry <span>↗</span>';
+      button.innerHTML = IS_ES ? 'Enviar consulta <span>↗</span>' : 'Send inquiry <span>↗</span>';
     }
   }
 
@@ -206,10 +208,11 @@
       customization: Boolean(data.get('customization')),
       notes: data.get('notes') || '',
       website_url: data.get('website_url') || '',
+      lang: IS_ES ? 'es' : 'en',
     };
     if (!payload.focus.length) payload.focus = ['balanced'];
     button.disabled = true;
-    button.textContent = 'Building your list…';
+    button.textContent = IS_ES ? 'Creando tu lista…' : 'Building your list…';
     responseNode.textContent = '';
     try {
       const result = await api('/api/recommend', { method: 'POST', body: JSON.stringify(payload) });
@@ -222,7 +225,7 @@
       responseNode.textContent = error.message;
     } finally {
       button.disabled = false;
-      button.innerHTML = 'Generate my equipment list <span>↗</span>';
+      button.innerHTML = IS_ES ? 'Generar mi lista de equipamiento <span>↗</span>' : 'Generate my equipment list <span>↗</span>';
     }
   }
 
@@ -235,33 +238,33 @@
       <div class="recommend-zone"><h3>${escapeHtml(zone.zone)}</h3>
       <div class="recommend-items">${zone.items.map((item) => `
         <article class="recommend-item">
-          <a class="recommend-item-image" href="/products/${escapeHtml(item.slug)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} ${escapeHtml(item.model)}" loading="lazy"></a>
+          <a class="recommend-item-image" href="${IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} ${escapeHtml(item.model)}" loading="lazy"></a>
           <div class="recommend-item-copy">
-            <div class="product-card-top"><span>${escapeHtml(item.series)} series</span><span>Qty ${item.qty}</span></div>
-            <h4><a href="/products/${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></h4>
+            <div class="product-card-top"><span>${IS_ES ? 'Serie' : ''} ${escapeHtml(item.series)}${IS_ES ? '' : ' series'}</span><span>${IS_ES ? 'Cant.' : 'Qty'} ${item.qty}</span></div>
+            <h4><a href="${IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></h4>
             <p class="model">Model ${escapeHtml(item.model)}</p>
             ${item.specs?.length ? `<p class="recommend-specs">${item.specs.map(escapeHtml).join(' · ')}</p>` : ''}
-            <div class="product-price">${money(item.unitPriceUsd)} <small>catalog reference${item.qty > 1 ? ` · line ${money(item.lineTotalUsd)}` : ''}</small></div>
-            <button type="button" class="add-inquiry-btn" data-add-inquiry data-model="${escapeHtml(item.model)}" data-name="${escapeHtml(item.name)}" data-slug="${escapeHtml(item.slug)}" data-image="${escapeHtml(item.image)}" data-series="${escapeHtml(item.series)}" data-qty="${item.qty}" aria-pressed="false"><span class="add-inquiry-icon" aria-hidden="true">+</span><span class="add-inquiry-label">Add to Inquiry</span></button>
+            <div class="product-price">${money(item.unitPriceUsd)} <small>${IS_ES ? 'referencia de catálogo' : 'catalog reference'}${item.qty > 1 ? ` · ${IS_ES ? 'línea' : 'line'} ${money(item.lineTotalUsd)}` : ''}</small></div>
+            <button type="button" class="add-inquiry-btn" data-add-inquiry data-model="${escapeHtml(item.model)}" data-name="${escapeHtml(item.name)}" data-slug="${escapeHtml(item.slug)}" data-image="${escapeHtml(item.image)}" data-series="${escapeHtml(item.series)}" data-qty="${item.qty}" aria-pressed="false"><span class="add-inquiry-icon" aria-hidden="true">+</span><span class="add-inquiry-label">${T.add}</span></button>
           </div>
         </article>`).join('')}</div></div>`).join('');
     container.hidden = false;
     container.innerHTML = `
       <div class="recommend-result-head">
-        <span class="section-overline">YOUR EQUIPMENT LIST</span>
+        <span class="section-overline">${IS_ES ? 'TU LISTA DE EQUIPAMIENTO' : 'YOUR EQUIPMENT LIST'}</span>
         <h2>${escapeHtml(n.gymTypeLabel)} · about ${n.areaM2} m²</h2>
         <p>${escapeHtml(n.focusLabels.join(', '))}${n.users ? ` · ${n.users} users/members` : ''} · Budget: ${escapeHtml(n.budgetLabel)}</p>
-        <p class="recommend-email-status ${result.emailSent ? 'is-sent' : 'is-failed'}">${result.emailSent ? '✓ PDF sent to your email — please check your inbox and spam folder.' : 'The PDF email could not be sent right now. Download the PDF below or message us on WhatsApp.'}</p>
-        <div class="recommend-total"><strong>${money(rec.totalUsd)}</strong><span>estimated total, catalog reference · ${rec.items.length} models · ${rec.units} units. Final quote, freight, MOQ and lead time to be confirmed.</span></div>
+        <p class="recommend-email-status ${result.emailSent ? 'is-sent' : 'is-failed'}">${result.emailSent ? (IS_ES ? '✓ PDF enviado a tu correo: revisa tu bandeja de entrada y spam.' : '✓ PDF sent to your email — please check your inbox and spam folder.') : (IS_ES ? 'El correo con el PDF no se pudo enviar ahora. Descarga el PDF o escríbenos por WhatsApp.' : 'The PDF email could not be sent right now. Download the PDF below or message us on WhatsApp.')}</p>
+        <div class="recommend-total"><strong>${money(rec.totalUsd)}</strong><span>${IS_ES ? 'total estimado, referencia de catálogo' : 'estimated total, catalog reference'} · ${rec.items.length} ${IS_ES ? 'modelos' : 'models'} · ${rec.units} ${IS_ES ? 'unidades' : 'units'}. ${IS_ES ? 'Presupuesto final, transporte, cantidad mínima y plazo a confirmar.' : 'Final quote, freight, MOQ and lead time to be confirmed.'}</span></div>
         <div class="recommend-actions">
-          <button type="button" class="button button-dark" data-recommend-download>Download PDF <span>↓</span></button>
-          <button type="button" class="button button-quiet" data-recommend-add-all>Add all to Inquiry</button>
+          <button type="button" class="button button-dark" data-recommend-download>${IS_ES ? 'Descargar PDF' : 'Download PDF'} <span>↓</span></button>
+          <button type="button" class="button button-quiet" data-recommend-add-all>${IS_ES ? 'Añadir todo a la consulta' : 'Add all to Inquiry'}</button>
           <a class="button button-quiet" href="https://wa.me/8613616427825?text=${encodeURIComponent(`Hello WDER, I generated an equipment list for a ${n.gymTypeLabel.toLowerCase()} of about ${n.areaM2} m2 (${rec.items.length} models, catalog reference ${money(rec.totalUsd)}). Please confirm a quotation.`)}" target="_blank" rel="noopener">Send via WhatsApp ↗</a>
-          <a class="button button-quiet" href="/inquiry?sourcePage=/recommend">Request a quote</a>
+          <a class="button button-quiet" href="${IS_ES ? '/es/consulta?sourcePage=/es/recomendador' : '/inquiry?sourcePage=/recommend'}">${IS_ES ? 'Pedir presupuesto' : 'Request a quote'}</a>
         </div>
       </div>
       ${zoneHtml}
-      <div class="recommend-notes"><h3>Planning notes</h3><ul>${rec.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>`;
+      <div class="recommend-notes"><h3>${IS_ES ? 'Notas de planificación' : 'Planning notes'}</h3><ul>${rec.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>`;
     updateCartUI();
     $('[data-recommend-download]', container)?.addEventListener('click', downloadRecommendPdf);
     $('[data-recommend-add-all]', container)?.addEventListener('click', () => {
@@ -273,7 +276,7 @@
         else { items.push({ model: item.model, name: item.name, slug: item.slug, image: item.image, series: item.series, qty: item.qty }); added += 1; }
       }
       saveCart(items);
-      toast(added ? `${added} models added to your inquiry list.` : 'All models are already in your inquiry list.');
+      toast(added ? (IS_ES ? `${added} modelos añadidos a tu lista de consulta.` : `${added} models added to your inquiry list.`) : (IS_ES ? 'Todos los modelos ya están en tu lista.' : 'All models are already in your inquiry list.'));
     });
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -293,7 +296,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'WDER-gym-equipment-list.pdf';
+      link.download = IS_ES ? 'WDER-lista-equipamiento-gimnasio.pdf' : 'WDER-gym-equipment-list.pdf';
       document.body.appendChild(link);
       link.click();
       link.remove();

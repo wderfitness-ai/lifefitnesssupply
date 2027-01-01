@@ -2353,3 +2353,11 @@ video{height:auto}
   .nav-item{break-inside:avoid}
   .public-body .hero-splash .hero-copy{max-width:calc(env(viewport-segment-width 0 0,33vw) * 2)}
 }
+
+/* Language menu + Spanish site video blocks (2027-01-01) */
+.language-menu{display:inline-flex;gap:10px;align-items:center}
+.es-video-section{margin-top:3rem}
+.es-video-section .video-detail-media{max-width:960px}
+.solution-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:2rem 0}
+.solution-card{border:1px solid #e3e6e1;border-radius:14px;padding:20px;background:#fff}
+.solution-card h3{margin-top:0}

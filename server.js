@@ -6,6 +6,8 @@ const tls = require('node:tls');
 const BLOG_POSTS = require('./blog-posts.js');
 const CUSTOMIZATION = require('./customization.js');
 const { buildRecommendation, generatePdf, RECOMMEND_FAQS } = require('./recommend.js');
+const ES_SITE = require('./lang-es.js');
+const esCtx = (data) => ({ data, escapeHtml, siteUrl, CUSTOMIZATION });
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -1234,22 +1236,31 @@ function routePublic(url) {
   else if (segments[0] === 'cases') body = casesPage(data, data.cases.find((item) => item.slug === segments[1]), projectPhotoCases().find((item) => item.slug === segments[1] && !isImportedGymCase(item)));
   else if (pathname === '/recommend') body = recommendPage(data);
   else if (pathname === '/contact' || pathname === '/inquiry') body = inquiryPage(data, url);
+  else if (segments[0] === 'es') body = ES_SITE.renderEs(pathname === '/es' ? '/es/' : pathname, url, esCtx(data));
   else if (segments[0] === 'zh') {
     body = `<main class="page-main"><section class="page-intro"><span class="section-overline">LANGUAGE</span><h1>中文内容待补充</h1><p>中文站点页面已预留。请先查看英文产品目录，或通过询盘表单联系 WDER。</p><a class="button button-dark" href="${escapeHtml('/' + segments.slice(1).join('/'))}">View the English page <span>↗</span></a></section></main>`;
   } else body = notFoundPage();
   return { body, data, pathname };
 }
 
+function footerColEs(title, links) {
+  return `<nav class="footer-col" aria-label="${escapeHtml(title)}"><h3>${escapeHtml(title)}</h3>${links.map(([text, url]) => `<a href="${url}">${escapeHtml(text)}</a>`).join('')}</nav>`;
+}
 function renderDocument(pathname, body, data, url) {
-  const seo = pageSeoFor(pathname, data);
-  const canonical = `${siteUrl()}${pathname}`;
+  const isEs = pathname === '/es' || pathname.startsWith('/es/');
+  const seo = isEs ? ES_SITE.seoEs(pathname === '/es' ? '/es/' : pathname, esCtx(data)) : pageSeoFor(pathname, data);
+  const canonical = `${siteUrl()}${pathname === '/es' ? '/es/' : pathname}`;
   const isZhPlaceholder = pathname.startsWith('/zh');
-  const language = isZhPlaceholder ? 'zh-CN' : 'en';
-  const languageHref = isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : `/zh${pathname === '/' ? '' : pathname}`;
+  const language = isEs ? 'es' : isZhPlaceholder ? 'zh-CN' : 'en';
+  const enHref = isEs ? ES_SITE.enCounterpart(pathname) : (isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : pathname);
+  const esHref = isEs ? (pathname === '/es' ? '/es/' : pathname) : '/es/';
+  const hreflangLinks = `<link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + enHref)}"><link rel="alternate" hreflang="es" href="${escapeHtml(siteUrl() + esHref)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(siteUrl() + enHref)}">`;
+  const languageMenu = `<span class="language-menu"><a class="language-link" href="${escapeHtml(enHref)}" hreflang="en">EN</a><a class="language-link" href="${escapeHtml(esHref)}" hreflang="es">ES</a><a class="language-link" href="/zh" hreflang="zh-CN">中文</a></span>`;
   const schemas = [
     ...seo.schema,
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbSchema(pathname) },
   ];
+  const shell = (navHtml, footerHtml, waText, waLabel) => `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}">${hreflangLinks}${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=11"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=6" defer></script></head><body class="public-body">${navHtml}${body}${footerHtml}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" aria-label="${escapeHtml(waLabel)}">WhatsApp</a></body></html>`;
   const latestVideos = [...(data.videos || [])].filter((v) => v.videoUrl).sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 4);
   const navItem = (label, href, active, groups) => {
     if (!groups) return `<div class="nav-item"><a href="${href}" class="${active ? 'active' : ''}">${label}</a></div>`;
@@ -1257,6 +1268,43 @@ function renderDocument(pathname, body, data, url) {
     return `<div class="nav-item has-dropdown"><a href="${href}" class="${active ? 'active' : ''}" aria-haspopup="true" aria-expanded="false">${label}<span class="nav-chevron" aria-hidden="true">▾</span></a><button type="button" class="dropdown-toggle" aria-label="Toggle ${label} submenu" aria-haspopup="true" aria-expanded="false">▾</button><div class="nav-dropdown" role="menu">${panel}</div></div>`;
   };
   const catLink = (name) => [name, `/products?q=${encodeURIComponent(name)}`];
+  if (isEs) {
+    const esNavLinks = [
+      navItem('Productos', '/es/productos', pathname.startsWith('/es/productos') || pathname === '/es/personalizacion', [
+        { title: 'Catálogo', links: [['Todos los productos (335 modelos)', '/es/productos'], ['Recomendador en línea', '/es/recomendador'], ['Colores de personalización', '/es/personalizacion']] },
+        { title: 'Por categoría', links: [['Máquinas de fuerza', '/es/productos?categoria=fuerza'], ['Racks y Smith', '/es/productos?categoria=racks'], ['Pierna y glúteo', '/es/productos?categoria=pierna'], ['Bancos y peso libre', '/es/productos?categoria=bancos'], ['Fuerza y accesorios', '/es/productos?categoria=accesorios']] },
+        { title: 'Por serie', links: ['W1', 'W2', 'W3', 'W4', 'W5'].map((x) => [`Serie ${x}`, `/es/productos?serie=${x}`]) },
+      ]),
+      navItem('Soluciones', '/es/soluciones', pathname.startsWith('/es/soluciones'), [
+        { links: [['Todas las soluciones', '/es/soluciones'], ['Gimnasios comerciales', '/es/soluciones/gimnasios-comerciales'], ['Estudios boutique', '/es/soluciones/estudios'], ['Importadores y distribuidores', '/es/soluciones/importadores'], ['Hoteles', '/es/soluciones/hoteles'], ['Generar mi lista', '/es/recomendador']] },
+      ]),
+      navItem('Recomendador', '/es/recomendador', pathname === '/es/recomendador', null),
+      navItem('Vídeos', '/es/videos', pathname.startsWith('/es/videos'), [
+        { title: 'Ver', links: [['Todos los vídeos en español', '/es/videos']] },
+        { title: 'Destacados', links: ES_SITE.ES_VIDEOS.slice(0, 4).map((v) => [escapeHtml(v.title), `/es/videos/${escapeHtml(v.slug)}`]) },
+      ]),
+      navItem('Blog', '/es/blog', pathname.startsWith('/es/blog') || pathname === '/es/preguntas-frecuentes', [
+        { links: [['Blog en español', '/es/blog'], ['Preguntas frecuentes', '/es/preguntas-frecuentes']] },
+      ]),
+      navItem('Sobre WDER', '/es/sobre-wder', pathname === '/es/sobre-wder' || pathname === '/es/consulta', [
+        { links: [['Sobre WDER', '/es/sobre-wder'], ['Personalización', '/es/personalizacion'], ['Consulta y contacto', '/es/consulta'], ['Pedir presupuesto', '/es/consulta']] },
+      ]),
+    ].join('');
+    const esNav = `<div class="utility-bar" id="top"><div class="utility-inner"><span>WDER · Equipamiento profesional para gimnasios</span><span>Para marcas · importadores · distribuidores · gimnasios</span></div></div><header class="site-header"><a class="brand" href="/es/" aria-label="WDER Fitness Equipment inicio"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Abrir navegación" aria-expanded="false">☰</button><nav class="site-nav" aria-label="Navegación principal">${esNavLinks}</nav><div class="header-actions"><a class="inquiry-cart-link" href="/es/consulta" aria-label="Ver tu lista de consulta">Consulta <span class="inquiry-cart-count" data-cart-count hidden>0</span></a>${languageMenu}<a class="button button-small button-dark" href="/es/consulta">Pedir presupuesto <span>↗</span></a></div></header>`;
+    const esFooter = `<footer class="site-footer">
+    <div class="footer-cta"><div><span class="footer-cta-overline">EMPIEZA TU LISTA</span><h2>¿Planeas un gimnasio, estudio o importación?</h2><p>Indica tus metros y enfoque para una lista al instante, o envía tus modelos y ciudad para presupuesto.</p></div><div class="footer-cta-actions"><a class="button button-dark" href="/es/recomendador">Generar mi lista <span>↗</span></a><a class="button button-quiet" href="/es/consulta">Pedir presupuesto</a><a class="footer-whatsapp" href="https://wa.me/8613616427825?text=${encodeURIComponent('Hola WDER, quiero un presupuesto de equipamiento para mi gimnasio.')}" target="_blank" rel="noopener">WhatsApp en español</a></div></div>
+    <div class="footer-main">
+      <div class="footer-brand-col"><a class="brand footer-brand" href="/es/" aria-label="WDER inicio"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><p>Equipamiento profesional de fuerza para gimnasios, estudios, hoteles, importadores y marcas propias en España y Latinoamérica.</p><div class="footer-stats"><div><strong>${data.products.length}</strong><span>Modelos de catálogo</span></div><div><strong>W1–W5</strong><span>Series</span></div><div><strong>25 + 19</strong><span>Colores y tapicerías</span></div></div></div>
+      ${footerColEs('Productos', [['Todos los productos', '/es/productos'], ['Máquinas de fuerza', '/es/productos?categoria=fuerza'], ['Racks y Smith', '/es/productos?categoria=racks'], ['Pierna y glúteo', '/es/productos?categoria=pierna'], ['Bancos y peso libre', '/es/productos?categoria=bancos']])}
+      ${footerColEs('Soluciones', [['Todas las soluciones', '/es/soluciones'], ['Gimnasios comerciales', '/es/soluciones/gimnasios-comerciales'], ['Estudios boutique', '/es/soluciones/estudios'], ['Importadores', '/es/soluciones/importadores'], ['Hoteles', '/es/soluciones/hoteles'], ['Recomendador', '/es/recomendador']])}
+      ${footerColEs('Recursos', [['Blog en español', '/es/blog'], ['Vídeos en español', '/es/videos'], ['Preguntas frecuentes', '/es/preguntas-frecuentes'], ['Personalización', '/es/personalizacion']])}
+      <div class="footer-col footer-contact"><h3>Empresa y contacto</h3><a href="/es/sobre-wder">Sobre WDER</a><a href="/es/consulta">Consulta y contacto</a><span>Correo<br><a href="mailto:wderfitness@gmail.com">wderfitness@gmail.com</a></span><span>WhatsApp<br><a href="https://wa.me/8613616427825" target="_blank" rel="noopener">+86 136 1642 7825</a></span></div>
+    </div>
+    <div class="footer-notes"><p><strong>Precios de catálogo</strong> en USD como referencia. Confirma presupuesto, transporte, cantidad mínima e impuestos según destino.</p><p><strong>Personalización:</strong> 25 colores de chasis y 19 tapicerías con código de pedido. <a href="/es/personalizacion">Ver códigos</a>.</p></div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} WDER Fitness Equipment. Equipamiento profesional y suministro OEM.</span><span class="footer-bottom-links"><a href="${escapeHtml(enHref)}">English</a><a href="/es/">Español</a><a href="/zh">中文</a><a href="/sitemap.xml">Sitemap</a><a href="#top">Volver arriba ↑</a></span></div>
+  </footer>`;
+    return shell(esNav, esFooter, 'Hola WDER, quiero un presupuesto de equipamiento para mi gimnasio.', 'Hablar con WDER por WhatsApp');
+  }
   const navLinks = [
     navItem('Products', '/products', pathname.startsWith('/products') || pathname === '/customization', [
       { title: 'Catalog', links: [['All products (335 models)', '/products'], ['Online recommendation', '/recommend'], ['Customization colors', '/customization']] },
@@ -1278,7 +1326,7 @@ function renderDocument(pathname, body, data, url) {
       { links: [['About WDER', '/about'], ['Customization', '/customization'], ['Project cases', '/cases'], ['Contact', '/contact'], ['Request a quote', '/inquiry']] },
     ]),
   ].join('');
-  const nav = `<div class="utility-bar" id="top"><div class="utility-inner"><span>WDER · Commercial fitness equipment</span><span>For brands · importers · distributors · gym projects</span></div></div><header class="site-header"><a class="brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="site-nav" aria-label="Main navigation">${navLinks}</nav><div class="header-actions"><a class="inquiry-cart-link" href="/inquiry" aria-label="View your inquiry list">Inquiry <span class="inquiry-cart-count" data-cart-count hidden>0</span></a><a class="language-link" href="${escapeHtml(languageHref)}">${isZhPlaceholder ? 'English' : '中文'}</a><a class="button button-small button-dark" href="/inquiry">Request a quote <span>↗</span></a></div></header>`;
+  const nav = `<div class="utility-bar" id="top"><div class="utility-inner"><span>WDER · Commercial fitness equipment</span><span>For brands · importers · distributors · gym projects</span></div></div><header class="site-header"><a class="brand" href="/" aria-label="WDER Fitness Equipment home"><span class="brand-logo"><img src="/assets/wder-logo.png" alt="WDER Fitness Equipment"></span></a><button class="mobile-menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="site-nav" aria-label="Main navigation">${navLinks}</nav><div class="header-actions"><a class="inquiry-cart-link" href="/inquiry" aria-label="View your inquiry list">Inquiry <span class="inquiry-cart-count" data-cart-count hidden>0</span></a>${languageMenu}<a class="button button-small button-dark" href="/inquiry">Request a quote <span>↗</span></a></div></header>`;
   const latestPosts = BLOG_POSTS.map((post, index) => ({ post, index })).sort((a, b) => (Date.parse(b.post.publishedAt || '') || 0) - (Date.parse(a.post.publishedAt || '') || 0) || b.index - a.index).slice(0, 3).map((item) => item.post);
   const footerCol = (title, links) => `<nav class="footer-col" aria-label="${title}"><h3>${title}</h3>${links.map(([text, url]) => `<a href="${url}">${text}</a>`).join('')}</nav>`;
   const footer = `<footer class="site-footer">
@@ -1293,9 +1341,9 @@ function renderDocument(pathname, body, data, url) {
       <div class="footer-col footer-contact"><h3>Company &amp; contact</h3><a href="/about">About WDER</a><a href="/contact">Contact</a><a href="/inquiry">Project inquiry</a><span>Email<br><a href="mailto:wderfitness@gmail.com">wderfitness@gmail.com</a></span><span>WhatsApp<br><a href="https://wa.me/8613616427825" target="_blank" rel="noopener">+86 136 1642 7825</a></span></div>
     </div>
     <div class="footer-notes"><p><strong>Catalog prices</strong> are USD references shown as supplied. Confirm the current quote, freight, MOQ and order terms for your project.</p><p><strong>Customization:</strong> ${CUSTOMIZATION.frameColors.length} powder-coating frame colors and ${CUSTOMIZATION.cushionColors.length} cushion leathers, with PANTONE matching available. <a href="/customization">See color codes</a>.</p><p><strong>Next step:</strong> send your equipment list, quantities and destination country, and WDER will prepare a project quotation.</p></div>
-    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}. Commercial gym equipment &amp; OEM supply.</span><span class="footer-bottom-links"><a href="${escapeHtml(isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : pathname)}">English</a><a href="${escapeHtml(isZhPlaceholder ? pathname : `/zh${pathname === '/' ? '' : pathname}`)}">中文</a><a href="/sitemap.xml">Sitemap</a><a href="/admin">Admin</a><a href="#top">Back to top ↑</a></span></div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}. Commercial gym equipment &amp; OEM supply.</span><span class="footer-bottom-links"><a href="${escapeHtml(isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : pathname)}">English</a><a href="/es/">Español</a><a href="${escapeHtml(isZhPlaceholder ? pathname : `/zh${pathname === '/' ? '' : pathname}`)}">中文</a><a href="/sitemap.xml">Sitemap</a><a href="/admin">Admin</a><a href="#top">Back to top ↑</a></span></div>
   </footer>`;
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><link rel="alternate" hreflang="en" href="${escapeHtml(canonical)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=10"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=5" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
+  return shell(nav, footer, 'Hello WDER, I would like a gym equipment quotation.', 'Chat with WDER on WhatsApp');
 }
 
 function breadcrumbSchema(pathname) {
@@ -1325,6 +1373,10 @@ function sitemap() {
   for (const item of db.articles) if (item.status === 'published') add(`/insights/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of db.cases) if (item.status === 'published') add(`/cases/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) add(`/cases/${item.slug}`);
+  for (const route of ES_SITE.ES_STATIC_ROUTES) add(route, '2027-01-01');
+  for (const post of ES_SITE.ES_POSTS) add(`/es/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
+  for (const video of ES_SITE.ES_VIDEOS) add(`/es/videos/${video.slug}`, '2027-01-01');
+  for (const item of db.products) if (item.status === 'published') add(`/es/productos/${item.slug}`);
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...entries].map(([route, lastmod]) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('')}</urlset>`;
 }
 
@@ -1475,7 +1527,8 @@ async function api(req, res, url) {
     const rec = buildRecommendation(db.products.filter((item) => item.status === 'published'), needs);
     const name = normalizeText(input.name, 100);
     const email = normalizeText(input.email, 200);
-    const pdf = generatePdf(rec, { name, email });
+    const lang = normalizeText(input.lang, 10) === 'es' ? 'es' : 'en';
+    const pdf = generatePdf(rec, { name, email, lang });
     if (isPdfOnly) {
       res.writeHead(200, {
         'content-type': 'application/pdf',
@@ -1503,6 +1556,21 @@ async function api(req, res, url) {
       '', zone.zone,
       ...zone.items.map((i) => `- ${i.model} ${i.name} (${i.series} series) x ${i.qty} - ${asMoney(i.unitPriceUsd)} catalog reference`),
     ]);
+    const customerTextEs = [
+      `Hola ${name || ''},`, '',
+      'Gracias por usar el recomendador de equipamiento de WDER. Tu lista va adjunta en PDF y resumida abajo.', '',
+      `Tipo de gimnasio: ${rec.needs.gymTypeLabel}`,
+      `Superficie: unos ${rec.needs.areaM2} m2`,
+      `Enfoque: ${rec.needs.focusLabels.join(', ')}`,
+      `Presupuesto: ${rec.needs.budgetLabel}`,
+      ...itemLines, '',
+      `Total estimado (referencia de catálogo): ${asMoney(rec.totalUsd)} - ${rec.items.length} modelos, ${rec.units} unidades.`,
+      'Precios de referencia de catálogo en USD. Presupuesto final, transporte, cantidad mínima, personalización y plazo a confirmar.', '',
+      'Siguiente paso: responde a este correo o escríbenos por WhatsApp (+86 136 1642 7825) con tu ciudad de destino y cambios, y te confirmamos presupuesto.',
+      'Catálogo completo en español: https://www.lifefitnesssupply.com/es/productos', '',
+      'WDER Fitness Equipment',
+      'wderfitness@gmail.com | WhatsApp +86 136 1642 7825',
+    ].join('\r\n');
     const customerText = [
       `Hello ${name || 'there'},`, '',
       'Thanks for using the WDER online equipment recommendation. Your equipment list is attached as a PDF and summarized below.', '',
@@ -1521,8 +1589,8 @@ async function api(req, res, url) {
     const customerResult = await sendGmailMessage({
       to: email,
       replyTo: 'wderfitness@gmail.com',
-      subject: 'Your WDER gym equipment list - lifefitnesssupply.com',
-      text: customerText,
+      subject: lang === 'es' ? 'Tu lista de equipamiento WDER - lifefitnesssupply.com' : 'Your WDER gym equipment list - lifefitnesssupply.com',
+      text: lang === 'es' ? customerTextEs : customerText,
       attachment: { filename: 'WDER-gym-equipment-list.pdf', content: pdf },
     });
     const emailSent = customerResult?.status === 'sent';
@@ -1531,7 +1599,7 @@ async function api(req, res, url) {
     writeDatabase();
     // Notify WDER of the lead (summary only, no customer data beyond the lead).
     const ownerText = [
-      'New equipment recommendation lead from lifefitnesssupply.com/recommend', '',
+      `New equipment recommendation lead from lifefitnesssupply.com${lang === 'es' ? '/es/recomendador (Spanish)' : '/recommend'}`, '',
       `Name: ${name || 'Not provided'}`, `Email: ${email}`,
       `WhatsApp: ${whatsapp || 'Not provided'}`, `Country: ${rec.needs.country || 'Not provided'}`,
       `Gym type: ${rec.needs.gymTypeLabel}`, `Area: ${rec.needs.areaM2} m2`,
@@ -1553,9 +1621,9 @@ async function api(req, res, url) {
       ok: true,
       recommendation: rec,
       emailSent,
-      message: emailSent
-        ? `Your equipment list is ready and the PDF was sent to ${email}. Please check your inbox (and spam folder).`
-        : 'Your equipment list is ready below. The PDF email could not be sent right now — please use the Download PDF button or message us on WhatsApp.',
+      message: lang === 'es'
+        ? (emailSent ? `Tu lista está lista y el PDF se envió a ${email}. Revisa tu bandeja de entrada (y spam).` : 'Tu lista está abajo. El correo con el PDF no se pudo enviar ahora: descarga el PDF o escríbenos por WhatsApp.')
+        : (emailSent ? `Your equipment list is ready and the PDF was sent to ${email}. Please check your inbox (and spam folder).` : 'Your equipment list is ready below. The PDF email could not be sent right now — please use the Download PDF button or message us on WhatsApp.'),
     });
   }
   if (route === '/api/admin/login' && req.method === 'POST') {
@@ -1851,7 +1919,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 function adminDocument() {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=10"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=11"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
 }
 
 ensureImportedCaseRecords();
