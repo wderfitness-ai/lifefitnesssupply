@@ -489,6 +489,8 @@ function pageSeoFor(pathname, data) {
   let title = data.settings.defaultSeoTitle;
   let description = data.settings.defaultSeoDescription;
   let schema = [];
+  let image = '/assets/illustrative-gym.png';
+  let ogType = 'website';
   const product = data.products.find((item) => item.slug === pathname.split('/')[2]);
   const video = data.videos.find((item) => item.slug === pathname.split('/')[2]);
   const article = data.articles.find((item) => item.slug === pathname.split('/')[2]);
@@ -504,10 +506,13 @@ function pageSeoFor(pathname, data) {
   if (product) {
     title = product.seoTitle || `${product.name} ${product.model} | ${data.settings.brandName}`;
     description = product.seoDescription || product.description;
+    image = product.image || image;
     schema.push({ '@context': 'https://schema.org', '@type': 'Product', name: `${product.name} ${product.model}`, sku: product.model, description: product.description, category: product.category, brand: { '@type': 'Brand', name: data.settings.brandName }, image: product.image ? `${siteUrl()}${product.image}` : undefined });
   } else if (video) {
     title = video.seoTitle || `${video.title} | ${data.settings.brandName}`;
     description = video.seoDescription || video.summary;
+    image = video.posterUrl || image;
+    ogType = 'video.other';
     schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: video.title, description: video.summary, transcript: video.transcript || video.script, ...(video.videoUrl ? { contentUrl: `${siteUrl()}${video.videoUrl}` } : {}), ...(video.posterUrl ? { thumbnailUrl: `${siteUrl()}${video.posterUrl}` } : {}), ...(video.durationSeconds ? { duration: `PT${Number(video.durationSeconds)}S` } : {}), ...(video.createdAt ? { uploadDate: video.createdAt } : {}) });
     if (video.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: video.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (article) {
@@ -537,14 +542,16 @@ function pageSeoFor(pathname, data) {
     schema.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'WDER Gym Equipment Solutions', url: `${siteUrl()}/solutions` });
     schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SOLUTIONS_FAQS.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (pathname === '/blog') {
-    title = 'Gym Equipment Blog: Costs, Flooring & Strength Zone Guides | WDER';
-    description = 'Data-led guides for gym owners, importers and distributors: gym startup equipment budgets, rubber flooring thickness, strength zone planning and importing equipment from China.';
+    title = 'Commercial Gym Equipment Blog: Buying Guides & Zone Planning | WDER';
+    description = 'Data-led commercial gym equipment guides for gym owners, importers and distributors: strength machines, racks, lower-body equipment, startup budgets, zone planning and importing from China.';
     schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'WDER Gym Equipment Blog', url: `${siteUrl()}/blog`, blogPost: BLOG_POSTS.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: `${siteUrl()}/blog/${post.slug}`, datePublished: post.publishedAt })) });
   } else if (pathname.startsWith('/blog/')) {
     const post = BLOG_POSTS.find((item) => item.slug === pathname.split('/')[2]);
     if (post) {
       title = post.seoTitle || `${post.title} | WDER Blog`;
       description = post.seoDescription || post.excerpt;
+      image = post.heroImage || image;
+      ogType = 'article';
       schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, image: post.heroImage ? `${siteUrl()}${post.heroImage}` : undefined, datePublished: post.publishedAt, dateModified: post.updatedAt || post.publishedAt, author: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl() }, publisher: { '@type': 'Organization', name: data.settings.brandName }, mainEntityOfPage: `${siteUrl()}/blog/${post.slug}`, articleSection: post.category });
       if (post.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: post.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
     }
@@ -590,7 +597,7 @@ function pageSeoFor(pathname, data) {
     title = 'WDER Fitness Equipment | 中文内容待补充';
     description = 'WDER 中文页面结构已预留。请查看英文产品目录并确认项目需求。';
   }
-  return { title, description, schema };
+  return { title, description, schema, image, ogType };
 }
 
 function addToInquiryButton(product, extraClass = '') {
@@ -1288,7 +1295,7 @@ function renderDocument(pathname, body, data, url) {
     <div class="footer-notes"><p><strong>Catalog prices</strong> are USD references shown as supplied. Confirm the current quote, freight, MOQ and order terms for your project.</p><p><strong>Customization:</strong> ${CUSTOMIZATION.frameColors.length} powder-coating frame colors and ${CUSTOMIZATION.cushionColors.length} cushion leathers, with PANTONE matching available. <a href="/customization">See color codes</a>.</p><p><strong>Next step:</strong> send your equipment list, quantities and destination country, and WDER will prepare a project quotation.</p></div>
     <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}. Commercial gym equipment &amp; OEM supply.</span><span class="footer-bottom-links"><a href="${escapeHtml(isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : pathname)}">English</a><a href="${escapeHtml(isZhPlaceholder ? pathname : `/zh${pathname === '/' ? '' : pathname}`)}">中文</a><a href="/sitemap.xml">Sitemap</a><a href="/admin">Admin</a><a href="#top">Back to top ↑</a></span></div>
   </footer>`;
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" hreflang="en" href="${escapeHtml(siteUrl() + (pathname === '/' ? '/en' : '/en' + pathname))}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high"><link rel="stylesheet" href="/styles.css?v=10"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=5" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><link rel="alternate" hreflang="en" href="${escapeHtml(canonical)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=10"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=5" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
 }
 
 function breadcrumbSchema(pathname) {
@@ -1308,13 +1315,17 @@ function xmlEscape(value) {
 }
 
 function sitemap() {
-  const urls = ['/', '/products', '/videos', '/solutions', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend', ...BLOG_POSTS.map((post) => `/blog/${post.slug}`)];
-  for (const item of db.products) if (item.status === 'published') urls.push(`/products/${item.slug}`);
-  for (const item of db.videos) if (item.status === 'published') urls.push(`/videos/${item.slug}`);
-  for (const item of db.articles) if (item.status === 'published') urls.push(`/insights/${item.slug}`);
-  for (const item of db.cases) if (item.status === 'published') urls.push(`/cases/${item.slug}`);
-  for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) urls.push(`/cases/${item.slug}`);
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map((route) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc></url>`).join('')}</urlset>`;
+  const entries = new Map();
+  const add = (route, lastmod) => { if (!entries.has(route) || lastmod) entries.set(route, lastmod || entries.get(route) || ''); };
+  const dateOnly = (value) => { const d = value ? new Date(value) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : ''; };
+  for (const route of ['/', '/products', '/videos', '/solutions', '/solutions/commercial-gyms', '/solutions/training-studios', '/solutions/importers-distributors', '/solutions/hospitality-projects', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend']) add(route);
+  for (const post of BLOG_POSTS) add(`/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
+  for (const item of db.products) if (item.status === 'published') add(`/products/${item.slug}`);
+  for (const item of db.videos) if (item.status === 'published') add(`/videos/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
+  for (const item of db.articles) if (item.status === 'published') add(`/insights/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
+  for (const item of db.cases) if (item.status === 'published') add(`/cases/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
+  for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) add(`/cases/${item.slug}`);
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...entries].map(([route, lastmod]) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('')}</urlset>`;
 }
 
 function staticFile(req, res, pathname) {
