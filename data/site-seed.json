@@ -10490,6 +10490,81 @@
       "isDemo": false,
       "createdAt": "2026-12-31T13:20:00.000Z",
       "updatedAt": "2026-12-31T13:20:00.000Z"
+    },
+    {
+      "id": "crunch-expansion-news-video",
+      "slug": "crunch-3-0-gym-expansion-news-video",
+      "title": "Industry News: Crunch 3.0 Expansion - Strength-Led Clubs in 2027",
+      "summary": "Alex from WDER reports the late-December 2026 Crunch 3.0 expansion news (PR Newswire, 29 Dec 2026) and what bigger strength-led clubs mean for equipment buyers.",
+      "videoUrl": "/uploads/videos/15-alex-crunch-expansion-news.mp4",
+      "posterUrl": "/assets/blog-ai/blog-news-crunch-hero.webp",
+      "posterAlt": "Large new commercial gym strength zone (AI scene illustration)",
+      "durationSeconds": 50,
+      "transcript": "Industry news for equipment buyers. I am Alex from WDER. On 29 December 2026, PR Newswire reported a US$5 million, 40,000 square foot Crunch 3.0 club in Lubbock, Texas, opening in early 2027. The layout is the story: expanded strength and functional areas, plate-loaded machines, Olympic platforms, turf, and a named recovery zone with contrast therapy and sauna. Big clubs are spending on strength capacity, not longer cardio rows. Copy the allocation, not the footprint: duplicate core stations, add a glute corner and turf lane, and plan one recovery feature. Send WDER your floor plan and opening date. Source: PR Newswire via Morningstar, 29 Dec 2026.",
+      "keyPoints": [
+        "Source: PR Newswire, 29 Dec 2026 - Lubbock Crunch 3.0, US$5m, 40,000 sq ft",
+        "Expanded strength, plate-loaded, Olympic platforms and turf",
+        "Recovery is now a named zone: contrast, sauna, red light",
+        "Copy allocation: duplicate core, glute corner, turf, one recovery feature"
+      ],
+      "faqs": [
+        {
+          "question": "What was announced?",
+          "answer": "A US$5 million, 40,000 sq ft Crunch 3.0 club in Lubbock, Texas, opening early 2027, reported by PR Newswire on 29 December 2026, with expanded strength and functional areas and a recovery zone."
+        },
+        {
+          "question": "What should independent gyms copy?",
+          "answer": "The allocation logic: strength first, duplicated core stations, a glute/abs corner, a turf lane and one recovery feature, scaled to your floor."
+        },
+        {
+          "question": "Where is the full analysis?",
+          "answer": "Read the companion blog post on lifefitnesssupply.com, which links the original PR Newswire release and trade coverage."
+        }
+      ],
+      "seoTitle": "Crunch 3.0 Expansion News for Equipment Buyers (Video) | WDER",
+      "seoDescription": "Watch Alex from WDER on the Dec 2026 Crunch 3.0 expansion news and what strength-led big-box clubs mean for 2027 gym equipment buying, with transcript and FAQs.",
+      "status": "published",
+      "isDemo": false,
+      "createdAt": "2027-01-01T02:30:00.000Z",
+      "updatedAt": "2027-01-01T02:30:00.000Z"
+    },
+    {
+      "id": "power-rack-guide-video",
+      "slug": "power-rack-vs-half-rack-vs-squat-rack-video",
+      "title": "Power Rack vs Half Rack vs Squat Rack: Which Should Your Gym Buy?",
+      "summary": "Alex from WDER compares power racks, half racks and squat racks by safety, footprint, hole spacing and ceiling height, with a full-station budgeting checklist.",
+      "videoUrl": "/uploads/videos/16-alex-power-rack-guide.mp4",
+      "posterUrl": "/assets/blog-ai/blog-power-rack-hero.webp",
+      "posterAlt": "Row of commercial power racks (AI scene illustration)",
+      "durationSeconds": 50,
+      "transcript": "Power rack, half rack or squat rack? I am Alex from WDER. For most commercial gyms, the full power rack is the safe default: an enclosed cage with safeties inside, so members can squat and bench alone. A half rack suits lifting platforms, where Olympic lifters need an open front. A compact squat rack fits studios and tight budgets. Before you buy, check hole spacing, 25 to 50 millimetres in the bench zone, rated safeties and lined J-hooks. Measure ceiling height too: racks stand about 2.3 metres, plus pull-up clearance. And budget the full station: bar, plates, bench and storage. Send WDER your zone dimensions.",
+      "keyPoints": [
+        "Power rack: enclosed cage, safest solo default",
+        "Half rack: open front for Olympic platforms",
+        "Hole spacing 25-50 mm in bench zone, lined J-hooks",
+        "Ceiling: rack 2.24-2.40 m plus pull-up clearance",
+        "Budget bar, plates, bench and storage per station"
+      ],
+      "faqs": [
+        {
+          "question": "Which rack is best for a commercial gym?",
+          "answer": "Full power racks for general members training alone; half racks on Olympic platforms; compact squat racks for studios and secondary stations."
+        },
+        {
+          "question": "How much ceiling height is needed?",
+          "answer": "Catalog racks stand about 2.24-2.40 m; plan roughly 2.7-3.0 m clear height including pull-up clearance."
+        },
+        {
+          "question": "What else must be budgeted per rack?",
+          "answer": "Barbell, plate set with storage, adjustable bench, collars and rated flooring or a platform."
+        }
+      ],
+      "seoTitle": "Power Rack vs Half Rack vs Squat Rack (Video) | WDER",
+      "seoDescription": "Watch Alex from WDER compare power racks, half racks and squat racks for commercial gyms: safety, footprint, hole spacing and ceiling checks, with transcript and FAQs.",
+      "status": "published",
+      "isDemo": false,
+      "createdAt": "2027-01-01T02:35:00.000Z",
+      "updatedAt": "2027-01-01T02:35:00.000Z"
     }
   ],
   "articles": [

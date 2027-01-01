@@ -2795,5 +2795,897 @@ module.exports = [
       "label": "Request a lower-body quote"
     }
   ]
+},
+{
+  "slug": "crunch-3-0-gym-expansion-equipment-buyers-2027",
+  "title": "Crunch 3.0 Expansion: What Bigger Strength-Led Clubs Mean for Equipment Buyers in 2027",
+  "category": "Industry News",
+  "excerpt": "Crunch Fitness franchisees closed 2026 with larger Crunch 3.0 clubs built around expanded strength, turf and recovery. What the December 2026 openings signal for gym equipment procurement in 2027.",
+  "seoTitle": "Crunch 3.0 Expansion: What Bigger Strength-Led Clubs Mean for Equipment Buyers in 2027 | WDER",
+  "seoDescription": "Crunch Fitness franchisees closed 2026 with larger Crunch 3.0 clubs built around expanded strength, turf and recovery. What the December 2026 openings sign",
+  "heroImage": "/assets/blog-ai/blog-news-crunch-hero.webp",
+  "heroAlt": "Large new commercial gym with expanded strength zone and turf lane (AI scene illustration)",
+  "readingMinutes": 6,
+  "publishedAt": "2027-01-01",
+  "updatedAt": "2027-01-01",
+  "answerBox": "Industry news, 29-30 December 2026: Crunch Fitness franchisee Fitness Ventures announced a US$5 million, 40,000 sq ft Crunch 3.0 club in Lubbock, Texas, replacing a roughly 27,000 sq ft club and opening in early 2027, with expanded strength and functional areas, plate-loaded equipment, Olympic lifting platforms, indoor turf and a larger recovery offer (PR Newswire via Morningstar, 29 Dec 2026). For equipment buyers the signal is clear: new big-box clubs are spending floor space and capital on strength capacity, glute and functional zones and recovery, not on longer cardio rows. Distributors and independent operators should plan 2027 orders around duplicated plate-loaded stations, racks and platforms, turf and flooring, and recovery add-ons.",
+  "keyTakeaways": [
+    "News source: PR Newswire via Morningstar, 29 Dec 2026 - Lubbock Crunch 3.0, US$5m, 40,000 sq ft, opening early 2027; trade briefing 30 Dec 2026 reported two further Crunch 3.0 openings around 31 Dec 2026 / 2 Jan 2027.",
+    "Crunch 3.0 layouts expand strength and functional training, Olympic platforms and turf, and add recovery (contrast therapy, red light, sauna) as a named zone.",
+    "Procurement implication: duplicate high-demand plate-loaded stations before adding niche machines; queues, not variety, drive member complaints in big clubs.",
+    "Independent gyms cannot copy the footprint, but can copy the allocation logic: strength first, a glute/abs corner, a turf lane, and one recovery feature."
+  ],
+  "sections": [
+    {
+      "heading": "What was announced in the last week of 2026",
+      "paragraphs": [
+        "On 29 December 2026, Crunch Fitness announced through PR Newswire that its Lubbock, Texas club will relocate across the street to a bigger, brand-new Crunch 3.0 facility at South Plains Mall: a US$5 million, 40,000-square-foot club, up from approximately 27,000 square feet, opening in early 2027 and operated by franchisee Fitness Ventures, LLC. The release lists expanded strength and functional training areas, plate-loaded equipment, Olympic lifting platforms, group fitness and HIIT turf areas, plus a Relax & Recover zone with tanning, hydro-massage, red light therapy, infrared sauna, contrast therapy and cold therapy.",
+        "Trade coverage the following day (The Gym Business Briefing, 30 December 2026) reported the same pattern elsewhere: a US$5 million, 50,000 sq ft Crunch 3.0 club in McKinney, Texas and a US$5 million, 37,000 sq ft Crunch 3.0 club in Kissimmee, Florida, both with soft openings on 31 December 2026 and grand openings on 2 January 2027, each creating more than 70 jobs. One announcement is a relocation; three in one week is a format strategy. Sources are linked in the related pages below; figures are as reported by the companies and trade press, not independently audited by WDER."
+      ],
+      "table": {
+        "caption": "Table 1. Reported Crunch 3.0 openings, late Dec 2026 (company/trade-press figures)",
+        "headers": [
+          "Club",
+          "Reported size",
+          "Reported investment",
+          "Timing"
+        ],
+        "rows": [
+          [
+            "Lubbock, Texas (relocation)",
+            "40,000 sq ft (was ~27,000)",
+            "US$5 million",
+            "Opening early 2027"
+          ],
+          [
+            "McKinney, Texas",
+            "50,000 sq ft",
+            "US$5 million",
+            "Soft open 31 Dec 2026"
+          ],
+          [
+            "Kissimmee, Florida",
+            "37,000 sq ft",
+            "US$5 million",
+            "Soft open 31 Dec 2026"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "The layout logic buyers should copy",
+      "paragraphs": [
+        "Read the equipment lists, not the marketing. Strength and functional areas are described as expanded in every release; cardio is present but no longer the headline. Olympic lifting platforms and indoor turf, once boutique or CrossFit territory, are now standard line items in a high-value, low-price club. Abs and glutes get a named area in the Florida club, confirming that glute training has moved from social-media niche to floor-plan category.",
+        "Recovery is the second structural change. Contrast therapy, infrared sauna, red light and massage chairs are being sold as part of the membership, which means recovery equipment now competes for the same capital budget as strength machines. For a buyer planning a 2027 opening, the question is no longer whether to include a recovery feature, but which single feature fits the budget and plumbing: a sauna, cold plunge, massage chairs or a stretch/mobility corner."
+      ],
+      "image": {
+        "src": "/assets/blog-ai/blog-news-crunch-recovery.webp",
+        "alt": "Gym recovery and glute training area with hip thrust machines (AI scene illustration)",
+        "caption": "AI-generated scene illustration for planning reference; confirm exact model specification before ordering."
+      }
+    },
+    {
+      "heading": "What this means for distributors and importers",
+      "paragraphs": [
+        "Big-box expansion at this pace pulls equipment demand forward: franchise groups opening multiple 35,000-50,000 sq ft clubs need plate-loaded lines, racks, platforms, turf and flooring in container quantities, on construction timelines. Independent distributors who stock duplicated core stations - leg press, chest press, row, lat pulldown, hip thrust, racks - can serve both franchise-adjacent demand and independents copying the format at smaller scale.",
+        "For importers, the risk is lead time, not demand. A club with a signed lease and a grand-opening date cannot wait for a delayed container, so 2027 purchase orders should lock production slots earlier and split shipments so flooring, racks and core strength arrive before finishing items. Confirm net/gross weights and packing volume per model in writing; at this scale, freight planning is part of the equipment specification."
+      ],
+      "table": {
+        "caption": "Table 2. Translating the Crunch 3.0 format to independent gym sizes",
+        "headers": [
+          "Zone",
+          "Big-box signal",
+          "Independent translation"
+        ],
+        "rows": [
+          [
+            "Strength",
+            "Expanded, plate-loaded, duplicated",
+            "Duplicate leg press / chest / row before niche pieces"
+          ],
+          [
+            "Glutes & abs",
+            "Named Abs & Glutes area",
+            "Hip thrust + abduction corner near lower-body zone"
+          ],
+          [
+            "Functional",
+            "HIIT turf, Olympic platforms",
+            "12-20 m turf lane + 1-2 platforms"
+          ],
+          [
+            "Recovery",
+            "Contrast, sauna, red light, massage",
+            "One feature: sauna, plunge or massage chairs"
+          ],
+          [
+            "Cardio",
+            "Present, not headline",
+            "Compact row; protect strength floor share"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How an independent operator should budget the response",
+      "paragraphs": [
+        "You do not need 40,000 sq ft to use this playbook. In a 500-800 m2 club, allocate the largest share of equipment capital to strength, protect a turf lane even if it is short, give glute training a visible corner, and add one recovery item members can photograph and talk about. Content-friendly corners - good light, a clean backdrop, a signature machine - also appear in new big-box designs, because member-generated video is now part of gym marketing.",
+        "Sequence the spend: flooring and racks first (they define the floor), duplicated plate-loaded core second, glute and functional third, recovery last but planned from day one so plumbing and electrical rough-in are not retrofitted. Market budget ranges in our earlier guides are public planning ranges to confirm per project, not quotations."
+      ],
+      "list": [
+        "Strength share of floor and budget rises; cardio row shrinks",
+        "Duplicate core plate-loaded stations to kill peak-hour queues",
+        "Name a glute/abs corner and a turf lane in the floor plan",
+        "Plan one recovery feature with plumbing/electrical from day one",
+        "Lock production and shipping slots early for 2027 openings"
+      ]
+    },
+    {
+      "heading": "Next step for 2027 projects",
+      "paragraphs": [
+        "If you are opening or refitting in 2027, send WDER your floor plan, target opening date and destination country through the inquiry page. WDER can map the strength, glute, functional and recovery zones to catalog models across the W1-W5 series, confirm specifications and weights, and quote the package with customization options such as 25 frame powder-coating colors and 19 cushion microfiber leathers (see /customization).",
+        "News summary based on PR Newswire via Morningstar (29 Dec 2026) and The Gym Business Briefing (30 Dec 2026), linked below. WDER is not affiliated with Crunch Fitness; club names are referenced for industry reporting and analysis only."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Crunch 3.0?",
+      "answer": "Crunch 3.0 is the newer club design reported in December 2026 announcements: larger footprints, expanded strength and functional areas, Olympic platforms, turf and a named recovery zone, replacing older smaller layouts."
+    },
+    {
+      "question": "Why does a franchise announcement matter to independent gyms?",
+      "answer": "Because format leaders set member expectations. When big-box clubs add glute areas, turf and recovery, members start asking independents for the same features, and equipment demand follows."
+    },
+    {
+      "question": "What equipment should distributors stock for 2027?",
+      "answer": "Duplicated core plate-loaded stations, racks and platforms, hip thrust and abduction machines, turf and rubber flooring, and at least one recovery category. Confirm specifications and freight weights per model before committing container space."
+    },
+    {
+      "question": "Where can I read the original announcement?",
+      "answer": "The PR Newswire release via Morningstar dated 29 December 2026 and the 30 December 2026 Gym Business Briefing are linked in the related pages on this article."
+    }
+  ],
+  "relatedLinks": [
+    {
+      "href": "https://www.morningstar.com/news/pr-newswire/20261229ny27408/crunch-franchise-expands-in-lubbock-texas-with-new-crunch-30-gym",
+      "label": "Source: PR Newswire via Morningstar, 29 Dec 2026"
+    },
+    {
+      "href": "https://www.fmconsulting.net/the-gym-business-briefing-wednesday-december-30-2026/",
+      "label": "Source: Gym Business Briefing, 30 Dec 2026"
+    },
+    {
+      "href": "/blog/complete-commercial-gym-equipment-list-by-size",
+      "label": "Equipment list by gym size"
+    },
+    {
+      "href": "/customization",
+      "label": "Frame and cushion customization options"
+    },
+    {
+      "href": "/inquiry",
+      "label": "Request a 2027 project quotation"
+    }
+  ]
+},
+{
+  "slug": "technogym-commercial-gym-equipment-brand-guide",
+  "title": "Technogym Commercial Gym Equipment: Brand Guide and How Buyers Compare Alternatives",
+  "category": "Brand Guide",
+  "excerpt": "Technogym is the premium connected-wellness benchmark in commercial fitness. Its Selection, Artis, Pure Strength and Excite lines explained, which gyms they suit, and how buyers compare factory-direct alternatives like WDER.",
+  "seoTitle": "Technogym Commercial Gym Equipment: Brand Guide and How Buyers Compare Alternatives | WDER",
+  "seoDescription": "Technogym is the premium connected-wellness benchmark in commercial fitness. Its Selection, Artis, Pure Strength and Excite lines explained, which gyms the",
+  "heroImage": "/assets/blog-ai/blog-technogym-hero.webp",
+  "heroAlt": "Premium hotel gym with sleek selectorized strength machines (AI scene illustration, not a brand photo)",
+  "readingMinutes": 6,
+  "publishedAt": "2027-01-01",
+  "updatedAt": "2027-01-01",
+  "answerBox": "Technogym, the Italian manufacturer founded in 1983, positions itself at the premium, design-led, connected end of commercial fitness: selectorized Selection 900/700 strength lines, Artis and Excite+ cardio, Pure Strength plate-loaded machines, Skill athletic equipment and a digital ecosystem (Technogym App / Mywellness) linking equipment, assessment and member training. It suits luxury clubs, hotels, corporate wellness and operators who sell a guided, data-tracked member experience. Buyers comparing alternatives should separate three things: biomechanics and build quality, connected software and service network, and total landed cost per station. WDER is not affiliated with or endorsed by Technogym; this is nominative analysis for buyers, with no brand logos or official images.",
+  "keyTakeaways": [
+    "Technogym lines to know: Selection 900 (connected selectorized), Selection 700 (compact dual stations), Artis / Excite+ cardio, Pure Strength plate-loaded, Skill, Biostrength.",
+    "The brand premium buys design, connected coaching (e.g. Unity Mini on Selection 900), ecosystem software and a global service network - not only steel and weight stacks.",
+    "Best fit: luxury clubs, hotels, corporate and medical-wellness facilities where guided training and brand perception support higher membership prices.",
+    "Factory-direct alternatives compete on cost per station, customization (WDER: 25 frame colors, 19 cushion leathers) and catalog breadth (335 models), without a connected ecosystem claim."
+  ],
+  "sections": [
+    {
+      "heading": "Where Technogym sits in the market",
+      "paragraphs": [
+        "Technogym sells a wellness ecosystem rather than isolated machines. Its business pages group equipment for fitness clubs, hotels, cruise ships, medical centres, apartment complexes and corporate wellness, and the pitch is consistent: assessment, personalized programs, connected equipment and progress tracking in one platform. Industry round-ups for 2026 place Technogym among the leading global commercial providers, specifically for luxury clubs, boutique studios and hotels, citing Italian design and connected ecosystems.",
+        "That positioning matters for procurement. A Technogym quote is rarely the cheapest per station, and it is not meant to be: the operator is buying member-facing design, guided-workout software and service coverage that support premium pricing. If your business model is high-volume, low-price, the same capital usually buys more duplicated strength stations from a factory-direct range - which may serve members better at peak hours."
+      ],
+      "table": {
+        "caption": "Table 1. Technogym commercial lines at a glance (public product pages, accessed Jan 2027)",
+        "headers": [
+          "Line",
+          "Type",
+          "Positioning"
+        ],
+        "rows": [
+          [
+            "Selection 900",
+            "Selectorized strength",
+            "Connected, Unity Mini guidance, Bluetooth tracking"
+          ],
+          [
+            "Selection 700",
+            "Selectorized strength",
+            "Compact, dual-function stations, QR-NFC guidance"
+          ],
+          [
+            "Artis",
+            "Cardio + strength",
+            "Flagship comfort/design, connected"
+          ],
+          [
+            "Excite+",
+            "Cardio",
+            "Commercial cardio range, multiple consoles"
+          ],
+          [
+            "Pure Strength",
+            "Plate-loaded",
+            "Free-weight feel, heavy loading"
+          ],
+          [
+            "Skill / Biostrength",
+            "Athletic / guided strength",
+            "Performance and personalized strength formats"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Selection 900 vs 700: the strength decision most buyers face",
+      "paragraphs": [
+        "Selection is Technogym's selectorized strength family. The 900 version adds the Unity Mini interface: on-screen exercise guidance, range-of-motion and speed feedback, 1RM testing and Bluetooth workout tracking integrated with the Technogym ecosystem. The 700 version is the compact, space-efficient sibling, with dual stations such as leg extension/seated leg curl and abductor/adductor, Smart Pin load selection and QR-NFC exercise guidance through the app.",
+        "For buyers, the comparison question is whether members will actually use connected guidance enough to justify the higher tier across a full circuit. Hotels and corporate gyms, where users train unsupervised and staff is thin, often value guidance most. Strength-led clubs with coaches on the floor often prefer to spend on plate-loaded duplication instead. Neither answer is universal; it follows your staffing model and membership price."
+      ],
+      "image": {
+        "src": "/assets/blog-ai/blog-technogym-detail.webp",
+        "alt": "Close-up of a premium selectorized machine console and weight stack (AI scene illustration, not a brand photo)",
+        "caption": "AI-generated scene illustration for planning reference; confirm exact model specification before ordering."
+      }
+    },
+    {
+      "heading": "Which gyms should shortlist Technogym - and which should not",
+      "paragraphs": [
+        "Shortlist Technogym when brand perception is part of the product: five-star hotels, luxury residential, corporate headquarters, medical wellness and premium clubs where a recognizable design language and app-tracked training help justify rates. The connected ecosystem also suits operators running multiple sites who want consistent member data and programming.",
+        "Think twice when the model is value membership with peak-hour queues. There, cost per working station and duplication decide member satisfaction, and a premium connected circuit can leave the floor short of leg press, chest and row capacity. Also confirm local service coverage, spare-parts lead times and software subscription terms in your country before signing; connected equipment is a multi-year service relationship, not a one-off purchase."
+      ],
+      "table": {
+        "caption": "Table 2. Buyer comparison framework: premium connected brand vs factory-direct range",
+        "headers": [
+          "Factor",
+          "Technogym (public positioning)",
+          "WDER factory-direct range"
+        ],
+        "rows": [
+          [
+            "Core offer",
+            "Design + connected ecosystem + service",
+            "335 catalog models, W1-W5 series, project supply"
+          ],
+          [
+            "Strength format",
+            "Selection selectorized, Pure Strength plate-loaded",
+            "Selectorized, plate-loaded, racks, lower-body specialty"
+          ],
+          [
+            "Customization",
+            "Atelier / finish options on selected lines",
+            "25 frame powder-coating colors, 19 cushion leathers"
+          ],
+          [
+            "Software",
+            "App, Mywellness, Unity Mini guidance",
+            "No connected-ecosystem claim; confirm per model"
+          ],
+          [
+            "Best fit",
+            "Luxury, hotel, corporate, medical wellness",
+            "Value-to-mid clubs, distributors, importers, projects"
+          ],
+          [
+            "Verify before buying",
+            "Service network, subscriptions, console support",
+            "Specs, weights, packing, spare parts, landed cost"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "How to compare fairly: a station-by-station method",
+      "paragraphs": [
+        "Compare like with like. List the exact stations your floor needs, then price the same list from each supplier including freight, duties, installation, warranty terms and spare wear parts (pads, belts, cables). Add software subscriptions and service contracts over five years for connected lines. Only then compare cost per station and cost per member visit; headline machine prices hide the real gap in both directions.",
+        "Test biomechanics with your own coaches: seat adjustment range, start positions, stack increments and whether the heaviest stack serves your strongest members. Ask every supplier, premium or factory-direct, for reference specifications in writing and for what is not included. A supplier who will not put dimensions, net/gross weight and spare-parts pricing in writing is a risk at any price point."
+      ],
+      "list": [
+        "Price the identical station list, landed and installed",
+        "Add 5-year software/service costs for connected equipment",
+        "Test adjustment range and stack top-end with real users",
+        "Confirm local service, spare parts and console support life",
+        "Match brand tier to membership price, not to ego"
+      ]
+    },
+    {
+      "heading": "Bottom line and next step",
+      "paragraphs": [
+        "Technogym earned its premium position through design, biomechanics research and a genuinely integrated digital ecosystem, and for the right facility that package is worth paying for. For value and mid-market clubs, distributors and importers, a broad factory-direct catalog with customization can deliver more working stations per budget. The correct choice is the one your membership price and staffing model can support for five years.",
+        "Send WDER your station list through the inquiry page for a like-for-like comparison quote, including frame and cushion customization from /customization. Trademark note: Technogym, Selection, Artis, Excite, Pure Strength, Skill, Biostrength, Unity and Mywellness are trademarks of their owner. WDER is not affiliated with, sponsored or endorsed by Technogym; names are used nominatively for analysis. Public sources: technogym.com business and Selection pages, accessed January 2027, linked below."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Technogym good for commercial gyms?",
+      "answer": "Yes, particularly luxury clubs, hotels and corporate or medical wellness facilities that value design, guided connected training and a global service network, and whose membership pricing supports premium equipment."
+    },
+    {
+      "question": "What is the difference between Selection 900 and 700?",
+      "answer": "Selection 900 is the connected tier with Unity Mini guidance and Bluetooth tracking. Selection 700 is compact and space-efficient, with dual-function stations and QR-NFC app guidance. Both are selectorized strength lines."
+    },
+    {
+      "question": "Why do some gyms choose factory-direct equipment instead?",
+      "answer": "Cost per station and duplication. Value clubs often prefer more working stations, customization and catalog breadth for the same capital, accepting that there is no connected coaching ecosystem."
+    },
+    {
+      "question": "Is WDER affiliated with Technogym?",
+      "answer": "No. WDER is an independent manufacturer/supplier. This article references Technogym nominatively for buyer analysis only, without logos, official images or any endorsement."
+    }
+  ],
+  "relatedLinks": [
+    {
+      "href": "https://www.technogym.com/en-IE/business-equipment-strength/",
+      "label": "Source: Technogym business strength page"
+    },
+    {
+      "href": "https://www.technogym.com/en-US/category/selection/",
+      "label": "Source: Technogym Selection line page"
+    },
+    {
+      "href": "/products",
+      "label": "Browse WDER catalog models"
+    },
+    {
+      "href": "/customization",
+      "label": "WDER customization options"
+    },
+    {
+      "href": "/inquiry",
+      "label": "Request a like-for-like station quote"
+    }
+  ]
+},
+{
+  "slug": "pendulum-squat-machine-buying-guide-commercial-gym",
+  "title": "Pendulum Squat Machine Buying Guide: Footprint, Loading and Who It Is For",
+  "category": "Lower Body Equipment",
+  "excerpt": "Pendulum squats are the quad machine serious lifters request by name. Compare pendulum, hack and belt squat stations by footprint, resistance curve, loading and member range before you buy.",
+  "seoTitle": "Pendulum Squat Machine Buying Guide: Footprint, Loading and Who It Is For | WDER",
+  "seoDescription": "Pendulum squats are the quad machine serious lifters request by name. Compare pendulum, hack and belt squat stations by footprint, resistance curve, loadin",
+  "heroImage": "/assets/blog-ai/blog-pendulum-squat-hero.webp",
+  "heroAlt": "Athlete using a plate-loaded pendulum squat machine (AI scene illustration)",
+  "readingMinutes": 6,
+  "publishedAt": "2027-01-01",
+  "updatedAt": "2027-01-01",
+  "answerBox": "A pendulum squat machine loads the quads through a swinging lever arc that feels heaviest in the deep, stretched position - exactly where hack squats often feel awkward and leg press runs out of range. For commercial gyms with a serious lower-body zone, one pendulum squat beside leg press and hack squat is a differentiator members notice and film. Catalog examples run about 1.95-2.30 m long and 1.00-1.55 m wide, at 230-265 kg net weight, so plan the working zone, plate storage and floor loading before comparing price. Confirm counterbalance, safety stops and shoulder-pad adjustment on the exact model.",
+  "keyTakeaways": [
+    "Pendulum squat = quad-biased, deep-range loading with an arc resistance curve; it complements, not replaces, leg press and hack squat.",
+    "WDER catalog examples: W5-067 Super Pendulum Squat 1950 x 1550 x 1900 mm, 230/275 kg; W5-068 2050 x 1550 x 1900 mm, 265/310 kg; W4-020 2300 x 1000 x 1850 mm, 240/280 kg.",
+    "Check counterweight / starting resistance so beginners and rehab users can start light, and safety stops for solo training.",
+    "Budget plates and storage with the station; strong users load it heavy and will strip nearby racks if no plate tree is provided."
+  ],
+  "sections": [
+    {
+      "heading": "Why pendulum squats became a requested station",
+      "paragraphs": [
+        "Short-form training content turned the pendulum squat from bodybuilding-gym rarity into a machine members ask for on tours. The appeal is the feel: the lever swings on a pendulum arc, the torso stays supported, and resistance rises as the knees travel forward and quads lengthen. Coaches program it for quad hypertrophy work that is hard to replicate with a barbell without significant spinal load or ankle mobility.",
+        "For operators, it is a positioning purchase. A gym with leg press, hack squat, pendulum squat, belt squat and hip thrust owns a complete lower-body story; a gym with only leg press and extension does not. The pendulum is usually the fourth or fifth lower-body station, bought when the basics are duplicated and the club wants a reason for serious lifters to choose it."
+      ],
+      "table": {
+        "caption": "Table 1. Pendulum vs hack vs belt squat",
+        "headers": [
+          "Factor",
+          "Pendulum squat",
+          "Hack squat",
+          "Belt squat"
+        ],
+        "rows": [
+          [
+            "Bias",
+            "Quads, deep stretch",
+            "Quads, guided sled",
+            "Upright squat pattern, hips"
+          ],
+          [
+            "Spinal load",
+            "Low-moderate, shoulder pads",
+            "Moderate, shoulder pads",
+            "Minimal, load at hips"
+          ],
+          [
+            "Typical footprint",
+            "~2.0 x 1.55 m",
+            "~1.4-1.8 x 1.4-1.5 m",
+            "~2.3 x 1.6 m"
+          ],
+          [
+            "Skill",
+            "Low-moderate",
+            "Low",
+            "Low-moderate"
+          ],
+          [
+            "Role",
+            "Specialty quad station",
+            "Core quad station",
+            "Back-friendly volume"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Footprint, weight and floor planning",
+      "paragraphs": [
+        "Use catalog dimensions as the planning base. WDER W5-067 Super Pendulum Squat is listed at 1950 x 1550 x 1900 mm and 230 kg net / 275 kg gross; the heavier W5-068 at 2050 x 1550 x 1900 mm and 265/310 kg; the narrower W4-020 Pendulum at 2300 x 1000 x 1850 mm and 240/280 kg. Width differences reflect frame and plate-horn layout, so confirm which dimension includes loaded plates on the exact model.",
+        "Add loading clearance on the plate-horn sides and a clear entry at the platform. Total floor load is machine plus plates plus lifter, concentrated through the frame feet; on suspended floors or over parking structures, have the building engineer confirm point loads. Place the pendulum inside the lower-body cluster so supersets with leg extension or walking lunges do not cross walkways."
+      ],
+      "image": {
+        "src": "/assets/blog-ai/blog-pendulum-squat-detail.webp",
+        "alt": "Close-up of pendulum squat lever arm and loaded plates (AI scene illustration)",
+        "caption": "AI-generated scene illustration for planning reference; confirm exact model specification before ordering."
+      }
+    },
+    {
+      "heading": "The specification checks that matter",
+      "paragraphs": [
+        "Starting resistance is the first check. Some pendulum designs are heavy before plates are added; a counterbalance or light starting load decides whether beginners, smaller members and return-from-injury users can use the station at all. Second, shoulder-pad and back-pad adjustment: pad height and angle must fit users roughly 150-195 cm without forcing neck pressure. Third, safety stops or a catch system that lets a solo lifter finish a hard set safely at the bottom.",
+        "Fourth, footplate size and grip: stance width and foot height change quad versus glute emphasis, and members will experiment. Fifth, plate horn length and storage: confirm horn diameter (50 mm Olympic standard), usable loading length and whether storage horns are integrated. Finally, ask for spare pad pricing; shoulder pads are the wear item on this machine."
+      ],
+      "list": [
+        "Counterbalance / light starting resistance confirmed",
+        "Shoulder and back pad adjustment for 150-195 cm users",
+        "Safety stops operable solo at the bottom position",
+        "Large grip footplate with stance options",
+        "Plate storage and spare shoulder pads in the order"
+      ]
+    },
+    {
+      "heading": "How many, and where it sits in the lower-body budget",
+      "paragraphs": [
+        "One pendulum squat serves most clubs; duplicate leg press and hack squat first, because they serve more members per hour. Large bodybuilding-focused clubs may add a second pendulum only after queues form on the first at peak times. In a compact studio, a pendulum is a luxury after leg press, a squat pattern (rack or belt squat) and hip thrust are covered.",
+        "Sequence lower-body capital by utilization: leg press, hack or belt squat, hip thrust, leg extension/curl, then pendulum as the specialty differentiator. That order protects beginners and general members first, while still giving advanced lifters the station they travel for."
+      ],
+      "table": {
+        "caption": "Table 2. Lower-body station priority by club type",
+        "headers": [
+          "Club type",
+          "Buy first",
+          "Pendulum timing"
+        ],
+        "rows": [
+          [
+            "Boutique studio",
+            "Leg press, rack/Smith, hip thrust",
+            "Only if quad specialty is the brand"
+          ],
+          [
+            "Mid-size club",
+            "Leg press, hack/belt, hip thrust, ext/curl",
+            "Next specialty station"
+          ],
+          [
+            "Large / bodybuilding club",
+            "Duplicated core + full cluster",
+            "One, then duplicate on queues"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Ordering checks and next step",
+      "paragraphs": [
+        "Confirm exact model dimensions, net/gross weight, counterbalance specification, pad adjustment, safety-stop design, plate-horn size and spare-pad pricing in writing. At roughly 275-310 kg gross, freight is material; combining the pendulum with other lower-body stations in one container order usually improves landed cost versus single-unit shipping. Frame color and cushion leather can be specified from WDER customization options (25 powder-coating colors, 19 microfiber leathers, /customization).",
+        "Send WDER your lower-body zone plan through the inquiry page and the team will confirm current pendulum squat catalog models and quote the station with plates, storage and flooring as one package."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is a pendulum squat better than a hack squat?",
+      "answer": "They do different jobs. Hack squat is a core guided quad station for all levels; pendulum squat adds deep-range, arc-loaded quad work that advanced members seek. Most clubs buy hack or belt squat first, pendulum next."
+    },
+    {
+      "question": "How much space does a pendulum squat machine need?",
+      "answer": "Catalog units run about 1.95-2.30 m long and 1.00-1.55 m wide. Add plate-loading clearance and entry space; plan a working zone near 3.0 x 2.3 m and confirm the exact model."
+    },
+    {
+      "question": "Can beginners use a pendulum squat?",
+      "answer": "Yes if starting resistance is light or counterbalanced and safety stops are set correctly. Confirm starting load with the supplier; some designs are heavy unloaded."
+    },
+    {
+      "question": "What should be ordered with a pendulum squat?",
+      "answer": "Dedicated plates and storage, spare shoulder pads, and flooring rated for the loaded footprint. Confirm pad replacement cost before production."
+    }
+  ],
+  "relatedLinks": [
+    {
+      "href": "/products",
+      "label": "Browse lower-body equipment"
+    },
+    {
+      "href": "/blog/plate-loaded-leg-press-vs-hack-squat-lower-body-machine",
+      "label": "Leg press vs hack squat guide"
+    },
+    {
+      "href": "/blog/belt-squat-machine-vs-barbell-squat-commercial-gym",
+      "label": "Belt squat vs barbell squat"
+    },
+    {
+      "href": "/customization",
+      "label": "Frame and cushion customization"
+    },
+    {
+      "href": "/inquiry",
+      "label": "Request a lower-body zone quote"
+    }
+  ]
+},
+{
+  "slug": "iso-lateral-plate-loaded-machines-guide-chest-press-row-lat-pulldown",
+  "title": "Iso-Lateral Plate-Loaded Machines Guide: Chest Press, Row and Lat Pulldown",
+  "category": "Strength Machines",
+  "excerpt": "Iso-lateral (independent-arm) plate-loaded machines are now a baseline expectation in serious strength zones. How to specify chest press, row and lat pulldown stations by arm independence, footprint and loading.",
+  "seoTitle": "Iso-Lateral Plate-Loaded Machines Guide: Chest Press, Row and Lat Pulldown | WDER",
+  "seoDescription": "Iso-lateral (independent-arm) plate-loaded machines are now a baseline expectation in serious strength zones. How to specify chest press, row and lat pulld",
+  "heroImage": "/assets/blog-ai/blog-iso-lateral-hero.webp",
+  "heroAlt": "Athlete using an iso-lateral plate-loaded chest press (AI scene illustration)",
+  "readingMinutes": 6,
+  "publishedAt": "2027-01-01",
+  "updatedAt": "2027-01-01",
+  "answerBox": "Iso-lateral plate-loaded machines let each arm work independently, so the stronger side cannot take over and members can train one arm at a time for balance and rehab-friendly work. In 2026 equipment trend coverage, iso-lateral chest press, row and shoulder stations are described as a baseline expectation in major gym chains rather than an upgrade. For buyers, the checks are true arm independence (separate plate horns per side), convergent or divergent path, seat and chest-pad adjustment, and footprint with loading clearance. Confirm independent-arm configuration on the exact catalog model before ordering, because not every plate-loaded press or row is iso-lateral.",
+  "keyTakeaways": [
+    "Iso-lateral = independent arms, separate loading per side; verify separate plate horns, not a shared lever.",
+    "Priority stations: chest press, row (high/low), lat pulldown / wide pulldown, then shoulder press.",
+    "Catalog press/row/pulldown footprints commonly run 1.4-2.0 m in each dimension; add 0.6-0.8 m loading clearance per side.",
+    "Plate inventory is part of the purchase: iso-lateral stations consume plates on both sides at peak hours."
+  ],
+  "sections": [
+    {
+      "heading": "Why independent arms became the standard",
+      "paragraphs": [
+        "Members learned unilateral training from coaches and content: single-arm rows, split-stance presses and one-side-at-a-time machine work to fix left-right imbalances. Iso-lateral machines build that into the station. Each arm loads separately, so a weaker side sets its own weight, and the fixed path keeps the movement safe without a spotter.",
+        "Operators like the utilization math. One iso-lateral chest press serves bilateral heavy work, single-arm work and alternating work, which keeps the station busy across member types. That versatility is why trend reports for 2026 treat iso-lateral options in chest, row and shoulder stations as expected in new strength-zone builds."
+      ],
+      "table": {
+        "caption": "Table 1. Iso-lateral vs fixed-lever plate-loaded vs selectorized",
+        "headers": [
+          "Factor",
+          "Iso-lateral plate-loaded",
+          "Fixed-lever plate-loaded",
+          "Selectorized"
+        ],
+        "rows": [
+          [
+            "Arm independence",
+            "Yes, separate horns",
+            "No, shared lever",
+            "Usually shared stack"
+          ],
+          [
+            "Max loading",
+            "Very high, plate-limited",
+            "Very high",
+            "Stack-limited"
+          ],
+          [
+            "Unilateral work",
+            "Built in",
+            "Awkward",
+            "Limited"
+          ],
+          [
+            "Changeover",
+            "Load plates both sides",
+            "Load plates",
+            "Pin change, fastest"
+          ],
+          [
+            "Best for",
+            "Serious strength zones",
+            "Heavy bilateral work",
+            "Beginners, hotels, circuits"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "The three stations to specify first",
+      "paragraphs": [
+        "Chest press first: an iso-lateral incline or flat press is the most-used upper-body plate-loaded station in most clubs. WDER catalog chest press examples show the footprint class, from W5-033 Chest Press at 1400 x 1520 x 1600 mm (185/225 kg) to W5-096 Adjustable Chest Press at 2000 x 1270 x 1670 mm (315/370 kg); confirm which models are configured with independent arms. Second, row: high row and low row cover different back angles, with catalog examples such as W5-001 Row High Back at 2000 x 1500 x 2150 mm and W5-004 Low Row Pull Back at 1600 x 1500 x 1600 mm.",
+        "Third, lat pulldown or wide pulldown: plate-loaded pulldowns let strong members exceed stack limits and train one side at a time. Catalog lat examples include W5-002 Lat Pull Down at 1800 x 1320 x 2000 mm and W5-003 at 1600 x 1500 x 2300 mm. In every case, ask the supplier to confirm in writing: independent arms yes/no, horn length per side, and starting resistance per arm."
+      ],
+      "image": {
+        "src": "/assets/blog-ai/blog-iso-lateral-row.webp",
+        "alt": "Athlete using an iso-lateral plate-loaded row machine (AI scene illustration)",
+        "caption": "AI-generated scene illustration for planning reference; confirm exact model specification before ordering."
+      }
+    },
+    {
+      "heading": "Path, handles and adjustment: details members feel",
+      "paragraphs": [
+        "Convergent paths bring the hands closer together at contraction, mimicking dumbbell pressing; divergent or wide paths emphasize stretch. Neither is universally better, but a chest press and a row with different path characters give the floor variety. Handles should offer neutral and pronated options on rows and pulldowns, with grip diameter that suits smaller hands as well as strong lifters.",
+        "Seat height, chest-pad depth and start-position adjustment decide who can use the station. A press that only fits 180 cm lifters will sit idle in a general club. Check range-of-motion limiters for shoulder-friendly starts, and confirm pad replacement availability, since chest and seat pads wear first on row and press stations."
+      ],
+      "list": [
+        "Separate plate horns and independent arms confirmed in writing",
+        "Convergent/divergent path stated per station",
+        "Neutral + pronated handle options on row/pulldown",
+        "Seat, chest-pad and start-position adjustment range",
+        "Spare pads and grip replacement availability"
+      ]
+    },
+    {
+      "heading": "Layout and plate logistics",
+      "paragraphs": [
+        "Iso-lateral stations are wide once loaded: frame width plus plates plus a member loading each side. Plan 0.6-0.8 m clearance on both sides and keep walkways out of the loading swing. Group chest press, row and pulldown as an upper-body plate-loaded row with a shared plate tree every two stations, so plates live where they are used.",
+        "Count plates honestly. Three iso-lateral stations at peak hour can hold 600-900 kg of plates between them. If the plate inventory is not budgeted, members strip racks and leg press, and every station feels broken. Include plates, storage and flooring in the same quotation."
+      ],
+      "table": {
+        "caption": "Table 2. Upper-body iso-lateral row planning",
+        "headers": [
+          "Station",
+          "Typical catalog footprint",
+          "Layout note"
+        ],
+        "rows": [
+          [
+            "Chest press",
+            "~1.4-2.0 x 1.3-1.7 m",
+            "Incline + flat if space allows"
+          ],
+          [
+            "High / low row",
+            "~1.6-2.0 x 1.5 m",
+            "Chest-pad clearance behind"
+          ],
+          [
+            "Lat / wide pulldown",
+            "~1.6-1.8 x 1.3-1.5 m",
+            "Ceiling height check 2.0-2.3 m"
+          ],
+          [
+            "Plate storage",
+            "Tree every 2 stations",
+            "Keeps loading sides clear"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Ordering checks and next step",
+      "paragraphs": [
+        "For each model, confirm independent-arm configuration, dimensions, net/gross weight, horn size and length, starting resistance, adjustment range and spare-pad pricing in writing. Specify frame color and cushion leather from WDER customization (25 powder-coating colors, 19 microfiber leathers) so the plate-loaded row matches the rest of the floor.",
+        "Send WDER your upper-body zone dimensions through the inquiry page. The team will confirm which catalog chest press, row and pulldown models are iso-lateral configured and quote the row with plates and storage included."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does iso-lateral mean on a gym machine?",
+      "answer": "Each arm moves and loads independently, with separate plate horns per side. Members can train both arms together, one at a time, or alternating, and the stronger side cannot compensate for the weaker."
+    },
+    {
+      "question": "Which iso-lateral machines should a gym buy first?",
+      "answer": "Chest press, row and lat/wide pulldown cover push, horizontal pull and vertical pull. Shoulder press is usually fourth. Duplicate the chest press before adding niche angles in large clubs."
+    },
+    {
+      "question": "Are all plate-loaded press and row machines iso-lateral?",
+      "answer": "No. Some use a shared fixed lever. Always confirm independent arms and separate plate horns on the exact model in writing before ordering."
+    },
+    {
+      "question": "How many plates does an iso-lateral row need?",
+      "answer": "Budget generously: three busy stations can hold 600-900 kg of plates at peak hour. Include plate trees between stations in the same order."
+    }
+  ],
+  "relatedLinks": [
+    {
+      "href": "/products",
+      "label": "Browse strength machines"
+    },
+    {
+      "href": "/blog/plate-loaded-vs-selectorized-machines-commercial-gym",
+      "label": "Plate-loaded vs selectorized guide"
+    },
+    {
+      "href": "/blog/how-to-plan-a-strength-training-zone-racks-plate-loaded-free-weights",
+      "label": "Strength zone planning"
+    },
+    {
+      "href": "/customization",
+      "label": "Frame and cushion customization"
+    },
+    {
+      "href": "/inquiry",
+      "label": "Request an upper-body row quote"
+    }
+  ]
+},
+{
+  "slug": "commercial-power-rack-vs-half-rack-vs-squat-rack-buying-guide",
+  "title": "Commercial Power Rack vs Half Rack vs Squat Rack: Buying Guide for Gyms",
+  "category": "Racks & Smith Machines",
+  "excerpt": "Power rack, half rack or squat rack? Compare footprint, safeties, attachments and member flow, with catalog dimensions, so your strength zone buys the right rack the first time.",
+  "seoTitle": "Commercial Power Rack vs Half Rack vs Squat Rack: Buying Guide for Gyms | WDER",
+  "seoDescription": "Power rack, half rack or squat rack? Compare footprint, safeties, attachments and member flow, with catalog dimensions, so your strength zone buys the righ",
+  "heroImage": "/assets/blog-ai/blog-power-rack-hero.webp",
+  "heroAlt": "Row of commercial power racks with benches and bumper plates (AI scene illustration)",
+  "readingMinutes": 6,
+  "publishedAt": "2027-01-01",
+  "updatedAt": "2027-01-01",
+  "answerBox": "For most commercial gyms, full power racks are the safest default for barbell training: four uprights, adjustable safeties inside the cage and room for squat, bench and rack pulls in one station. Half racks suit platforms and Olympic lifting areas where bar path freedom matters, and compact squat racks suit studios and budget builds where footprint is tight. Catalog squat rack examples run from 1350 x 1250 x 2340 mm to 1880 x 1565 x 2370 mm, so measure ceiling height, platform depth and bench storage before choosing. Specify upright hole spacing, safety type, J-hook lining and attachment compatibility in writing.",
+  "keyTakeaways": [
+    "Power rack = enclosed cage, best solo safety; half rack = open front for platforms; squat rack = compact and economical.",
+    "Ceiling height is the silent constraint: catalog racks stand about 2.24-2.40 m, plus pull-up clearance.",
+    "Fine hole spacing (25-50 mm in bench zone), lined J-hooks and rated safeties matter more than frame color.",
+    "Budget the full station: barbell, plates, bench, platform/flooring and storage, not the rack alone."
+  ],
+  "sections": [
+    {
+      "heading": "Three rack formats, three jobs",
+      "paragraphs": [
+        "A power rack (full cage) encloses the lifter between four uprights. Safeties run inside the cage, so a failed squat or bench press is caught without a spotter, and pin or strap safeties double as rack-pull supports. It is the format general commercial gyms should default to, because members of every level train alone at peak hours.",
+        "A half rack keeps two main uprights with safety spotter arms projecting forward, usually paired with a lifting platform. Olympic lifters and athletes prefer the open front for cleans, jerks and barbell cycling. A squat rack or squat stand is the compact, lower-cost option: two uprights, J-hooks and short safeties, ideal for studios, garage-style zones and secondary stations, but less forgiving for failed lifts."
+      ],
+      "table": {
+        "caption": "Table 1. Power rack vs half rack vs squat rack",
+        "headers": [
+          "Factor",
+          "Power rack",
+          "Half rack",
+          "Squat rack"
+        ],
+        "rows": [
+          [
+            "Safety for solo lifting",
+            "Highest, enclosed safeties",
+            "Good with spotter arms",
+            "Basic, short safeties"
+          ],
+          [
+            "Footprint",
+            "Largest",
+            "Medium + platform",
+            "Smallest"
+          ],
+          [
+            "Olympic lifting",
+            "Inside cage limits",
+            "Best, open front",
+            "Limited"
+          ],
+          [
+            "Attachments",
+            "Most options",
+            "Good",
+            "Few"
+          ],
+          [
+            "Best for",
+            "General commercial gyms",
+            "Athletic / platform zones",
+            "Studios, secondary stations"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Footprint and ceiling: measure before you fall in love",
+      "paragraphs": [
+        "WDER catalog squat rack examples illustrate the range: W1-049 Squat Rack at 1350 x 1250 x 2340 mm (74/95 kg), W1-018 at 1838 x 1410 x 2240 mm (200/230 kg), W1-034 at 1880 x 1422 x 2370 mm and W1-035 at 1880 x 1565 x 2370 mm. Depth grows when plate storage pegs and rear uprights are added, and working depth grows again with a bench inside and a lifter walking out a squat.",
+        "Ceiling height ends more rack plans than floor area. A 2.37 m rack plus pull-up head clearance needs roughly 2.7-3.0 m of clear height, and tall members pressing overhead need more. Check beams, ducts and lighting over the rack row, not just the room's nominal ceiling height, and confirm whether the rack must be bolted to the floor or platform."
+      ],
+      "image": {
+        "src": "/assets/blog-ai/blog-power-rack-detail.webp",
+        "alt": "Close-up of power rack upright holes, safety arm and barbell (AI scene illustration)",
+        "caption": "AI-generated scene illustration for planning reference; confirm exact model specification before ordering."
+      }
+    },
+    {
+      "heading": "Specification checks: holes, safeties, hooks, steel",
+      "paragraphs": [
+        "Hole spacing decides bench-press setup quality. Fine spacing of 25-50 mm through the bench zone lets lifters set safeties just below chest height; coarse 75-100 mm spacing forces compromises. Confirm hole diameter and attachment standard so future dip bars, landmines, monolift attachments or cable add-ons actually fit your uprights.",
+        "Safeties should be rated and easy to adjust: pin-and-pipe, flip-down or strap safeties all work when members actually set them. J-hooks need protective lining so barbell knurling survives, and UHMW or roller hooks help centering. Ask for upright steel size and thickness, total rack weight and load rating in writing; a heavy rack that does not rock during re-racking is a safety feature, not a luxury."
+      ],
+      "list": [
+        "Hole spacing 25-50 mm in bench zone, hole size stated",
+        "Rated safeties members can adjust without tools",
+        "Lined J-hooks, spare hook availability",
+        "Upright steel size/thickness and load rating in writing",
+        "Bolt-down requirement and platform compatibility"
+      ]
+    },
+    {
+      "heading": "How many racks, and what goes with each",
+      "paragraphs": [
+        "Rack count follows peak-hour barbell demand. A 300 m2 studio often runs 2-3 racks; a 600-800 m2 club 4-6; large strength-led clubs duplicate beyond that before adding specialty machines, because racks serve squat, bench, press, rows and pull-ups in one footprint. Watch queues at 17:00-19:00, not average utilization.",
+        "Each rack station needs a barbell, a plate set with storage, an adjustable bench that can be stored vertically, collars and flooring or a platform rated for dropped deadlifts nearby. Under-budgeting plates and benches is the classic mistake: the rack stands ready while members hunt for a bench. Quote the complete station, and specify frame color from customization options so the rack row matches the floor."
+      ],
+      "table": {
+        "caption": "Table 2. Rack count and station package planning",
+        "headers": [
+          "Gym size",
+          "Racks",
+          "Per-station package"
+        ],
+        "rows": [
+          [
+            "100-300 m2 studio",
+            "2-3",
+            "Bar, plates, bench, collars"
+          ],
+          [
+            "400-800 m2 club",
+            "4-6",
+            "Plus platform or deadlift zone"
+          ],
+          [
+            "1,000 m2+ club",
+            "6+ duplicated",
+            "Plus specialty attachments row"
+          ]
+        ]
+      }
+    },
+    {
+      "heading": "Ordering checks and next step",
+      "paragraphs": [
+        "Confirm exact model dimensions, ceiling requirement, net/gross weight, hole spacing and size, safety and J-hook specification, load rating, bolt-down needs and attachment list in writing. Racks ship as long steel; combining racks with benches, plates and other strength stations in one order usually improves freight economics. Frame powder-coating colors (25 options) and cushion leathers for benches (19 options) are on /customization.",
+        "Send WDER your strength-zone dimensions and ceiling height through the inquiry page, and the team will confirm rack models from the catalog and quote complete stations with bars, plates and benches."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is a power rack or half rack better for a commercial gym?",
+      "answer": "Power racks are the safer default for general members training alone. Half racks suit platform and Olympic lifting areas where an open front matters. Many clubs run both: cages for general strength, half racks on platforms."
+    },
+    {
+      "question": "How much ceiling height does a power rack need?",
+      "answer": "Catalog racks stand about 2.24-2.40 m. Add pull-up clearance and overhead press space; plan roughly 2.7-3.0 m clear height and check beams and ducts above the rack row."
+    },
+    {
+      "question": "What hole spacing should a commercial rack have?",
+      "answer": "25-50 mm spacing through the bench zone allows precise safety and J-hook settings. Confirm hole diameter so attachments fit, and ask for the attachment list before ordering."
+    },
+    {
+      "question": "How many racks does a gym need?",
+      "answer": "Roughly 2-3 for a studio, 4-6 for a mid-size club, more for large strength-led clubs. Judge by peak-hour queues, and budget bar, plates and bench for every rack."
+    }
+  ],
+  "relatedLinks": [
+    {
+      "href": "/products",
+      "label": "Browse racks and Smith machines"
+    },
+    {
+      "href": "/blog/commercial-smith-machine-buying-guide-size-weight-stack-safety",
+      "label": "Smith machine buying guide"
+    },
+    {
+      "href": "/blog/how-to-plan-a-strength-training-zone-racks-plate-loaded-free-weights",
+      "label": "Strength zone planning"
+    },
+    {
+      "href": "/customization",
+      "label": "Frame and cushion customization"
+    },
+    {
+      "href": "/inquiry",
+      "label": "Request a rack station quote"
+    }
+  ]
 }
 ];
