@@ -1295,7 +1295,7 @@ function renderDocument(pathname, body, data, url) {
     <div class="footer-notes"><p><strong>Catalog prices</strong> are USD references shown as supplied. Confirm the current quote, freight, MOQ and order terms for your project.</p><p><strong>Customization:</strong> ${CUSTOMIZATION.frameColors.length} powder-coating frame colors and ${CUSTOMIZATION.cushionColors.length} cushion leathers, with PANTONE matching available. <a href="/customization">See color codes</a>.</p><p><strong>Next step:</strong> send your equipment list, quantities and destination country, and WDER will prepare a project quotation.</p></div>
     <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${escapeHtml(data.settings.brandName)}. Commercial gym equipment &amp; OEM supply.</span><span class="footer-bottom-links"><a href="${escapeHtml(isZhPlaceholder ? (pathname.replace(/^\/zh/, '') || '/') : pathname)}">English</a><a href="${escapeHtml(isZhPlaceholder ? pathname : `/zh${pathname === '/' ? '' : pathname}`)}">中文</a><a href="/sitemap.xml">Sitemap</a><a href="/admin">Admin</a><a href="#top">Back to top ↑</a></span></div>
   </footer>`;
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><link rel="alternate" hreflang="en" href="${escapeHtml(canonical)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=10"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=5" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>${escapeHtml(seo.title)}</title><meta name="description" content="${escapeHtml(seo.description)}"><link rel="canonical" href="${escapeHtml(canonical)}">${`<meta name="google-site-verification" content="${escapeHtml(process.env.GOOGLE_SITE_VERIFICATION || 'gbnpOUOBsSJXZP2AACMKdHrRs1KBzjRsnpcTsMcf9oU')}">`}<meta property="og:type" content="${escapeHtml(seo.ogType || 'website')}"><meta property="og:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><meta property="og:title" content="${escapeHtml(seo.title)}"><meta property="og:description" content="${escapeHtml(seo.description)}"><meta property="og:url" content="${escapeHtml(canonical)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escapeHtml(seo.image && seo.image.startsWith('http') ? seo.image : siteUrl() + (seo.image || '/assets/illustrative-gym.png'))}"><link rel="alternate" hreflang="en" href="${escapeHtml(canonical)}"><link rel="alternate" hreflang="x-default" href="${escapeHtml(canonical)}">${isZhPlaceholder ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}${pathname === '/' ? '<link rel="preload" href="/assets/illustrative-gym.png" as="image" fetchpriority="high">' : ''}<link rel="stylesheet" href="/styles.css?v=10"><script type="application/ld+json">${safeJson(schemas)}</script><script src="/app.js?v=5" defer></script></head><body class="public-body">${nav}${body}${footer}<a class="whatsapp-float" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener" aria-label="Chat with WDER on WhatsApp">WhatsApp</a></body></html>`;
 }
 
 function breadcrumbSchema(pathname) {
@@ -1358,6 +1358,22 @@ function staticFile(req, res, pathname) {
       }
     } catch {}
   }
+  if (!resolved && !isUpload && !relative.includes('/')) {
+    // Favicon set committed as base64 chunks in public/assets/b64
+    // (binary cannot go through the GitHub connector).
+    const name = path.basename(relative);
+    const chunkDir = path.join(ROOT, 'public', 'assets', 'b64');
+    try {
+      const parts = fs.readdirSync(chunkDir).filter((f) => f.startsWith(`${name}.`)).sort();
+      if (parts.length) {
+        const destDir = path.join(WRITABLE_DIR, 'icon-cache');
+        fs.mkdirSync(destDir, { recursive: true });
+        const dest = path.join(destDir, name);
+        fs.writeFileSync(dest, Buffer.from(parts.map((f) => fs.readFileSync(path.join(chunkDir, f), 'utf8')).join(''), 'base64'));
+        resolved = dest;
+      }
+    } catch {}
+  }
   if (!resolved && isUpload) {
     // Videos committed as base64 chunks (binary cannot go through the GitHub
     // connector) are reassembled once into UPLOAD_DIR, then served normally.
@@ -1375,7 +1391,7 @@ function staticFile(req, res, pathname) {
   }
   if (!resolved) return send(res, 404, { error: 'File not found.' });
   const ext = path.extname(resolved).toLowerCase();
-  const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2' };
+  const types = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
   const cacheControl = ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=86400';
   const size = fs.statSync(resolved).size;
   const headers = { 'content-type': types[ext] || 'application/octet-stream', 'cache-control': cacheControl, 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes' };
@@ -1820,7 +1836,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname === '/sitemap.xml') return send(res, 200, sitemap(), { 'content-type': 'application/xml; charset=utf-8' });
     if (url.pathname === '/robots.txt') return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${siteUrl()}/sitemap.xml\n`, { 'content-type': 'text/plain; charset=utf-8' });
-    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/uploads/videos/') || url.pathname === '/styles.css' || url.pathname === '/app.js') return staticFile(req, res, url.pathname);
+    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/uploads/videos/') || url.pathname === '/styles.css' || url.pathname === '/app.js' || ['/favicon.ico', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png', '/android-chrome-192x192.png', '/android-chrome-512x512.png', '/site.webmanifest'].includes(url.pathname)) return staticFile(req, res, url.pathname);
     if (url.pathname.startsWith('/admin')) return send(res, 200, adminDocument(), { 'cache-control': 'no-store' });
     const page = routePublic(url);
     if (!page) return send(res, 404, 'Not found');
@@ -1835,7 +1851,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 function adminDocument() {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=10"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f6f2"><link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1"><link rel="manifest" href="/site.webmanifest?v=1"><title>运营后台 | WDER Fitness Equipment</title><link rel="stylesheet" href="/styles.css?v=10"><script src="/app.js?v=2" defer></script></head><body class="admin-body"><div id="admin-root"><div class="admin-loading"><span class="loading-mark">W</span><p>正在加载运营工作台…</p></div></div></body></html>`;
 }
 
 ensureImportedCaseRecords();
