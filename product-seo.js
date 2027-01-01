@@ -89,8 +89,10 @@ function productSeoEn(product) {
   const cat = CATEGORY_EN[product.category] || 'commercial gym equipment';
   const spec = specHighlightEn(product);
   const price = money(product.priceUsd);
-  const variant = hashCode(model) % 4;
+  const variant = hashCode(model) % 6;
   const titleCandidates = [
+    `${name} ${model} Manufacturer | WDER`,
+    `Custom ${name} ${model} | WDER`,
     `Commercial ${name} ${model} | WDER`,
     `${name} ${model} – Dealer Pricing | WDER`,
     `${name} ${model} for US Gyms | WDER`,
@@ -106,7 +108,7 @@ function productSeoEn(product) {
     `${model} ${name} for US dealers and gym owners: ${spec}, ${price} USD reference. Quote with freight to your port.`,
     `WDER ${name} ${model}: ${series} ${cat}, ${spec}, ${price} USD reference. Wholesale and agent pricing on request.`,
   ];
-  const description = fitDescription(cores[variant], [
+  const description = fitDescription(cores[variant % cores.length], [
     'Ships to US ports.',
     'OEM/private label on request.',
     '25 frame colors + 19 cushion leathers.',
@@ -124,8 +126,10 @@ function productSeoEs(product, nameEs, catLabelEs) {
   const cat = CATEGORY_ES[product.category] || 'equipamiento profesional';
   const spec = specHighlightEs(product);
   const price = money(product.priceUsd);
-  const variant = hashCode(model) % 4;
+  const variant = hashCode(model) % 6;
   const titleCandidates = [
+    `${name} ${model} fabricante | WDER`,
+    `${name} ${model} personalizado | WDER`,
     `${name} ${model} para gimnasios | WDER`,
     `${name} profesional ${model} | WDER`,
     `${name} ${model} – precio distribuidor | WDER`,
@@ -140,7 +144,7 @@ function productSeoEs(product, nameEs, catLabelEs) {
     `${model} ${name} para distribuidores y gimnasios de LatAm: ${spec}, ${price} USD de referencia. Pide presupuesto.`,
     `WDER ${name} ${model}: serie ${series}, ${spec}, referencia ${price} USD. Precio por contenedor a tu puerto.`,
   ];
-  const description = fitDescription(cores[variant], [
+  const description = fitDescription(cores[variant % cores.length], [
     'Envío a puertos de LatAm.',
     'Marca propia / OEM a pedido.',
     '25 colores + 19 tapicerías.',
@@ -150,6 +154,55 @@ function productSeoEs(product, nameEs, catLabelEs) {
     'Atención en español.',
   ]);
   return { title, description, h1: `${name} ${model}` };
+}
+
+// Secondary heading (H2 under H1) highlighting manufacturer + customization
+// core advantages (Abner 2027-01-01). Wording rotates by model hash and is
+// differentiated by category, series and real catalog spec highlight, so the
+// 335 pages do not share identical boilerplate.
+const ADVANTAGE_EN = {
+  'Strength Machines': 'commercial-grade selectorized/plate-loaded build for high-traffic floors',
+  'Racks & Smith Machines': 'heavy-duty rack station built for daily commercial lifting',
+  'Lower Body Strength': 'lower-body workhorse for leg and glute zones that members queue for',
+  'Benches & Free Weights': 'free-weight staple sized for commercial dumbbell and bench areas',
+  'Strength & Accessories': 'versatile strength station for cable, functional and accessory zones',
+};
+const ADVANTAGE_ES = {
+  'Strength Machines': 'construcción profesional para salas de alto tránsito',
+  'Racks & Smith Machines': 'rack reforzado para entrenamiento comercial diario',
+  'Lower Body Strength': 'equipo clave de pierna y glúteo para la zona más demandada',
+  'Benches & Free Weights': 'básico de peso libre para zonas de mancuernas y bancos',
+  'Strength & Accessories': 'estación versátil para poleas, funcional y accesorios',
+};
+
+function productSubtitleEn(product) {
+  const series = product.series;
+  const spec = specHighlightEn(product);
+  const adv = ADVANTAGE_EN[product.category] || 'commercial-grade build for serious gym floors';
+  const templates = [
+    `Factory-Direct Manufacturer · Custom Frame Colors, Pads & Logo · ${series} Series Dealer Container Pricing`,
+    `Made by WDER, No Middleman · 25 Frame Colors + 19 Cushion Leathers · OEM / Private Label Ready`,
+    `Direct From the Manufacturer · Customize Colors & Branding · ${spec} · Wholesale Pricing for US Dealers`,
+    `Manufacturer-Direct ${series} Series · ${adv} · Custom Finish to Match Your Gym Brand`,
+    `Factory Pricing, Custom Built · Powder-Coat Colors, Logo & Packaging Options · Mixed-Container Loads`,
+    `WDER Manufacturer Supply · ${adv} · Private Label and Territory Pricing on Request`,
+  ];
+  return templates[hashCode(product.model) % templates.length];
+}
+
+function productSubtitleEs(product) {
+  const series = product.series;
+  const spec = specHighlightEs(product);
+  const adv = ADVANTAGE_ES[product.category] || 'construcción profesional para gimnasios exigentes';
+  const templates = [
+    `Fabricante directo · Colores, tapicería y logo personalizados · Serie ${series} precio distribuidor por contenedor`,
+    `Directo de fábrica, sin intermediarios · 25 colores de chasis + 19 tapicerías · Marca propia / OEM`,
+    `Del fabricante a tu gimnasio · Personaliza colores y marca · ${spec} · Precio mayorista para LatAm`,
+    `Serie ${series} directo del fabricante · ${adv} · Acabado a medida para tu marca`,
+    `Precio de fábrica, hecho a medida · Pintura, logo y empaque personalizados · Contenedor mixto`,
+    `Suministro directo WDER · ${adv} · Marca propia y precio por país a consultar`,
+  ];
+  return templates[hashCode(product.model) % templates.length];
 }
 
 // Generic length guards for non-product pages (audit I4/I5).
@@ -185,4 +238,4 @@ function clampDescription(description, max = 160) {
   return `${cut.replace(/\s+\S*$/, '')}…`;
 }
 
-module.exports = { productSeoEn, productSeoEs, clampTitle, clampDescription, parseSpecs };
+module.exports = { productSeoEn, productSeoEs, productSubtitleEn, productSubtitleEs, clampTitle, clampDescription, parseSpecs };
