@@ -2738,3 +2738,34 @@ input,select,textarea{color-scheme:dark}
 .public-body .insights-hero .insights-stats span,.public-body .insights-stats>div>span{color:#d7d9db!important;font-size:13px}
 .public-body .custom-card span,.public-body .custom-card p{color:#e6e7e4!important;font-size:13.5px}
 .public-body .article-list-item>span,.public-body .insights-topic>span,.public-body .article-index{color:#ffb38a!important}
+
+/* ===== Spanish LatAm identity 2027-01-01: deep green/teal + warm amber (scoped, EN unchanged) ===== */
+.es-latam{--latam-green:#0c3b2e;--latam-teal:#0e5c46;--latam-amber:#ffb020;--latam-amber-soft:#ffc95c}
+.es-latam .utility-bar{background:var(--latam-green);color:#eafff5}
+.es-latam .hero-kicker{background:var(--latam-amber);color:#171106}
+.es-latam .hero-us h1 em{color:var(--latam-amber)}
+.es-latam .hero-us .hero-facts i{background:var(--latam-amber)}
+.es-latam .hero-media-note span{color:var(--latam-amber-soft)}
+.es-latam .segment-section{border-top-color:var(--latam-teal)}
+.es-latam .segment-copy>span{color:var(--latam-amber-soft)}
+.es-latam .section-overline{color:var(--latam-amber-soft)}
+.es-latam .button-dark{background:var(--latam-amber);border-color:var(--latam-amber);color:#171106!important}
+.es-latam .button-dark span{color:#171106!important}
+.es-latam .button-dark:hover{background:var(--latam-amber-soft)}
+.es-latam .button-whatsapp{background:#128c4b;border:2px solid #128c4b;color:#fff!important;font-weight:900}
+.es-latam .button-whatsapp:hover{background:#0e7a3f}
+.es-latam main a.text-link{color:var(--latam-amber-soft)!important}
+.es-latam .quote-band{background:linear-gradient(120deg,var(--latam-green),var(--latam-teal));color:#fff}
+.es-latam main .quote-band h2{color:#fff!important}
+.es-latam main .quote-band p{color:#eafff5!important}
+.es-latam .quote-band .section-overline{color:var(--latam-amber-soft)}
+.es-latam .cta-band-actions{display:flex;gap:12px;flex-wrap:wrap}
+.es-latam .package-hot{border-color:var(--latam-amber)!important}
+.es-latam .series-index{background:var(--latam-amber)!important;color:#171106!important}
+.es-latam .add-inquiry-icon{background:var(--latam-amber);color:#171106}
+.es-latam .recommend-form label.recommend-check:has(input:checked){background:#123528;border-color:var(--latam-amber)}
+.es-latam .site-footer a:hover{color:var(--latam-amber-soft)}
+.es-latam .footer-cta-overline{color:var(--latam-amber-soft)}
+.es-latam .whatsapp-float{background:#0e7a3f;color:#fff;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.es-latam .hero-actions{flex-wrap:wrap}
+@media(max-width:640px){.es-latam .hero-actions .button{flex:1 1 100%;justify-content:center}.es-latam .cta-band-actions .button{flex:1 1 100%;justify-content:center}}

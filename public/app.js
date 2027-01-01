@@ -201,7 +201,7 @@
       users: Number(data.get('users')) || 0,
       budget: data.get('budget') || '',
       series: data.get('series') || '',
-      country: data.get('country') || '',
+      country: [data.get('country') || '', data.get('city') || ''].filter(Boolean).join(' · '),
       name: data.get('name') || '',
       email: data.get('email') || '',
       whatsapp: data.get('whatsapp') || '',
