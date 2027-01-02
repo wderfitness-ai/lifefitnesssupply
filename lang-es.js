@@ -1411,7 +1411,7 @@ function renderEs(pathname, url, ctx) {
 
 function seoEs(pathname, ctx) {
   const site = ctx.siteUrl();
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'WDER Fitness Equipment', url: `${site}/es/`, inLanguage: 'es', email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825', availableLanguage: ['es', 'en'] } };
+  const org = { '@context': 'https://schema.org', '@type': 'Organization', sameAs: ['https://www.instagram.com/lifefitnessssupply/','https://www.youtube.com/@lifefitnesssupply','https://www.tiktok.com/@wderfitnessmanufacturer','https://www.pinterest.com/lifefitnesssupply/','https://www.linkedin.com/company/wder-fitness-equipment-manufacturer','https://x.com/Abnerlikefitnes'],  name: 'WDER Fitness Equipment', url: `${site}/es/`, inLanguage: 'es', email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825', availableLanguage: ['es', 'en'] } };
   const schema = [org];
   let title = 'Equipamiento para gimnasios en Latinoamérica | WDER';
   let description = '335 modelos de fuerza para distribuidores y gimnasios en México, Colombia, Chile, Perú y Argentina. Contenedor, marca propia, USD y WhatsApp.';

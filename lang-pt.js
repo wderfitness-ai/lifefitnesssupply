@@ -596,7 +596,7 @@ function renderPt(pathname, url, ctx) {
 
 function seoPt(pathname, ctx) {
   const site = ctx.siteUrl();
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'WDER Fitness Equipment', url: `${site}/pt/`, inLanguage: 'pt-BR', email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825', availableLanguage: ['pt-BR', 'es', 'en'] } };
+  const org = { '@context': 'https://schema.org', '@type': 'Organization', sameAs: ['https://www.instagram.com/lifefitnessssupply/','https://www.youtube.com/@lifefitnesssupply','https://www.tiktok.com/@wderfitnessmanufacturer','https://www.pinterest.com/lifefitnesssupply/','https://www.linkedin.com/company/wder-fitness-equipment-manufacturer','https://x.com/Abnerlikefitnes'],  name: 'WDER Fitness Equipment', url: `${site}/pt/`, inLanguage: 'pt-BR', email: 'wderfitness@gmail.com', contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+86 136 1642 7825', availableLanguage: ['pt-BR', 'es', 'en'] } };
   const schema = [org];
   let title = 'Equipamentos para academias no Brasil | WDER';
   let description = '335 modelos de musculação para distribuidores e academias no Brasil. Contêiner misto, marca própria, preço em USD e WhatsApp em português.';
