@@ -245,6 +245,824 @@ const ES_POSTS = [
       { href: '/es/soluciones/importadores', label: 'Solución para importadores' },
     ],
   },
+  {
+    "slug": "smart-fit-peru-100-gimnasios-2026-que-significa",
+    "title": "Smart Fit llega a 100 gimnasios en Perú: qué significa para gimnasios y distribuidores de Latinoamérica",
+    "category": "Noticias del sector",
+    "excerpt": "Smart Fit cerró 2026 con más de 100 sedes en Perú tras diez años en el país. Qué nos dice ese hito sobre el socio latinoamericano y cómo debe responder un gimnasio independiente o un distribuidor en México, Colombia, Chile, Perú o Ecuador.",
+    "heroImage": "/assets/blog-ai/es-blog-smartfit-hero.webp",
+    "heroAlt": "Gimnasio comercial amplio y luminoso en una ciudad latinoamericana, con zona de fuerza llena en hora punta (imagen ilustrativa generada con IA)",
+    "readingMinutes": 6,
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "answerBox": "Según JC Magazine (28 de diciembre de 2026), Smart Fit alcanzó los 100 gimnasios en Perú con la apertura de Plaza Center Lurín el 17 de diciembre, un día después de Real Plaza Villa El Salvador, y cerraría 2026 con 101 sedes, diez años después de llegar al país en 2016. Para el propietario independiente y el distribuidor latinoamericano, la señal es clara: la cadena low cost ya educó al socio, que ahora espera salas grandes, fuerza completa y zona de glúteo sin filas, también en el gimnasio de barrio.",
+    "keyTakeaways": [
+      "Smart Fit llegó a 100 gimnasios en Perú en diciembre de 2026 y cerraría el año con 101, según JC Magazine (28-12-2026).",
+      "Perú suma más de 4.000 establecimientos fitness y unos 2,1 millones de usuarios, con penetración cercana al 6% (HFA Global Report 2026, datos 2024).",
+      "La cadena low cost sube el estándar que el socio espera: fuerza, glúteo y estaciones duplicadas en hora punta.",
+      "El independiente compite con cercanía, comunidad y una lista de equipos sin cuellos de botella, no copiando el precio de la cadena."
+    ],
+    "sections": [
+      {
+        "heading": "El hito: 100 sedes en Perú y diez años de operación",
+        "paragraphs": [
+          "JC Magazine informó el 28 de diciembre de 2026 que Smart Fit alcanzó los 100 gimnasios en Perú con la sede de Plaza Center Lurín, inaugurada el 17 de diciembre, justo después de la apertura de Real Plaza Villa El Salvador el 16 de diciembre. Con ello, la cadena cerraría 2026 con 101 gimnasios en el país, una década después de su llegada en 2016. Puedes leer la nota original aquí: https://jcmagazine.com/smart-fit-cerrara-el-2026-con-mas-de-100-gimnasios-en-el-peru/",
+          "La expansión no es solo limeña: la misma cobertura menciona presencia en ciudades como Arequipa, Cusco, Piura, Chiclayo, Huancayo, Ica, Pucallpa, Cajamarca e Iquitos. Es decir, el formato de cadena ya compite en capitales regionales de todo el país, no únicamente en los distritos de mayores ingresos de la capital. Para un gimnasio de provincia, el competidor de referencia dejó de ser solo el local de la esquina."
+        ],
+        "table": {
+          "caption": "Tabla 1. Datos publicados sobre Smart Fit en Perú y el mercado peruano (fuentes citadas; cifras de prensa e informe sectorial)",
+          "headers": [
+            "Dato",
+            "Cifra publicada",
+            "Fuente y fecha"
+          ],
+          "rows": [
+            [
+              "Sedes Smart Fit en Perú",
+              "100 alcanzadas el 17-12-2026; 101 al cierre de 2026",
+              "JC Magazine, 28-12-2026"
+            ],
+            [
+              "Años de Smart Fit en Perú",
+              "10 años (llegó en 2016)",
+              "JC Magazine, 28-12-2026"
+            ],
+            [
+              "Establecimientos fitness en Perú",
+              "Más de 4.000",
+              "HFA Global Report 2026 (datos 2024)"
+            ],
+            [
+              "Usuarios de gimnasios en Perú",
+              "Unos 2,1 millones; penetración ≈6%",
+              "HFA Global Report 2026 (datos 2024)"
+            ]
+          ]
+        },
+        "image": {
+          "src": "/assets/blog-ai/es-blog-smartfit-detail.webp",
+          "alt": "Zona de pierna y glúteo de un gimnasio latinoamericano con máquinas duplicadas (imagen ilustrativa generada con IA)",
+          "caption": "Imagen ilustrativa generada con IA; no muestra un gimnasio real."
+        }
+      },
+      {
+        "heading": "Un mercado grande, todavía con baja penetración",
+        "paragraphs": [
+          "El HFA Global Report 2026, citado en la cobertura, estima para Perú más de 4.000 establecimientos fitness y alrededor de 2,1 millones de usuarios, con una penetración cercana al 6% según datos de 2024. La lectura para el sector es doble: hay una base amplia de gimnasios independientes y, al mismo tiempo, mucho espacio para crecer si la oferta mejora en precio, cercanía y experiencia.",
+          "Esa combinación se repite en buena parte de Latinoamérica: México, Colombia, Chile y Ecuador tienen poblaciones urbanas grandes, cultura de entrenamiento arraigada y cadenas regionales en expansión. Donde entra una cadena con 100 sedes, el socio aprende rápido a comparar: tamaño de sala, cantidad de racks, máquinas de glúteo disponibles y si a las 19:00 puede entrenar sin esperar diez minutos por estación."
+        ]
+      },
+      {
+        "heading": "Qué cambia para el gimnasio independiente",
+        "paragraphs": [
+          "La respuesta no es igualar la mensualidad de una cadena low cost, que compra equipos y negocia alquileres a otra escala. La respuesta es eliminar las fricciones que hacen que tu socio se vaya: filas en prensa de piernas e hip thrust, una sola polea para toda la sala, mancuernas incompletas y tapicerías rotas. El socio que probó una sede de cadena perdona pagar un poco más en su barrio, pero no perdona entrenar peor.",
+          "En la práctica, eso significa duplicar estaciones de alta rotación antes de comprar máquinas exóticas: dos racks o un rack más un Smith multifunción, prensa e hack squat, hip thrust y abductora para la zona de glúteo, y jalón y remo suficientes. Con una lista de fabricante directo puedes montar esa duplicación con tus colores de chasis (25 colores de pintura en polvo) y tapicerías (19 opciones), para que la sala se vea como tu marca y no como una copia."
+        ],
+        "list": [
+          "Duplica primero: rack/Smith, prensa de piernas, hip thrust, abductora y polea funcional.",
+          "Ordena la sala por zonas y deja pasillos amplios: la percepción de espacio también compite.",
+          "Renueva tapicerías y cables antes de que el socio los fotografíe para redes."
+        ]
+      },
+      {
+        "heading": "Qué cambia para distribuidores y mayoristas",
+        "paragraphs": [
+          "Para el distribuidor latinoamericano, la expansión de cadenas crea un efecto arrastre: cientos de gimnasios independientes necesitan renovar para no quedarse atrás, y lo hacen con presupuestos en dólares que deben rendir. Ahí gana quien ofrece contenedor mixto bien armado, repuestos en el primer envío y marca propia para el cliente, con llegada por puertos como Callao, Buenaventura, San Antonio, Manzanillo o Buenos Aires según el país.",
+          "También hay contexto regional adicional: la prensa argentina informó en diciembre de 2026 (Ámbito, 14-12-2026) un plan de inversión de Smart Fit en Argentina del orden de US$50 millones para unas 30 sedes en cinco años desde 2027. Son planes anunciados, no hechos consumados, pero confirman la dirección: el formato cadena seguirá presionando en Sudamérica y la demanda de equipamiento de fuerza no dependerá de un solo país."
+        ],
+        "table": {
+          "caption": "Tabla 2. Cómo responder según tu rol en el mercado latinoamericano",
+          "headers": [
+            "Tu rol",
+            "Movimiento recomendado",
+            "Error a evitar"
+          ],
+          "rows": [
+            [
+              "Gimnasio independiente",
+              "Duplicar estaciones con fila y crear zona de glúteo completa",
+              "Competir solo por precio contra la cadena"
+            ],
+            [
+              "Distribuidor / mayorista",
+              "Contenedor mixto W1-W5 con repuestos y marca propia del cliente",
+              "Importar modelos sueltos sin rotación comprobada"
+            ],
+            [
+              "Agente o representante regional",
+              "Paquetes por m² (200/500/1.000 m²) con costo puesto en puerto",
+              "Cotizar sin flete, aduana ni transporte interno"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Cómo preparar tu próxima compra",
+        "paragraphs": [
+          "Si operas en Perú o en cualquier mercado donde la cadena ya llegó, haz primero el diagnóstico de hora punta: durante una semana, anota qué estaciones tienen fila entre las 18:00 y las 21:00 y cuáles están vacías. Esa lista, y no el catálogo completo, define tu próxima orden. Luego genera tu lista por metros con el recomendador, confirma el costo total puesto en tu ciudad y cierra colores y repuestos por escrito antes de producir.",
+          "WDER no está afiliada a Smart Fit y este artículo se basa en prensa e informes citados con fecha. Si quieres, envíanos por WhatsApp tu ciudad, tus metros y las estaciones con fila: te devolvemos una lista de duplicación con precios de referencia del catálogo y el siguiente paso para cotizarla puesta en tu puerto."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "¿Smart Fit tiene 100 gimnasios en Perú?",
+        "answer": "Según JC Magazine (28 de diciembre de 2026), alcanzó los 100 con Plaza Center Lurín el 17 de diciembre de 2026 y cerraría el año con 101 sedes."
+      },
+      {
+        "question": "¿Cuántos gimnasios y usuarios hay en Perú?",
+        "answer": "El HFA Global Report 2026 estima más de 4.000 establecimientos y unos 2,1 millones de usuarios, con penetración cercana al 6% (datos de 2024)."
+      },
+      {
+        "question": "¿Debo bajar mi mensualidad si abre una cadena cerca?",
+        "answer": "No necesariamente. Compite en cercanía, comunidad y cero filas en hora punta; bajar precio sin mejorar la sala suele empeorar el margen sin retener al socio."
+      },
+      {
+        "question": "¿WDER está afiliada a Smart Fit?",
+        "answer": "No. La marca se menciona solo con fines informativos, citando la fuente y la fecha de la noticia."
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/es/blog/zona-gluteo-gimnasio-hip-thrust-abductora",
+        "label": "Arma tu zona de glúteo: hip thrust y abductora"
+      },
+      {
+        "href": "/es/recomendador",
+        "label": "Genera tu lista por metros"
+      },
+      {
+        "href": "/es/consulta",
+        "label": "Pedir presupuesto por WhatsApp y correo"
+      }
+    ]
+  },
+  {
+    "slug": "matrix-equipamiento-gimnasio-comercial-latinoamerica",
+    "title": "Matrix Fitness en gimnasios comerciales de Latinoamérica: dónde encaja y cuándo rinde más el fabricante directo",
+    "category": "Marcas del sector",
+    "excerpt": "Matrix, la marca de Johnson Health Tech, es habitual en cadenas y hoteles de Latinoamérica por su cardio conectado y sus líneas de fuerza. Análisis honesto: qué gimnasios la aprovechan y cuándo un fabricante directo con marca propia deja más estaciones por dólar.",
+    "heroImage": "/assets/blog-ai/es-blog-matrix-hero.webp",
+    "heroAlt": "Fila de equipos de cardio y máquinas de fuerza en un gimnasio comercial latinoamericano (imagen ilustrativa generada con IA)",
+    "readingMinutes": 6,
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "answerBox": "Matrix Fitness, marca de Johnson Health Tech, es una de las opciones más visibles en cadenas, hoteles y clubes premium de Latinoamérica, con cardio de consolas conectadas y líneas de fuerza como Aura, Ultra y Versa. Encaja cuando necesitas servicio local, conectividad y una imagen reconocida; rinde menos cuando tu presupuesto debe convertirse en el máximo de estaciones duplicadas, caso en el que un fabricante directo como WDER (335 modelos, personalización y contenedor mixto) suele dar más sala por dólar.",
+    "keyTakeaways": [
+      "Matrix (Johnson Health Tech) combina cardio conectado y fuerza comercial; es frecuente en cadenas y hoteles de la región.",
+      "Sus líneas de fuerza Aura, Ultra y Versa cubren desde selectorized guiado hasta carga con discos.",
+      "La decisión no es marca sí o no: es costo por estación en hora punta, servicio y diferenciación.",
+      "WDER no está afiliada a Matrix ni a Johnson Health Tech; la mención es informativa y comparativa."
+    ],
+    "sections": [
+      {
+        "heading": "Qué es Matrix y por qué se ve tanto en la región",
+        "paragraphs": [
+          "Matrix Fitness es la marca comercial de Johnson Health Tech, uno de los fabricantes globales de equipamiento fitness. En Latinoamérica su presencia se nota en cadenas que estandarizan salas entre ciudades, en hoteles que necesitan equipos guiados y de bajo mantenimiento, y en clubes que venden la experiencia conectada: pantallas, programas y seguimiento del entrenamiento desde la consola.",
+          "Esa visibilidad tiene una explicación operativa: un operador con varias sedes valora comprar la misma máquina para todas, capacitar a un solo equipo técnico y negociar repuestos en paquete. Para un gimnasio independiente de una sola sede en Guadalajara, Bogotá o Lima, en cambio, esa estandarización vale menos que tener dos estaciones más en la zona que se llena a las 19:00."
+        ],
+        "image": {
+          "src": "/assets/blog-ai/es-blog-matrix-detail.webp",
+          "alt": "Detalle de una máquina de fuerza comercial con chasis de color en un gimnasio latinoamericano (imagen ilustrativa generada con IA)",
+          "caption": "Imagen ilustrativa generada con IA; no muestra un gimnasio real."
+        }
+      },
+      {
+        "heading": "Líneas de producto: cardio conectado y fuerza por niveles",
+        "paragraphs": [
+          "En términos generales, el catálogo de Matrix se ordena en cardio (caminadoras, elípticas, bicicletas y escaladoras con consolas conectadas) y fuerza comercial, donde suelen citarse las familias Aura, Ultra y Versa, que cubren máquinas selectorized, de carga con discos y estaciones multifunción según la configuración. La oferta exacta varía por país y distribuidor, así que confirma siempre modelos y servicio en tu mercado.",
+          "El punto fuerte histórico de la marca es la experiencia del usuario en cardio y la gestión de activos para operadores grandes. El punto a vigilar para un comprador latinoamericano es el costo total: precio de adquisición, repuestos propietarios, servicio técnico local y qué pasa con tu sala si una consola o una placa electrónica tarda semanas en llegar a tu ciudad."
+        ],
+        "table": {
+          "caption": "Tabla 1. Dónde encaja Matrix según tipo de proyecto en Latinoamérica (lectura general de mercado)",
+          "headers": [
+            "Proyecto",
+            "Encaje típico de Matrix",
+            "Qué confirmar antes de firmar"
+          ],
+          "rows": [
+            [
+              "Cadena multi-sede",
+              "Alto: estandarización y servicio en paquete",
+              "Cobertura técnica en cada ciudad y repuestos"
+            ],
+            [
+              "Hotel / resort",
+              "Alto: cardio conectado y equipos guiados",
+              "Mantenimiento preventivo y garantía local"
+            ],
+            [
+              "Club premium independiente",
+              "Medio-alto: imagen y experiencia",
+              "Costo por estación frente a alternativas"
+            ],
+            [
+              "Gimnasio de barrio / distribuidor",
+              "Medio: depende del presupuesto por estación",
+              "Duplicación en hora punta y marca propia"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "La comparación que importa: costo por estación",
+        "paragraphs": [
+          "La forma correcta de comparar no es máquina contra máquina, sino lista contra lista: mismas zonas, mismas cantidades, puesta en tu ciudad con flete, aduana y transporte interno desde puertos como Manzanillo, Buenaventura, Callao o San Antonio. Con ese total, divide entre las estaciones que tus socios usan en hora punta. Ahí se ve si el sobreprecio de marca compra servicio que necesitas o estaciones que te faltan.",
+          "Un fabricante directo como WDER juega otra carta: 335 modelos en cinco series (W1-W5), chasis en 25 colores de pintura electrostática en polvo, 19 tapicerías de microfibra y contenedor mixto para distribuidores, con tu marca según cantidad. No compite en consolas conectadas; compite en acero por dólar y en que tu sala se parezca a tu marca, no a la de la cadena de enfrente."
+        ],
+        "table": {
+          "caption": "Tabla 2. Matrix frente a fabricante directo: criterios de decisión (sin precios inventados; cotiza tu lista)",
+          "headers": [
+            "Criterio",
+            "Matrix / marca global",
+            "WDER fabricante directo"
+          ],
+          "rows": [
+            [
+              "Fortaleza principal",
+              "Cardio conectado, servicio y estandarización",
+              "Estaciones de fuerza por dólar y marca propia"
+            ],
+            [
+              "Personalización",
+              "Configuraciones del catálogo de la marca",
+              "25 colores de chasis + 19 tapicerías, logo según cantidad"
+            ],
+            [
+              "Compra típica",
+              "Distribuidor local por país",
+              "Contenedor mixto 40HQ o lista por proyecto"
+            ],
+            [
+              "Riesgo a gestionar",
+              "Costo total y repuestos propietarios",
+              "Repuestos en el primer envío y garantía por escrito"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Cuándo elegir cada camino",
+        "paragraphs": [
+          "Elige una marca global como Matrix si operas varias sedes, si tu cliente paga por la experiencia conectada, si el hotel o la cadena te exige un estándar reconocido o si el servicio local con respuesta rápida es innegociable. En esos casos, el sobreprecio compra tranquilidad operativa y una imagen que el socio ya conoce.",
+          "Elige fabricante directo si eres un gimnasio independiente que necesita duplicar racks, prensa e hip thrust, si eres distribuidor y tu margen vive del contenedor mixto, o si tu diferenciación es tu propia marca en cada máquina. Muchos operadores combinan ambos: cardio de marca global y fuerza de fabricante directo con sus colores, que es donde el socio pasa la hora punta."
+        ],
+        "list": [
+          "Pide ambas cotizaciones con la misma lista y el mismo destino.",
+          "Pregunta por repuestos críticos y tiempos reales de entrega en tu ciudad.",
+          "Calcula costo por estación en hora punta, no precio por máquina."
+        ]
+      },
+      {
+        "heading": "Siguiente paso práctico",
+        "paragraphs": [
+          "Arma tu lista por zonas con el recomendador, marca qué estaciones deben duplicarse y envíanos ciudad y puerto de destino por WhatsApp. Te devolvemos la lista WDER con precios de referencia del catálogo y personalización incluida en la cotización, para que la compares contra cualquier marca global en igualdad de condiciones.",
+          "Nota de transparencia: este artículo menciona a Matrix y Johnson Health Tech solo con fines informativos y comparativos, sin logotipos ni imágenes oficiales. WDER no está afiliada a esas empresas ni cuenta con su autorización, y ninguna cifra de ventas o participación de mercado se afirma sin fuente."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "¿Matrix es buena marca para un gimnasio en Latinoamérica?",
+        "answer": "Es una marca global sólida, frecuente en cadenas y hoteles por su cardio conectado y servicio. Que te convenga depende de tu costo por estación y del servicio en tu ciudad."
+      },
+      {
+        "question": "¿Qué líneas de fuerza tiene Matrix?",
+        "answer": "En general se citan las familias Aura, Ultra y Versa, con opciones selectorized, de carga con discos y multifunción; la oferta exacta varía por país."
+      },
+      {
+        "question": "¿Puedo combinar Matrix con equipamiento WDER?",
+        "answer": "Sí. Es común usar cardio de marca global y fuerza de fabricante directo con tus colores para maximizar estaciones en hora punta."
+      },
+      {
+        "question": "¿WDER está afiliada a Matrix o Johnson Health Tech?",
+        "answer": "No. La mención es nominativa e informativa, sin logotipos ni imágenes oficiales de la marca."
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/es/productos",
+        "label": "Catálogo WDER de 335 modelos"
+      },
+      {
+        "href": "/es/personalizacion",
+        "label": "25 colores de chasis y 19 tapicerías"
+      },
+      {
+        "href": "/es/blog/equipos-gimnasio-mayorista-contenedor-40hq-latinoamerica",
+        "label": "Contenedor mixto 40HQ para mayoristas"
+      }
+    ]
+  },
+  {
+    "slug": "equipos-gimnasio-mayorista-contenedor-40hq-latinoamerica",
+    "title": "Equipos de gimnasio al por mayor: cómo armar un contenedor mixto 40HQ para Latinoamérica",
+    "category": "Guía para distribuidores",
+    "excerpt": "Guía práctica para distribuidores y mayoristas de México, Colombia, Chile, Perú, Argentina y Ecuador: cómo mezclar series W1-W5 en un 40HQ, calcular el costo puesto en puerto y proteger tu rotación de inventario.",
+    "heroImage": "/assets/blog-ai/es-blog-contenedor-hero.webp",
+    "heroAlt": "Contenedor de exportación cargado con máquinas de fuerza embaladas para Latinoamérica (imagen ilustrativa generada con IA)",
+    "readingMinutes": 7,
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "answerBox": "Un contenedor mixto 40HQ bien armado es la unidad de negocio del mayorista latinoamericano: mezclas las cinco series W1-W5 según la rotación de tu mercado, repartes el flete entre decenas de estaciones y aterrizas con un costo puesto en puerto conocido antes de producir. La clave no es llenar volumen, es llenar con lo que rota: racks, prensa, hip thrust, poleas y la zona de glúteo que hoy pide cada gimnasio de la región.",
+    "keyTakeaways": [
+      "El 40HQ mixto reparte flete y aduana entre muchas estaciones: ahí nace tu margen de mayorista.",
+      "Mezcla por rotación real de tu mercado, no por catálogo: duplicar lo que se vende, probar lo nuevo en pocas unidades.",
+      "Costo puesto en puerto = equipos + flete + seguro + aduana e impuestos de tu país + transporte interno; las tasas se confirman con tu agente aduanal.",
+      "Marca propia y colores por código convierten un contenedor genérico en tu gama comercial."
+    ],
+    "sections": [
+      {
+        "heading": "Por qué el contenedor mixto y no pedidos sueltos",
+        "paragraphs": [
+          "El equipamiento de fuerza es pesado y voluminoso: enviar máquinas sueltas por aire o en cargas parciales castiga el costo por unidad hasta borrar el margen. El contenedor completo de 40 pies high cube permite mezclar modelos y series en un solo embarque, negociar un solo flete y planificar inventario por temporada: aperturas de enero, renovaciones de mitad de año y los gimnasios que abren antes del verano austral.",
+          "Para un distribuidor en México que descarga en Manzanillo, uno colombiano que recibe por Buenaventura o uno peruano por Callao, la lógica es la misma: cada estación adicional bien elegida dentro del contenedor baja el costo promedio de todas. El error contrario también existe: llenar los últimos metros cúbicos con modelos lentos solo para «aprovechar el espacio» convierte ahorro de flete en capital dormido."
+        ],
+        "image": {
+          "src": "/assets/blog-ai/es-blog-contenedor-detail.webp",
+          "alt": "Cajas y chasis embalados con lista de bultos antes de cargar un contenedor (imagen ilustrativa generada con IA)",
+          "caption": "Imagen ilustrativa generada con IA; no muestra un gimnasio real."
+        }
+      },
+      {
+        "heading": "Cómo mezclar las series W1-W5 según rotación",
+        "paragraphs": [
+          "El catálogo WDER suma 335 modelos en cinco series (W1-W5) que cubren máquinas de fuerza, racks y Smith, pierna, accesorios y peso libre. Para un primer contenedor de distribuidor, la mezcla sana suele cargar el peso en las estaciones que todo gimnasio latinoamericano pide hoy: zona de pierna-glúteo, racks y Smith multifunción, poleas, pecho y espalda selectorized o de carga con discos, y bancos y mancuernas para completar la estación.",
+          "La tabla siguiente es una estructura de ejemplo para conversar, no una receta cerrada: tu mezcla final depende de si vendes a gimnasios comerciales, estudios boutique, hoteles o reventa a otros mayoristas, y de qué ya tienes en bodega. Lo importante es asignar cada metro cúbico a una rotación esperada y dejar un porcentaje pequeño para probar modelos nuevos con clientes piloto."
+        ],
+        "table": {
+          "caption": "Tabla 1. Estructura de ejemplo de un 40HQ mixto para distribuidor (ajustar a tu mercado; cantidades a confirmar por volumen y peso)",
+          "headers": [
+            "Bloque del contenedor",
+            "Qué incluye",
+            "Rol comercial"
+          ],
+          "rows": [
+            [
+              "Pierna y glúteo",
+              "Prensa, hack squat, hip thrust, abductora/aductora",
+              "La zona que más rota y más se duplica"
+            ],
+            [
+              "Racks y Smith",
+              "Racks, Smith multifunción, bancos regulables",
+              "Ancla de la sala y de la foto de apertura"
+            ],
+            [
+              "Fuerza guiada",
+              "Pecho, jalón, remo, hombro, poleas",
+              "Completan clubes y hoteles"
+            ],
+            [
+              "Peso libre y accesorios",
+              "Mancuernas, discos, barras, almacenaje",
+              "Ticket adicional en cada venta"
+            ],
+            [
+              "Prueba y repuestos",
+              "Modelos nuevos en pocas unidades; cables, poleas, tapicerías",
+              "Aprender sin inmovilizar capital"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Peso, volumen y embalaje: los números que mandan",
+        "paragraphs": [
+          "Un 40HQ se llena por volumen o por peso, lo que llegue primero, y el equipamiento de fuerza suele acercarse a ambos límites si mezclas discos y mancuernas con máquinas grandes. Por eso la lista final se confirma con medidas y pesos por bulto: chasis desarmados cuando el diseño lo permite, tapicerías protegidas, tornillería identificada por modelo y lista de bultos que tu bodega pueda recibir sin adivinar.",
+          "Pide antes del embarque fotos del embalaje de exportación, lista de bultos con pesos y medidas, y manuales de montaje. En destino, esa documentación acelera el despacho con tu agente aduanal y evita el costo silencioso de tener un contenedor detenido mientras buscas qué caja contiene qué máquina. La recepción ordenada también es margen."
+        ],
+        "list": [
+          "Confirma volumen y peso totales antes de cerrar la lista, no después de producir.",
+          "Exige lista de bultos por modelo y fotos de carga del contenedor.",
+          "Incluye repuestos de desgaste en el primer envío: cables, poleas, rodamientos y tapicerías."
+        ]
+      },
+      {
+        "heading": "Costo puesto en puerto y en tu bodega, sin inventar tasas",
+        "paragraphs": [
+          "Tu precio de venta mayorista debe nacer del costo total puesto en tu bodega, no del precio de fábrica. Ese costo suma equipos, flete internacional, seguro, gastos de puerto, despacho, los tributos de importación de tu país y el transporte interno hasta tu ciudad, que en países grandes puede pesar tanto como un tramo del flete marítimo. Cada país —México, Colombia, Chile, Perú, Argentina, Ecuador— tiene su estructura tributaria y sus tiempos de puerto.",
+          "Por eso en esta guía no verás tasas cerradas: cualquier porcentaje publicado sin tu partida arancelaria y tu régimen de importación sería un invento. El procedimiento correcto es enviar la lista de modelos a tu agente aduanal antes de producir, confirmar clasificación y tributos por escrito, y recién entonces fijar tu lista de precios mayorista con el margen que tu mercado soporta."
+        ],
+        "table": {
+          "caption": "Tabla 2. Checklist de costo total para un 40HQ (completar con cotizaciones reales de tu país)",
+          "headers": [
+            "Componente",
+            "Qué incluye",
+            "Quién lo confirma"
+          ],
+          "rows": [
+            [
+              "Equipamiento",
+              "Modelos, cantidades, colores y marca propia",
+              "Fabricante, por escrito"
+            ],
+            [
+              "Flete y seguro",
+              "Transporte internacional al puerto de destino",
+              "Según Incoterm acordado"
+            ],
+            [
+              "Puerto y despacho",
+              "Gastos portuarios y agente aduanal",
+              "Tu agente en destino"
+            ],
+            [
+              "Tributos de importación",
+              "Arancel e impuestos según tu país y partida",
+              "Tu agente aduanal, antes de producir"
+            ],
+            [
+              "Transporte interno",
+              "Puerto a tu bodega o ciudad del cliente",
+              "Transportista local"
+            ],
+            [
+              "Reserva operativa",
+              "Repuestos, garantía y contingencia",
+              "Tu presupuesto de distribuidor"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Marca propia, colores y rotación: tu ventaja frente al importador genérico",
+        "paragraphs": [
+          "El mayorista que solo revende cajas compite contra cualquier otro importador con el mismo contenedor. El que construye gama —sus colores de chasis entre 25 opciones de pintura en polvo, tapicerías entre 19 opciones de microfibra, logo según cantidad y paquetes por m² para gimnasios de 200, 500 y 1.000 m²— compite con una propuesta. En Latinoamérica, donde el gimnasio independiente necesita verse profesional frente a la cadena, esa presentación vende.",
+          "Cierra el ciclo con rotación: registra qué modelo se vendió, a qué tipo de gimnasio y en cuánto tiempo, y usa ese dato para el siguiente contenedor. El segundo 40HQ siempre debe ser más rentable que el primero. Escríbenos por WhatsApp con tu país, puerto y tipo de cliente: te proponemos una mezcla inicial W1-W5 con precios de referencia del catálogo para que tu agente aduanal y tú la validen."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "¿Puedo mezclar modelos y series en un solo 40HQ?",
+        "answer": "Sí, es la forma habitual de trabajar: se confirma volumen y peso al cerrar la lista y se entrega lista de bultos por modelo."
+      },
+      {
+        "question": "¿Cuánto cuesta puesto en mi puerto un contenedor?",
+        "answer": "Depende de la mezcla, el flete del momento y los tributos de tu país. Se cotiza con tu lista y tu puerto; no publicamos tasas inventadas."
+      },
+      {
+        "question": "¿Puedo poner mi marca y mis colores?",
+        "answer": "Sí: 25 colores de chasis y 19 tapicerías por código, y logo según cantidad acordada por escrito."
+      },
+      {
+        "question": "¿Qué puertos de Latinoamérica atienden?",
+        "answer": "Cotizamos con destino a puertos como Manzanillo, Buenaventura, Callao, San Antonio y Buenos Aires; confirma tu ciudad para el costo total."
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/es/productos",
+        "label": "Catálogo de 335 modelos W1-W5"
+      },
+      {
+        "href": "/es/personalizacion",
+        "label": "Colores y marca propia"
+      },
+      {
+        "href": "/es/consulta",
+        "label": "Cotizar mi contenedor por WhatsApp"
+      }
+    ]
+  },
+  {
+    "slug": "cuanto-cuesta-abrir-gimnasio-500m2-latinoamerica",
+    "title": "Cuánto cuesta abrir un gimnasio de 500 m² en Latinoamérica: equipamiento por zonas y errores que encarecen",
+    "category": "Abrir un gimnasio",
+    "excerpt": "Presupuesto orientativo en dólares para equipar 500 m² en México, Colombia, Chile o Perú: lista por zonas, rangos a confirmar por proyecto y los olvidos clásicos —flete, aduana, piso de caucho y estaciones sin duplicar.",
+    "heroImage": "/assets/blog-ai/es-blog-costo-hero.webp",
+    "heroAlt": "Plano y sala de un gimnasio de 500 m² en Latinoamérica con zonas de fuerza marcadas (imagen ilustrativa generada con IA)",
+    "readingMinutes": 7,
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "answerBox": "Equipar un gimnasio de 500 m² en Latinoamérica cuesta, como rango orientativo de planificación a confirmar por proyecto, desde decenas de miles de dólares en una lista eficiente de fabricante directo hasta cifras varias veces mayores con marcas premium, antes de obra, alquiler y permisos. La cifra real no sale de una tabla de internet: sale de tu lista por zonas, el flete y la aduana hasta tu ciudad, el piso de caucho y cuántas estaciones duplicas para la hora punta.",
+    "keyTakeaways": [
+      "500 m² bien zonificados venden más que 700 m² con filas: el presupuesto manda en duplicación, no en metros.",
+      "Suma flete, aduana e impuestos de tu país, transporte interno y piso de caucho al precio de los equipos.",
+      "Rangos de esta guía son orientativos en USD y deben confirmarse con tu lista y tu ciudad.",
+      "El recomendador genera tu lista por zonas; luego se cotiza puesta en tu puerto o ciudad."
+    ],
+    "sections": [
+      {
+        "heading": "Primero el formato: qué gimnasio de 500 m² vas a abrir",
+        "paragraphs": [
+          "Quinientos metros cuadrados en Ciudad de México, Bogotá, Santiago o Lima pueden ser tres negocios distintos: un club de barrio con mensualidad accesible, un estudio premium de fuerza con cupo controlado o un gimnasio híbrido con clases. Cada formato compra una lista distinta y cobra una mensualidad distinta, así que el presupuesto de equipamiento debe nacer del modelo de negocio y no al revés.",
+          "Como referencia de planificación, piensa la sala en zonas con presupuesto propio: pierna-glúteo, racks y Smith, fuerza guiada de torso, poleas y funcional, peso libre, cardio básico y recepción-vestidores fuera de la sala de entrenamiento. Si una zona se queda sin presupuesto, que sea por decisión y no por olvido: el socio nota la zona incompleta en su primera semana."
+        ],
+        "image": {
+          "src": "/assets/blog-ai/es-blog-costo-detail.webp",
+          "alt": "Distribución por zonas de un gimnasio latinoamericano de 500 m² con racks y máquinas de pierna (imagen ilustrativa generada con IA)",
+          "caption": "Imagen ilustrativa generada con IA; no muestra un gimnasio real."
+        }
+      },
+      {
+        "heading": "Lista por zonas para 500 m²: dónde va cada dólar",
+        "paragraphs": [
+          "Una lista eficiente para 500 m² suele incluir dos racks o rack más Smith multifunción, zona de pierna completa con prensa, hack squat, extensión y curl, hip thrust y abductora para glúteo, jalón y remo, pecho y hombro guiados, polea funcional doble, mancuernas hasta 50 kg con su almacenaje, bancos regulables y un cardio básico que no se coma el presupuesto de fuerza. Las cantidades exactas dependen de tu altura libre, accesos y público.",
+          "La tabla siguiente ordena prioridades de gasto. No es una cotización: los precios de referencia del catálogo WDER se ven modelo a modelo en la web y en el recomendador, y el total confirmado incluye transporte e impuestos hasta tu destino. Úsala para decidir qué se compra en la apertura y qué puede esperar a la segunda etapa sin dañar la experiencia del socio."
+        ],
+        "table": {
+          "caption": "Tabla 1. Prioridad de gasto por zona en un gimnasio de 500 m² (estructura orientativa; confirmar con tu plano)",
+          "headers": [
+            "Zona",
+            "Compra de apertura",
+            "Puede esperar a etapa 2"
+          ],
+          "rows": [
+            [
+              "Pierna y glúteo",
+              "Prensa, hack squat, hip thrust, abductora, extensión/curl",
+              "Segunda prensa o máquina exótica"
+            ],
+            [
+              "Racks y Smith",
+              "2 estaciones con barras, discos, bancos y almacenaje",
+              "Tercer rack si la hora punta lo exige"
+            ],
+            [
+              "Torso guiado",
+              "Jalón, remo, pecho, hombro y polea funcional",
+              "Máquinas duplicadas de bajo uso"
+            ],
+            [
+              "Peso libre",
+              "Mancuernas hasta 50 kg y bancos regulables",
+              "Set completo adicional"
+            ],
+            [
+              "Cardio",
+              "Base funcional para calentamiento",
+              "Fila amplia de cardio conectado"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Rangos orientativos en dólares, con la letra pequeña",
+        "paragraphs": [
+          "En el mercado latinoamericano conviven presupuestos muy distintos para la misma superficie: una lista de fabricante directo con colores de marca puede equipar los 500 m² por una fracción de lo que cuesta una sala equivalente de marca premium, y ambas opciones pueden ser correctas según tu mensualidad y tu ciudad. Por eso cualquier rango publicado debe leerse como orientativo y a confirmar por proyecto, nunca como precio cerrado.",
+          "La forma seria de presupuestar es generar tu lista concreta —modelos y cantidades por zona—, ver el total de referencia en dólares y pedir la cotización puesta en tu ciudad, con flete, aduana según tu país y transporte interno desde puertos como Manzanillo, Buenaventura, Callao o San Antonio. Recién con ese total comparas contra tu capital y decides etapa 1 y etapa 2 sin recortar a ciegas."
+        ],
+        "table": {
+          "caption": "Tabla 2. Componentes del presupuesto total de apertura (completar con cotizaciones reales)",
+          "headers": [
+            "Componente",
+            "Qué suele olvidarse",
+            "Cómo controlarlo"
+          ],
+          "rows": [
+            [
+              "Equipamiento",
+              "Estaciones completas: barra, discos, banco, almacenaje",
+              "Lista por zonas con cantidades cerradas"
+            ],
+            [
+              "Importación",
+              "Flete, seguro, aduana e impuestos locales",
+              "Cotización puesta en ciudad, agente aduanal previo"
+            ],
+            [
+              "Piso de caucho",
+              "Metros reales de zona de fuerza y peso libre",
+              "Medir sala útil, no superficie total del local"
+            ],
+            [
+              "Obra y permisos",
+              "Electricidad, ventilación, vestidores, licencias",
+              "Presupuesto local con contingencia 10-15%"
+            ],
+            [
+              "Operación inicial",
+              "Personal, marketing de apertura y reserva",
+              "Flujo de caja de los primeros meses"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Los errores que más encarecen una apertura de 500 m²",
+        "paragraphs": [
+          "El primer error es comparar solo precios de fábrica y descubrir después el flete, la aduana y el camión desde el puerto. El segundo es olvidar el piso de caucho, que en una sala de fuerza de este tamaño es una línea importante y además protege tu local y tus máquinas. El tercero es comprar una unidad de cada cosa: una sala con veinte máquinas distintas y ninguna duplicada genera filas exactamente en las cinco que todos quieren usar.",
+          "El cuarto error es gastar en cardio vistoso lo que la zona de glúteo necesitaba, cuando hoy el socio nuevo —y muy especialmente el público femenino que más crece en la región— decide por hip thrust, abductora y prensa disponibles. Y el quinto es no dejar contingencia: obra, permisos y adecuaciones rara vez cuestan lo previsto, y recortar equipamiento a última hora deja la sala coja desde el día uno."
+        ],
+        "list": [
+          "Duplica las cinco estaciones con fila antes de comprar la máquina número veintiuno.",
+          "Presupuesta la estación completa, no solo la máquina.",
+          "Deja 10-15% de contingencia fuera del presupuesto de equipos."
+        ]
+      },
+      {
+        "heading": "Cómo llegar a tu cifra real esta semana",
+        "paragraphs": [
+          "El camino corto es: define formato y mensualidad objetivo, genera tu lista de 500 m² con el recomendador en línea, revisa el total de referencia en dólares y envíanos por WhatsApp tu ciudad y puerto de destino. Te devolvemos la cotización con personalización de colores —25 de chasis y 19 tapicerías— y el costo total estimado puesto en tu ciudad para que tu agente aduanal lo valide.",
+          "Con esa cifra ya puedes hablar con tu socio o tu banco sin humo: equipamiento por zonas, importación completa, piso, obra y contingencia en líneas separadas. Un gimnasio de 500 m² en Latinoamérica no se gana comprando barato ni comprando caro: se gana comprando la lista correcta para tu hora punta y llegando a la apertura con capital de trabajo vivo."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "¿Cuánto cuesta equipar 500 m² en México o Colombia?",
+        "answer": "Depende de la lista y la ciudad: una lista eficiente de fabricante directo cuesta una fracción de una sala premium equivalente. Genera tu lista y pide el total puesto en tu ciudad."
+      },
+      {
+        "question": "¿El presupuesto incluye flete y aduana?",
+        "answer": "Debe incluirlos. Pide siempre cotización con flete, aduana e impuestos de tu país y transporte interno; las tasas las confirma tu agente aduanal."
+      },
+      {
+        "question": "¿Qué zona no debo recortar en 500 m²?",
+        "answer": "Pierna-glúteo y racks: son las zonas de hora punta y las que el socio compara contra la cadena de enfrente."
+      },
+      {
+        "question": "¿Puedo abrir por etapas?",
+        "answer": "Sí: etapa 1 con estaciones duplicadas clave y etapa 2 con lo que la demanda real pida. Evita recortar duplicación para comprar variedad."
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/es/recomendador",
+        "label": "Genera tu lista de 500 m²"
+      },
+      {
+        "href": "/es/blog/zona-gluteo-gimnasio-hip-thrust-abductora",
+        "label": "Zona de glúteo que retiene socias y socios"
+      },
+      {
+        "href": "/es/consulta",
+        "label": "Cotizar puesta en mi ciudad"
+      }
+    ]
+  },
+  {
+    "slug": "zona-gluteo-gimnasio-hip-thrust-abductora",
+    "title": "Zona de glúteo en tu gimnasio: hip thrust, abductora y cómo ubicarla para retener socios",
+    "category": "Guía de equipamiento",
+    "excerpt": "La zona de glúteo decide captación y retención en Latinoamérica. Modelos WDER con medidas y precios de referencia, ubicación en sala y duplicación para la hora punta de las 19:00.",
+    "heroImage": "/assets/blog-ai/es-blog-gluteo-hero.webp",
+    "heroAlt": "Zona de glúteo de un gimnasio latinoamericano con hip thrust y abductora en uso (imagen ilustrativa generada con IA)",
+    "readingMinutes": 6,
+    "publishedAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "answerBox": "Una zona de glúteo completa —hip thrust, abductora/aductora, prensa y un rack cercano— es hoy la inversión que más retiene en un gimnasio latinoamericano, porque concentra al público que más crece y la hora punta más peleada. Con modelos de referencia entre US$335 y US$594 en el catálogo WDER (precios de referencia a confirmar por proyecto), duplicar hip thrust y abductora suele rendir más que comprar una máquina exótica de torso.",
+    "keyTakeaways": [
+      "Glúteo es captación y retención: es la zona que el socio nuevo fotografía y compara.",
+      "Hip thrust y abductora duplicados eliminan la fila de las 19:00, la que más bajas causa.",
+      "Ubica la zona visible desde recepción, con espejos, piso de caucho y paso amplio.",
+      "Precios citados son de referencia del catálogo en USD; se confirman con tu lista y destino."
+    ],
+    "sections": [
+      {
+        "heading": "Por qué la zona de glúteo manda en Latinoamérica",
+        "paragraphs": [
+          "En México, Colombia, Chile, Perú, Argentina y Ecuador, el entrenamiento de pierna y glúteo dejó de ser un rincón para convertirse en el centro de la sala. Las redes sociales estandarizaron rutinas de hip thrust, abducción y prensa, y el socio nuevo llega sabiendo exactamente qué máquinas busca. Si tu gimnasio no las tiene —o tiene una sola, ocupada toda la tarde— la cadena de enfrente se queda con esa mensualidad.",
+          "Además, es una zona de alta rotación y sesiones cortas por estación: bien duplicada, atiende a muchos socios por hora y genera la sensación de gimnasio completo que sostiene el precio. Mal resuelta, produce la fila más visible de la sala, justo frente a los espejos donde todos se miran. Por eso, en presupuestos ajustados, glúteo se equipa antes que cardio adicional."
+        ],
+        "image": {
+          "src": "/assets/blog-ai/es-blog-gluteo-detail.webp",
+          "alt": "Detalle de una máquina abductora y un hip thrust con tapicería de color en un gimnasio latinoamericano (imagen ilustrativa generada con IA)",
+          "caption": "Imagen ilustrativa generada con IA; no muestra un gimnasio real."
+        }
+      },
+      {
+        "heading": "Modelos del catálogo: medidas y precios de referencia",
+        "paragraphs": [
+          "La tabla siguiente reúne cinco modelos WDER pensados para esta zona, con medidas reales del catálogo y precios de referencia en dólares. Son cifras de planificación: tu cotización final depende de cantidades, colores, flete y aduana hasta tu ciudad, y se confirma por escrito antes de producir. Úsalas para comparar huella en sala y presupuesto por estación.",
+          "Fíjate en la huella: un hip thrust ocupa entre 1,65 y 1,97 m de largo, así que dos unidades en paralelo con paso de carga necesitan una franja planificada, no el rincón que sobre. La abductora/aductora, en cambio, es compacta en ancho y funciona muy bien contra pared o espejo, lo que la hace ideal para duplicar incluso en estudios de 200 m²."
+        ],
+        "table": {
+          "caption": "Tabla 1. Modelos WDER para zona de glúteo (medidas y precios de referencia del catálogo, USD; confirmar por proyecto)",
+          "headers": [
+            "Modelo",
+            "Equipo",
+            "Medidas (mm)",
+            "Peso / carga",
+            "Precio ref."
+          ],
+          "rows": [
+            [
+              "W2-015",
+              "Abductor / aductor",
+              "1600 × 820 × 1650",
+              "—",
+              "US$525"
+            ],
+            [
+              "W2-069",
+              "Abductor / aductor",
+              "1560 × 1350 × 1230",
+              "—",
+              "US$414"
+            ],
+            [
+              "W5-094",
+              "Abductor / aductor",
+              "1600 × 870 × 1670",
+              "270 / 320 kg",
+              "US$594"
+            ],
+            [
+              "W1-045",
+              "Hip thrust",
+              "1968 × 1835 × 810",
+              "120 / 150 kg",
+              "US$372"
+            ],
+            [
+              "W2-077",
+              "Hip thrust",
+              "1650 × 1380 × 730",
+              "—",
+              "US$335"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Cómo ubicar la zona para que se venda sola",
+        "paragraphs": [
+          "La zona de glúteo debe verse desde la entrada o desde el pasillo principal: es tu mejor argumento comercial en la visita de prueba. Agrupa hip thrust, abductora, prensa o hack squat y un rack en una misma franja, con espejos al frente, piso de caucho continuo y espacio para cargar discos sin invadir el paso. Si el socio tiene que cruzar toda la sala con los discos en la mano, la zona está mal puesta.",
+          "Cuida también la convivencia: deja distancia entre estaciones para que dos personas entrenen sin sentirse observadas a medio metro, ilumina bien la franja y coloca el almacenaje de discos y bandas junto a las máquinas. Los detalles de orden se leen como profesionalismo, y en una zona tan fotografiada, cada foto que sube tu socio es publicidad gratuita de tu sala."
+        ],
+        "list": [
+          "Visible desde recepción o pasillo principal, con espejos y buena luz.",
+          "Hip thrust en paralelo con paso de carga de discos entre unidades.",
+          "Abductora contra pared o espejo para duplicar sin perder metros.",
+          "Discos, bandas y toallas a un paso: cero cruces de sala cargando peso."
+        ]
+      },
+      {
+        "heading": "Duplicación en hora punta: la cuenta que retiene",
+        "paragraphs": [
+          "Entre las 18:00 y las 21:00, una sola abductora atiende a una fracción de la demanda: cada serie dura poco, pero los descansos y el celular alargan la ocupación. Duplicar hip thrust y abductora convierte la espera en flujo y elimina la conversación de baja más común: «nunca puedo usar las máquinas que quiero». En términos de negocio, dos estaciones de referencia entre US$335 y US$594 se pagan con pocas mensualidades retenidas, según tu precio local.",
+          "Si tu presupuesto no alcanza para duplicar todo, duplica en este orden: primero hip thrust, después abductora y luego prensa. Y personaliza la zona con tus colores: chasis entre 25 colores de pintura en polvo y tapicerías entre 19 opciones hacen que tu franja de glúteo se reconozca en cada foto, algo que ninguna cadena low cost puede copiar de tu marca."
+        ],
+        "table": {
+          "caption": "Tabla 2. Orden de duplicación según tamaño de sala (orientativo; ajustar a tu hora punta real)",
+          "headers": [
+            "Sala",
+            "Zona de glúteo recomendada",
+            "Prioridad"
+          ],
+          "rows": [
+            [
+              "Estudio 100-250 m²",
+              "1 hip thrust + 1 abductora + Smith o rack",
+              "Que nunca falte la pareja básica"
+            ],
+            [
+              "Gimnasio 300-500 m²",
+              "2 hip thrust + 2 abductoras + prensa/hack",
+              "Eliminar la fila de las 19:00"
+            ],
+            [
+              "Club 800 m² o más",
+              "Franja completa con duplicados y peso libre cercano",
+              "Zona destino que vende la mensualidad"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "Arma tu lista y cotízala puesta en tu ciudad",
+        "paragraphs": [
+          "Mide tu franja disponible, cuenta la fila de una semana en hora punta y arma la lista: modelos, cantidades y colores. Con el recomendador puedes generar la lista completa de tu sala por zonas, y por WhatsApp te confirmamos la cotización con flete y aduana hasta tu ciudad, ya sea que descargues por Manzanillo, Buenaventura, Callao, San Antonio o Buenos Aires.",
+          "La zona de glúteo no es una moda pasajera en Latinoamérica: es el estándar que el socio ya espera. Equiparla completa y duplicada es, dólar por dólar, de las decisiones con retorno más rápido para un gimnasio independiente que compite contra cadenas."
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "¿Qué máquinas forman una zona de glúteo completa?",
+        "answer": "Hip thrust, abductora/aductora, prensa o hack squat y un rack cercano, con discos y almacenaje en la misma franja."
+      },
+      {
+        "question": "¿Cuánto cuestan el hip thrust y la abductora WDER?",
+        "answer": "Precios de referencia del catálogo: hip thrust W2-077 US$335 y W1-045 US$372; abductoras W2-069 US$414, W2-015 US$525 y W5-094 US$594. Se confirman por proyecto y destino."
+      },
+      {
+        "question": "¿Dónde ubico la zona de glúteo?",
+        "answer": "Visible desde la entrada o el pasillo principal, con espejos, piso de caucho y paso amplio para cargar discos."
+      },
+      {
+        "question": "¿Qué duplico primero si el presupuesto es justo?",
+        "answer": "Hip thrust primero y abductora después: son las estaciones con más fila en hora punta."
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/es/productos",
+        "label": "Ver modelos de pierna y glúteo"
+      },
+      {
+        "href": "/es/personalizacion",
+        "label": "Colores para tu zona de glúteo"
+      },
+      {
+        "href": "/es/blog/cuanto-cuesta-abrir-gimnasio-500m2-latinoamerica",
+        "label": "Presupuesto de un gimnasio de 500 m²"
+      }
+    ]
+  },
 ];
 
 // ---------- render helpers (ctx: { data, escapeHtml, siteUrl, CUSTOMIZATION }) ----------
@@ -349,7 +1167,7 @@ function homeEs(ctx) {
   <section class="section series-section"><div class="section-heading"><div><span class="section-overline">GAMA DE PRODUCTO</span><h2>Explora por serie.</h2></div><a class="text-link" href="/es/productos">Ver todos los modelos <span>↗</span></a></div><div class="series-grid">${series.map((s, i) => { const p = ctx.data.products.find((x) => x.series === s); return `<a class="series-tile series-tile-${i + 1}" href="/es/productos?serie=${s}"><span class="series-visual"><img src="${e(p?.image || '/assets/illustrative-gym.png')}" alt="Serie ${s}" loading="lazy"></span><span class="series-index">0${i + 1}</span><span class="series-arrow" aria-hidden="true">↗</span><span class="series-copy"><strong>${s}</strong><small>${ctx.data.products.filter((x) => x.series === s).length} modelos</small></span></a>`; }).join('')}</div></section>
   <section class="section buyer-section"><div class="buyer-intro"><span class="section-overline">POR ZONA DE ENTRENAMIENTO</span><h2>Equipa cada rincón<br>de tu sala.</h2><p>Elige por zona según tu formato: club comercial, estudio boutique, hotel o distribución. Cada ficha trae medidas, peso y precio de referencia.</p></div><div class="buyer-list">${Object.entries(CATEGORIES).map(([k, c], i) => `<a href="/es/productos?categoria=${k}"><span>0${i + 1}</span><div><h3>${e(c.label)}</h3><p>${e(c.desc)}</p></div><b>↗</b></a>`).join('')}</div></section>
   <section class="featured-section"><div class="section-heading"><div><span class="section-overline">DEL CATÁLOGO</span><h2>Empieza con estos modelos.</h2></div><a class="text-link" href="/es/productos">Ver los 335 modelos <span>↗</span></a></div><div class="product-grid">${products.map(h.productCard).join('')}</div></section>
-  <section class="home-video-section"><div class="home-video-inner"><div class="home-video-heading"><div><span class="section-overline">VÍDEOS EN ESPAÑOL</span><h2>Guías de compra con Alex.</h2><p>Costes de apertura, importación, marcas y personalización, explicados en menos de un minuto.</p></div><a class="text-link" href="/es/videos">Ver todos los vídeos <span>↗</span></a></div><div class="home-video-grid count-6">${ES_VIDEOS.slice(6, 12).map(h.videoCard).join('')}</div></div></section>
+  <section class="home-video-section"><div class="home-video-inner"><div class="home-video-heading"><div><span class="section-overline">VÍDEOS EN ESPAÑOL</span><h2>Guías de compra con Alex.</h2><p>Costes de apertura, importación, marcas y personalización, explicados en menos de un minuto.</p></div><a class="text-link" href="/es/videos">Ver todos los vídeos <span>↗</span></a></div><div class="home-video-grid count-6">${[...ES_VIDEOS].slice(-6).reverse().map(h.videoCard).join('')}</div></div></section>
   <section class="section"><div class="section-heading"><div><span class="section-overline">BLOG EN ESPAÑOL</span><h2>Decisiones con datos.</h2></div><a class="text-link" href="/es/blog">Ir al blog <span>↗</span></a></div><div class="blog-grid">${ES_POSTS.map(h.blogCard).join('')}</div></section>
   <section class="section"><span class="section-overline">PREGUNTAS FRECUENTES</span><h2>Lo que más nos preguntan.</h2>${h.faqList(ES_FAQS.slice(0, 4))}<p><a class="text-link" href="/es/preguntas-frecuentes">Todas las preguntas <span>↗</span></a></p></section>
   ${h.ctaBand('/es/')}</main>`;
@@ -468,7 +1286,7 @@ function blogPostEs(ctx, post) {
   const h = helpers(ctx); const { e } = h;
   if (!post) return notFoundEs(ctx);
   const related = ES_POSTS.filter((p) => p.slug !== post.slug);
-  const body = post.sections.map((s, i) => `<section id="seccion-${i + 1}"><h2>${e(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${e(p)}</p>`).join('')}${blogTableEs(ctx, s.table)}</section>`).join('');
+  const body = post.sections.map((s, i) => `<section id="seccion-${i + 1}"><h2>${e(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${e(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${s.image ? `<figure class="article-figure"><img src="${e(s.image.src)}" alt="${e(s.image.alt)}" loading="lazy"><figcaption>${e(s.image.caption || '')}</figcaption></figure>` : ''}${blogTableEs(ctx, s.table)}</section>`).join('');
   return `<main class="page-main"><div class="breadcrumbs"><a href="/es/">Inicio</a><span>/</span><a href="/es/blog">Blog</a><span>/</span><span>${e(post.title)}</span></div>
   <article><header class="page-intro"><span class="section-overline">${e(post.category)}</span><h1>${e(post.title)}</h1><p>${e(post.excerpt)}</p><span class="blog-meta">WDER Fitness Equipment · Publicado ${e(post.publishedAt)} · ${post.readingMinutes} min de lectura</span></header>
   <figure class="blog-hero"><img src="${e(post.heroImage)}" alt="${e(post.heroAlt)}"><figcaption>${e(post.heroAlt)}</figcaption></figure>

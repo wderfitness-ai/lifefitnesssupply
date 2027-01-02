@@ -10565,6 +10565,72 @@
       "isDemo": false,
       "createdAt": "2027-01-01T02:35:00.000Z",
       "updatedAt": "2027-01-01T02:35:00.000Z"
+    },
+    {
+      "id": "lifetime-expansion-news-video",
+      "slug": "life-time-expansion-news-video",
+      "title": "Industry News: Life Time Opens Bryant Park and Naperville — What Buyers Copy",
+      "summary": "Alex from WDER reports the 30 Dec 2026 Life Time openings (Bryant Park NYC 52,000 sq ft; Naperville 150,000+ sq ft, source Gym Business Briefing 31 Dec 2026) and what US dealers and gym owners should copy.",
+      "videoUrl": "/uploads/videos/17-alex-lifetime-expansion-news.mp4",
+      "posterUrl": "/assets/blog-ai/alex-lifetime-intro.webp",
+      "posterAlt": "Alex presenting in a premium gym (AI scene illustration)",
+      "durationSeconds": 47,
+      "transcript": "Industry news for US equipment buyers. I am Alex from WDER. On December 30, 2026, Life Time opened its eleventh New York City club at Bryant Park: 52,000 square feet over four floors, with five boutique studios, hydrotherapy and red light therapy. The same day, its Naperville club near Chicago opened with more than 150,000 square feet. The premium end is expanding too, and the money goes to strength, studios and recovery. Dealers and owners: copy the allocation. Duplicate core strength stations, name a glute zone, and plan one recovery feature. Send WDER your floor plan. Source: The Gym Business Briefing, 31 December 2026.",
+      "keyPoints": [
+        "Bryant Park NYC: 52,000 sq ft, 11th NYC club, opened 30 Dec 2026",
+        "Naperville: 150,000+ sq ft, 17th Chicagoland club",
+        "Premium capital goes to strength, studios and recovery",
+        "Copy allocation: duplicate core stations, glute zone, one recovery feature"
+      ],
+      "faqs": [
+        {
+          "question": "Where was this reported?",
+          "answer": "The Gym Business Briefing, 31 December 2026, covering 30 December openings. Figures are as reported there."
+        },
+        {
+          "question": "What should an independent gym copy?",
+          "answer": "The allocation logic: strength first, duplicated core stations, a named glute area and one recovery feature sized to your budget."
+        }
+      ],
+      "relatedProductSlug": "",
+      "status": "published",
+      "isDemo": false,
+      "aiGenerated": true,
+      "createdAt": "2027-01-02T02:30:00.000Z",
+      "updatedAt": "2027-01-02T02:30:00.000Z"
+    },
+    {
+      "id": "40hq-container-dealer-guide-video",
+      "slug": "40hq-mixed-container-dealer-guide-video",
+      "title": "Mixed 40HQ Container Guide for US Gym Equipment Dealers",
+      "summary": "Alex from WDER: how US dealers and wholesalers build a mixed 40HQ container across W1-W5, plan weight and volume, and price landed cost to port or ZIP before quoting.",
+      "videoUrl": "/uploads/videos/18-alex-40hq-container-dealer-guide.mp4",
+      "posterUrl": "/assets/blog-ai/alex-container-intro.webp",
+      "posterAlt": "Alex beside a container of gym equipment (AI scene illustration)",
+      "durationSeconds": 46,
+      "transcript": "Building a mixed forty foot high cube container? I am Alex from WDER. Dealers, protect your margin in three moves. One: mix best sellers across the W1 to W5 series, Smith machines, leg press, cable stations, benches, so one load serves many gyms. Two: plan by weight and volume, not just units, and confirm net and gross weight per model in writing. Three: price the landed cost to your US port or ZIP, freight, duty and trucking, before you quote. Add spare cables, pads and pins in the same load. Send WDER your model list and port for a container quote.",
+      "keyPoints": [
+        "Mix best-sellers across W1-W5 in one load",
+        "Plan by weight and volume; confirm net/gross per model",
+        "Price landed cost to port/ZIP before quoting",
+        "Include spare cables, pads and pins"
+      ],
+      "faqs": [
+        {
+          "question": "Can I mix models and series in one container?",
+          "answer": "Yes, mixed-model loads across W1-W5 are standard for dealers; volume and weight are confirmed when the list is closed."
+        },
+        {
+          "question": "What do you need for a container quote?",
+          "answer": "Model list with quantities, destination US port or ZIP, and any private-label or color requirements."
+        }
+      ],
+      "relatedProductSlug": "",
+      "status": "published",
+      "isDemo": false,
+      "aiGenerated": true,
+      "createdAt": "2027-01-02T02:35:00.000Z",
+      "updatedAt": "2027-01-02T02:35:00.000Z"
     }
   ],
   "articles": [
