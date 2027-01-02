@@ -22,3 +22,10 @@
 .footer-brand .brand-logo{height:56px}.footer-brand .brand-logo img{height:56px}
 .about-mark img{max-width:320px;height:auto}
 @media(max-width:640px){.brand-logo,.brand-logo img{height:40px}}
+
+/* Logo fix v3 2027-01-02: override .public-body white-box + absolute img leftovers */
+.public-body .brand-logo,.public-body .footer-brand .brand-logo{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;width:auto!important;height:48px!important;overflow:visible!important;display:flex!important;align-items:center!important}
+.public-body .brand-logo img,.public-body .footer-brand .brand-logo img{position:static!important;left:auto!important;top:auto!important;transform:none!important;width:auto!important;max-width:none!important;height:48px!important;object-fit:contain!important;object-position:left center!important;filter:none!important}
+.public-body .footer-brand .brand-logo,.public-body .footer-brand .brand-logo img{height:56px!important}
+.public-body .about-mark img{max-width:320px;height:auto;background:transparent!important}
+@media(max-width:640px){.public-body .brand-logo,.public-body .brand-logo img{height:40px!important}.public-body .footer-brand .brand-logo,.public-body .footer-brand .brand-logo img{height:48px!important}}
