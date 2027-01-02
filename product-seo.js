@@ -238,4 +238,77 @@ function clampDescription(description, max = 160) {
   return `${cut.replace(/\s+\S*$/, '')}…`;
 }
 
-module.exports = { productSeoEn, productSeoEs, productSubtitleEn, productSubtitleEs, clampTitle, clampDescription, parseSpecs };
+// Portuguese (Brazil) variants, added 2027-01-02 for /pt/ site.
+function specHighlightPt(product) {
+  const s = parseSpecs(product);
+  if (s.stack) return `bateria de ${s.stack.replace(/kgs?/i, 'kg')}`;
+  if (s.size) return `medidas ${s.size}`;
+  if (s.weight) return `peso de catálogo ${s.weight}`;
+  return `série ${product.series}`;
+}
+const CATEGORY_PT = {
+  'Strength Machines': 'máquina de musculação profissional',
+  'Racks & Smith Machines': 'rack profissional',
+  'Lower Body Strength': 'máquina de pernas e glúteos',
+  'Benches & Free Weights': 'banco e peso livre profissional',
+  'Strength & Accessories': 'estação de força profissional',
+};
+function productSeoPt(product, namePt) {
+  const name = namePt;
+  const model = product.model;
+  const series = product.series;
+  const cat = CATEGORY_PT[product.category] || 'equipamento profissional';
+  const spec = specHighlightPt(product);
+  const price = money(product.priceUsd);
+  const variant = hashCode(model) % 6;
+  const titleCandidates = [
+    `${name} ${model} fabricante | WDER`,
+    `${name} ${model} personalizado | WDER`,
+    `${name} ${model} para academias | WDER`,
+    `${name} profissional ${model} | WDER`,
+    `${name} ${model} – preço distribuidor | WDER`,
+    `${name} ${model} série ${series} | WDER`,
+  ];
+  const rotated = titleCandidates.slice(variant).concat(titleCandidates.slice(0, variant));
+  rotated.push(`${name} ${model} | WDER`);
+  const title = fitTitle(rotated);
+  const cores = [
+    `${name} ${model} (${cat}, série ${series}) com ${spec}. Referência ${price} USD: preço de distribuidor para o Brasil.`,
+    `${name} ${model} direto da fábrica: série ${series}, ${spec}, referência ${price} USD. Marca própria disponível.`,
+    `${model} ${name} para distribuidores e academias do Brasil: ${spec}, ${price} USD de referência. Peça orçamento.`,
+    `WDER ${name} ${model}: série ${series}, ${spec}, referência ${price} USD. Preço por contêiner até seu porto.`,
+  ];
+  const description = fitDescription(cores[variant % cores.length], [
+    'Envio para portos do Brasil.',
+    'Marca própria / OEM sob consulta.',
+    '25 cores + 19 estofados.',
+    'Quantidade mínima a confirmar.',
+    'Peça seu orçamento.',
+    'Direto da fábrica.',
+    'Atendimento em português.',
+  ]);
+  return { title, description, h1: `${name} ${model}` };
+}
+const ADVANTAGE_PT = {
+  'Strength Machines': 'construção profissional para salões de alto movimento',
+  'Racks & Smith Machines': 'rack reforçado para treino comercial diário',
+  'Lower Body Strength': 'equipamento-chave de pernas e glúteos para a área mais disputada',
+  'Benches & Free Weights': 'básico de peso livre para áreas de halteres e bancos',
+  'Strength & Accessories': 'estação versátil para polias, funcional e acessórios',
+};
+function productSubtitlePt(product) {
+  const series = product.series;
+  const spec = specHighlightPt(product);
+  const adv = ADVANTAGE_PT[product.category] || 'construção profissional para academias exigentes';
+  const templates = [
+    `Fabricante direto · Cores, estofado e logo personalizados · Série ${series} preço distribuidor por contêiner`,
+    `Direto da fábrica, sem intermediário · 25 cores de estrutura + 19 estofados · Marca própria / OEM`,
+    `Da fábrica para sua academia · Personalize cores e marca · ${spec} · Preço de atacado para o Brasil`,
+    `Série ${series} direto do fabricante · ${adv} · Acabamento sob medida para sua marca`,
+    `Preço de fábrica, feito sob medida · Pintura, logo e embalagem personalizados · Contêiner misto`,
+    `Fornecimento direto WDER · ${adv} · Marca própria e preço por região sob consulta`,
+  ];
+  return templates[hashCode(product.model) % templates.length];
+}
+
+module.exports = { productSeoEn, productSeoEs, productSeoPt, productSubtitleEn, productSubtitleEs, productSubtitlePt, clampTitle, clampDescription, parseSpecs };

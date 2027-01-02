@@ -7,7 +7,8 @@
   const statusClass = { new: 'new', follow_up: 'follow', quoted: 'quoted', won: 'won', invalid: 'invalid' };
   const kindLabels = { product: '产品介绍', video: '短视频脚本', article: '买家文章', faq: 'FAQ', seo: 'SEO 设置' };
   const IS_ES = document.documentElement.lang === 'es';
-  const T = IS_ES ? { added: 'Añadido ✓', add: 'Añadir a la consulta', cartHead: 'Tu lista de consulta', clear: 'Vaciar', qty: 'Cant.', remove: 'Quitar', cartNote: 'Estos modelos y cantidades se incluirán en tu consulta al enviar el formulario.', series: 'serie' } : { added: 'Added ✓', add: 'Add to Inquiry', cartHead: 'Your inquiry list', clear: 'Clear all', qty: 'Qty', remove: 'Remove', cartNote: 'These models and quantities will be included with your inquiry when you send the form.', series: 'series' };
+  const IS_PT = document.documentElement.lang === 'pt-BR';
+  const T = IS_PT ? { added: 'Adicionado ✓', add: 'Adicionar ao orçamento', cartHead: 'Sua lista de orçamento', clear: 'Limpar', qty: 'Qtd.', remove: 'Remover', cartNote: 'Estes modelos e quantidades serão incluídos no seu pedido ao enviar o formulário.', series: 'série' } : IS_ES ? { added: 'Añadido ✓', add: 'Añadir a la consulta', cartHead: 'Tu lista de consulta', clear: 'Vaciar', qty: 'Cant.', remove: 'Quitar', cartNote: 'Estos modelos y cantidades se incluirán en tu consulta al enviar el formulario.', series: 'serie' } : { added: 'Added ✓', add: 'Add to Inquiry', cartHead: 'Your inquiry list', clear: 'Clear all', qty: 'Qty', remove: 'Remove', cartNote: 'These models and quantities will be included with your inquiry when you send the form.', series: 'series' };
   const state = { data: null, tab: 'dashboard', contentKind: 'articles', productPage: 0, productSearch: '', productSeries: '', editProductId: null, editVideoId: null, editContentId: null, editInquiryId: null, editDraftId: null, busy: false };
 
   async function api(url, options = {}) {
@@ -103,11 +104,11 @@
       const model = button.dataset.model;
       if (items.some((item) => item.model === model)) {
         saveCart(items.filter((item) => item.model !== model));
-        toast(IS_ES ? `${model} eliminado de tu lista de consulta.` : `${model} removed from your inquiry list.`);
+        toast(IS_PT ? `${model} removido da sua lista de orçamento.` : IS_ES ? `${model} eliminado de tu lista de consulta.` : `${model} removed from your inquiry list.`);
       } else {
         items.push({ model, name: button.dataset.name || '', slug: button.dataset.slug || '', image: button.dataset.image || '', series: button.dataset.series || '', qty: Number(button.dataset.qty) || 1 });
         saveCart(items);
-        toast(IS_ES ? `${model} añadido a tu lista de consulta.` : `${model} added to your inquiry list.`);
+        toast(IS_PT ? `${model} adicionado à sua lista de orçamento.` : IS_ES ? `${model} añadido a tu lista de consulta.` : `${model} added to your inquiry list.`);
       }
     });
     updateCartUI();
@@ -163,17 +164,17 @@
       if (!String(values.quantity || '').trim()) values.quantity = `${cartCount(cartItems)} units total`;
     }
     if (!String(values.email || '').trim() && !String(values.whatsapp || '').trim()) {
-      responseNode.textContent = IS_ES ? 'Indica un correo electrónico o un número de WhatsApp.' : 'Please provide an email address or WhatsApp number.';
+      responseNode.textContent = IS_PT ? 'Informe um e-mail ou número de WhatsApp.' : IS_ES ? 'Indica un correo electrónico o un número de WhatsApp.' : 'Please provide an email address or WhatsApp number.';
       responseNode.dataset.tone = 'error';
       return;
     }
     button.disabled = true;
-    button.textContent = IS_ES ? 'Enviando…' : 'Sending…';
+    button.textContent = IS_PT ? 'Enviando…' : IS_ES ? 'Enviando…' : 'Sending…';
     responseNode.textContent = '';
     try {
       const result = await api('/api/inquiries', { method: 'POST', body: JSON.stringify(values) });
       responseNode.dataset.tone = 'success';
-      responseNode.textContent = IS_ES ? 'Tu consulta se guardó y se envió al equipo de WDER. Te responderemos en español.' : result.message;
+      responseNode.textContent = IS_PT ? 'Seu pedido foi salvo e enviado à equipe WDER. Responderemos em português.' : IS_ES ? 'Tu consulta se guardó y se envió al equipo de WDER. Te responderemos en español.' : result.message;
       form.reset();
       if (cartItems.length) saveCart([]);
     } catch (error) {
@@ -181,7 +182,7 @@
       responseNode.textContent = error.message;
     } finally {
       button.disabled = false;
-      button.innerHTML = IS_ES ? 'Enviar consulta <span>↗</span>' : 'Send inquiry <span>↗</span>';
+      button.innerHTML = IS_PT ? 'Enviar pedido de orçamento <span>↗</span>' : IS_ES ? 'Enviar consulta <span>↗</span>' : 'Send inquiry <span>↗</span>';
     }
   }
 
@@ -208,11 +209,11 @@
       customization: Boolean(data.get('customization')),
       notes: data.get('notes') || '',
       website_url: data.get('website_url') || '',
-      lang: IS_ES ? 'es' : 'en',
+      lang: IS_PT ? 'pt' : IS_ES ? 'es' : 'en',
     };
     if (!payload.focus.length) payload.focus = ['balanced'];
     button.disabled = true;
-    button.textContent = IS_ES ? 'Creando tu lista…' : 'Building your list…';
+    button.textContent = IS_PT ? 'Montando sua lista…' : IS_ES ? 'Creando tu lista…' : 'Building your list…';
     responseNode.textContent = '';
     try {
       const result = await api('/api/recommend', { method: 'POST', body: JSON.stringify(payload) });
@@ -225,7 +226,7 @@
       responseNode.textContent = error.message;
     } finally {
       button.disabled = false;
-      button.innerHTML = IS_ES ? 'Generar mi lista de equipamiento <span>↗</span>' : 'Generate my equipment list <span>↗</span>';
+      button.innerHTML = IS_PT ? 'Gerar minha lista de equipamentos <span>↗</span>' : IS_ES ? 'Generar mi lista de equipamiento <span>↗</span>' : 'Generate my equipment list <span>↗</span>';
     }
   }
 
@@ -238,33 +239,33 @@
       <div class="recommend-zone"><h3>${escapeHtml(zone.zone)}</h3>
       <div class="recommend-items">${zone.items.map((item) => `
         <article class="recommend-item">
-          <a class="recommend-item-image" href="${IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} ${escapeHtml(item.model)}" loading="lazy"></a>
+          <a class="recommend-item-image" href="${IS_PT ? '/pt/produtos/' : IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} ${escapeHtml(item.model)}" loading="lazy"></a>
           <div class="recommend-item-copy">
-            <div class="product-card-top"><span>${IS_ES ? 'Serie' : ''} ${escapeHtml(item.series)}${IS_ES ? '' : ' series'}</span><span>${IS_ES ? 'Cant.' : 'Qty'} ${item.qty}</span></div>
-            <h4><a href="${IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></h4>
+            <div class="product-card-top"><span>${IS_PT ? 'Série' : IS_ES ? 'Serie' : ''} ${escapeHtml(item.series)}${IS_PT || IS_ES ? '' : ' series'}</span><span>${IS_PT ? 'Qtd.' : IS_ES ? 'Cant.' : 'Qty'} ${item.qty}</span></div>
+            <h4><a href="${IS_PT ? '/pt/produtos/' : IS_ES ? '/es/productos/' : '/products/'}${escapeHtml(item.slug)}">${escapeHtml(item.name)}</a></h4>
             <p class="model">Model ${escapeHtml(item.model)}</p>
             ${item.specs?.length ? `<p class="recommend-specs">${item.specs.map(escapeHtml).join(' · ')}</p>` : ''}
-            <div class="product-price">${money(item.unitPriceUsd)} <small>${IS_ES ? 'referencia de catálogo' : 'catalog reference'}${item.qty > 1 ? ` · ${IS_ES ? 'línea' : 'line'} ${money(item.lineTotalUsd)}` : ''}</small></div>
+            <div class="product-price">${money(item.unitPriceUsd)} <small>${IS_PT ? 'referência de catálogo' : IS_ES ? 'referencia de catálogo' : 'catalog reference'}${item.qty > 1 ? ` · ${IS_PT ? 'linha' : IS_ES ? 'línea' : 'line'} ${money(item.lineTotalUsd)}` : ''}</small></div>
             <button type="button" class="add-inquiry-btn" data-add-inquiry data-model="${escapeHtml(item.model)}" data-name="${escapeHtml(item.name)}" data-slug="${escapeHtml(item.slug)}" data-image="${escapeHtml(item.image)}" data-series="${escapeHtml(item.series)}" data-qty="${item.qty}" aria-pressed="false"><span class="add-inquiry-icon" aria-hidden="true">+</span><span class="add-inquiry-label">${T.add}</span></button>
           </div>
         </article>`).join('')}</div></div>`).join('');
     container.hidden = false;
     container.innerHTML = `
       <div class="recommend-result-head">
-        <span class="section-overline">${IS_ES ? 'TU LISTA DE EQUIPAMIENTO' : 'YOUR EQUIPMENT LIST'}</span>
+        <span class="section-overline">${IS_PT ? 'SUA LISTA DE EQUIPAMENTOS' : IS_ES ? 'TU LISTA DE EQUIPAMIENTO' : 'YOUR EQUIPMENT LIST'}</span>
         <h2>${escapeHtml(n.gymTypeLabel)} · about ${n.areaM2} m²</h2>
         <p>${escapeHtml(n.focusLabels.join(', '))}${n.users ? ` · ${n.users} users/members` : ''} · Budget: ${escapeHtml(n.budgetLabel)}</p>
-        <p class="recommend-email-status ${result.emailSent ? 'is-sent' : 'is-failed'}">${result.emailSent ? (IS_ES ? '✓ PDF enviado a tu correo: revisa tu bandeja de entrada y spam.' : '✓ PDF sent to your email — please check your inbox and spam folder.') : (IS_ES ? 'El correo con el PDF no se pudo enviar ahora. Descarga el PDF o escríbenos por WhatsApp.' : 'The PDF email could not be sent right now. Download the PDF below or message us on WhatsApp.')}</p>
-        <div class="recommend-total"><strong>${money(rec.totalUsd)}</strong><span>${IS_ES ? 'total estimado, referencia de catálogo' : 'estimated total, catalog reference'} · ${rec.items.length} ${IS_ES ? 'modelos' : 'models'} · ${rec.units} ${IS_ES ? 'unidades' : 'units'}. ${IS_ES ? 'Presupuesto final, transporte, cantidad mínima y plazo a confirmar.' : 'Final quote, freight, MOQ and lead time to be confirmed.'}</span></div>
+        <p class="recommend-email-status ${result.emailSent ? 'is-sent' : 'is-failed'}">${result.emailSent ? (IS_PT ? '✓ PDF enviado para seu e-mail: confira a caixa de entrada e o spam.' : IS_ES ? '✓ PDF enviado a tu correo: revisa tu bandeja de entrada y spam.' : '✓ PDF sent to your email — please check your inbox and spam folder.') : (IS_PT ? 'O e-mail com o PDF não pôde ser enviado agora. Baixe o PDF ou fale no WhatsApp.' : IS_ES ? 'El correo con el PDF no se pudo enviar ahora. Descarga el PDF o escríbenos por WhatsApp.' : 'The PDF email could not be sent right now. Download the PDF below or message us on WhatsApp.')}</p>
+        <div class="recommend-total"><strong>${money(rec.totalUsd)}</strong><span>${IS_PT ? 'total estimado, referência de catálogo' : IS_ES ? 'total estimado, referencia de catálogo' : 'estimated total, catalog reference'} · ${rec.items.length} ${IS_PT || IS_ES ? 'modelos' : 'models'} · ${rec.units} ${IS_PT ? 'unidades' : IS_ES ? 'unidades' : 'units'}. ${IS_PT ? 'Orçamento final, frete, quantidade mínima e prazo a confirmar.' : IS_ES ? 'Presupuesto final, transporte, cantidad mínima y plazo a confirmar.' : 'Final quote, freight, MOQ and lead time to be confirmed.'}</span></div>
         <div class="recommend-actions">
-          <button type="button" class="button button-dark" data-recommend-download>${IS_ES ? 'Descargar PDF' : 'Download PDF'} <span>↓</span></button>
-          <button type="button" class="button button-quiet" data-recommend-add-all>${IS_ES ? 'Añadir todo a la consulta' : 'Add all to Inquiry'}</button>
+          <button type="button" class="button button-dark" data-recommend-download>${IS_PT ? 'Baixar PDF' : IS_ES ? 'Descargar PDF' : 'Download PDF'} <span>↓</span></button>
+          <button type="button" class="button button-quiet" data-recommend-add-all>${IS_PT ? 'Adicionar tudo ao orçamento' : IS_ES ? 'Añadir todo a la consulta' : 'Add all to Inquiry'}</button>
           <a class="button button-quiet" href="https://wa.me/8613616427825?text=${encodeURIComponent(`Hello WDER, I generated an equipment list for a ${n.gymTypeLabel.toLowerCase()} of about ${n.areaM2} m2 (${rec.items.length} models, catalog reference ${money(rec.totalUsd)}). Please confirm a quotation.`)}" target="_blank" rel="noopener">Send via WhatsApp ↗</a>
-          <a class="button button-quiet" href="${IS_ES ? '/es/consulta?sourcePage=/es/recomendador' : '/inquiry?sourcePage=/recommend'}">${IS_ES ? 'Pedir presupuesto' : 'Request a quote'}</a>
+          <a class="button button-quiet" href="${IS_PT ? '/pt/orcamento?sourcePage=/pt/recomendador' : IS_ES ? '/es/consulta?sourcePage=/es/recomendador' : '/inquiry?sourcePage=/recommend'}">${IS_PT ? 'Pedir orçamento' : IS_ES ? 'Pedir presupuesto' : 'Request a quote'}</a>
         </div>
       </div>
       ${zoneHtml}
-      <div class="recommend-notes"><h3>${IS_ES ? 'Notas de planificación' : 'Planning notes'}</h3><ul>${rec.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>`;
+      <div class="recommend-notes"><h3>${IS_PT ? 'Notas de planejamento' : IS_ES ? 'Notas de planificación' : 'Planning notes'}</h3><ul>${rec.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul></div>`;
     updateCartUI();
     $('[data-recommend-download]', container)?.addEventListener('click', downloadRecommendPdf);
     $('[data-recommend-add-all]', container)?.addEventListener('click', () => {
@@ -276,7 +277,7 @@
         else { items.push({ model: item.model, name: item.name, slug: item.slug, image: item.image, series: item.series, qty: item.qty }); added += 1; }
       }
       saveCart(items);
-      toast(added ? (IS_ES ? `${added} modelos añadidos a tu lista de consulta.` : `${added} models added to your inquiry list.`) : (IS_ES ? 'Todos los modelos ya están en tu lista.' : 'All models are already in your inquiry list.'));
+      toast(added ? (IS_PT ? `${added} modelos adicionados à sua lista de orçamento.` : IS_ES ? `${added} modelos añadidos a tu lista de consulta.` : `${added} models added to your inquiry list.`) : (IS_PT ? 'Todos os modelos já estão na sua lista.' : IS_ES ? 'Todos los modelos ya están en tu lista.' : 'All models are already in your inquiry list.'));
     });
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -296,7 +297,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = IS_ES ? 'WDER-lista-equipamiento-gimnasio.pdf' : 'WDER-gym-equipment-list.pdf';
+      link.download = IS_PT ? 'WDER-lista-equipamentos-academia.pdf' : IS_ES ? 'WDER-lista-equipamiento-gimnasio.pdf' : 'WDER-gym-equipment-list.pdf';
       document.body.appendChild(link);
       link.click();
       link.remove();
