@@ -10,6 +10,20 @@ const { productSeoPt, productSubtitlePt, clampTitle, clampDescription } = requir
 const WA = 'https://wa.me/8613616427825';
 const waText = (t) => `${WA}?text=${encodeURIComponent(t)}`;
 
+// GSC 2027-01-02: schema.org datetime values (uploadDate, datePublished,
+// dateModified) must be full ISO 8601 with a timezone. Date-only values get
+// 10:00 Asia/Shanghai on their real publish date; values that already carry
+// a timezone are re-expressed in +08:00, preserving the instant.
+const isoDateTime = (value) => {
+  if (!value) return value;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T10:00:00+08:00`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s)) return `${s.length === 16 ? `${s}:00` : s}+08:00`;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  return `${new Date(d.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 19)}+08:00`;
+};
+
 const CATEGORIES = {
   musculacao: { en: 'Strength Machines', label: 'Máquinas de musculação', desc: 'Supino, remada, puxada, ombro e braços: a linha guiada e articulada que enche o salão.' },
   racks: { en: 'Racks & Smith Machines', label: 'Racks e Smith', desc: 'Power racks, meias gaiolas e Smith multifuncional para agachamento, supino e treino funcional.' },
@@ -625,13 +639,13 @@ function seoPt(pathname, ctx) {
       description = post.excerpt;
       image = post.heroImage;
       ogType = 'article';
-      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, inLanguage: 'pt-BR', image: `${site}${post.heroImage}`, datePublished: post.publishedAt, dateModified: post.updatedAt, author: { '@type': 'Organization', name: 'WDER Fitness Equipment', url: site }, mainEntityOfPage: `${site}/pt/blog/${post.slug}`, articleSection: post.category });
+      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, inLanguage: 'pt-BR', image: `${site}${post.heroImage}`, datePublished: isoDateTime(post.publishedAt), dateModified: isoDateTime(post.updatedAt), author: { '@type': 'Organization', name: 'WDER Fitness Equipment', url: site }, mainEntityOfPage: `${site}/pt/blog/${post.slug}`, articleSection: post.category });
       schema.push(faqSchema(post.faqs));
     }
   } else if (rest[0] === 'blog') {
     title = 'Blog de equipamentos para academias em português | WDER';
     description = 'Mercado fitness no Brasil, custo de montagem, importação da China com impostos e marcas premium x OEM, com dados e vídeos em português.';
-    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog WDER em português', url: `${site}/pt/blog`, inLanguage: 'pt-BR', blogPost: PT_POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${site}/pt/blog/${p.slug}`, datePublished: p.publishedAt })) });
+    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog WDER em português', url: `${site}/pt/blog`, inLanguage: 'pt-BR', blogPost: PT_POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${site}/pt/blog/${p.slug}`, datePublished: isoDateTime(p.publishedAt) })) });
   } else if (rest[0] === 'videos' && rest[1]) {
     const v = PT_VIDEOS.find((x) => x.slug === rest[1]);
     if (v) {
@@ -639,7 +653,7 @@ function seoPt(pathname, ctx) {
       description = v.summary;
       image = `/assets/blog-ai/${v.poster}`;
       ogType = 'video.other';
-      schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.summary, transcript: v.transcript, inLanguage: 'pt-BR', contentUrl: `${site}/uploads/videos/${v.file}`, thumbnailUrl: `${site}/assets/blog-ai/${v.poster}`, uploadDate: '2027-01-02' });
+      schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.summary, transcript: v.transcript, inLanguage: 'pt-BR', contentUrl: `${site}/uploads/videos/${v.file}`, thumbnailUrl: `${site}/assets/blog-ai/${v.poster}`, uploadDate: isoDateTime(v.publishedAt || '2027-01-02') });
       schema.push(faqSchema(v.faqs));
     }
   } else if (rest[0] === 'videos') {

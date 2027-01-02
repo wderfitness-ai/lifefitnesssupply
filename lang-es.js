@@ -9,6 +9,20 @@ const { productSeoEs, productSubtitleEs, clampTitle, clampDescription } = requir
 const WA = 'https://wa.me/8613616427825';
 const waText = (t) => `${WA}?text=${encodeURIComponent(t)}`;
 
+// GSC 2027-01-02: schema.org datetime values (uploadDate, datePublished,
+// dateModified) must be full ISO 8601 with a timezone. Date-only values get
+// 10:00 Asia/Shanghai on their real publish date; values that already carry
+// a timezone are re-expressed in +08:00, preserving the instant.
+const isoDateTime = (value) => {
+  if (!value) return value;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T10:00:00+08:00`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s)) return `${s.length === 16 ? `${s}:00` : s}+08:00`;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  return `${new Date(d.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 19)}+08:00`;
+};
+
 const CATEGORIES = {
   fuerza: { en: 'Strength Machines', label: 'Máquinas de fuerza', desc: 'Press de pecho, remo, jalón, hombro y brazos: la línea guiada y de carga con discos que llena la sala.' },
   racks: { en: 'Racks & Smith Machines', label: 'Racks y Smith', desc: 'Power racks, medias jaulas y Smith multifunción para sentadilla, press y entrenamiento funcional.' },
@@ -1434,13 +1448,13 @@ function seoEs(pathname, ctx) {
       description = post.excerpt;
       image = post.heroImage;
       ogType = 'article';
-      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, inLanguage: 'es', image: `${site}${post.heroImage}`, datePublished: post.publishedAt, dateModified: post.updatedAt, author: { '@type': 'Organization', name: 'WDER Fitness Equipment', url: site }, mainEntityOfPage: `${site}/es/blog/${post.slug}`, articleSection: post.category });
+      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, inLanguage: 'es', image: `${site}${post.heroImage}`, datePublished: isoDateTime(post.publishedAt), dateModified: isoDateTime(post.updatedAt), author: { '@type': 'Organization', name: 'WDER Fitness Equipment', url: site }, mainEntityOfPage: `${site}/es/blog/${post.slug}`, articleSection: post.category });
       schema.push(faqSchema(post.faqs));
     }
   } else if (rest[0] === 'blog') {
     title = 'Blog de equipamiento para gimnasios en español | WDER';
     description = 'Mercado fitness en Latinoamérica, costos de apertura, importación desde China y marcas premium frente a OEM, con datos y vídeos en español.';
-    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog WDER en español', url: `${site}/es/blog`, inLanguage: 'es', blogPost: ES_POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${site}/es/blog/${p.slug}`, datePublished: p.publishedAt })) });
+    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog WDER en español', url: `${site}/es/blog`, inLanguage: 'es', blogPost: ES_POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${site}/es/blog/${p.slug}`, datePublished: isoDateTime(p.publishedAt) })) });
   } else if (rest[0] === 'videos' && rest[1]) {
     const v = ES_VIDEOS.find((x) => x.slug === rest[1]);
     if (v) {
@@ -1448,7 +1462,7 @@ function seoEs(pathname, ctx) {
       description = v.summary;
       image = `/assets/blog-ai/${v.poster}`;
       ogType = 'video.other';
-      schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.summary, transcript: v.transcript, inLanguage: 'es', contentUrl: `${site}/uploads/videos/${v.file}`, thumbnailUrl: `${site}/assets/blog-ai/${v.poster}`, uploadDate: '2027-01-01' });
+      schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: v.summary, transcript: v.transcript, inLanguage: 'es', contentUrl: `${site}/uploads/videos/${v.file}`, thumbnailUrl: `${site}/assets/blog-ai/${v.poster}`, uploadDate: isoDateTime(v.publishedAt || '2027-01-01') });
       schema.push(faqSchema(v.faqs));
     }
   } else if (rest[0] === 'videos') {

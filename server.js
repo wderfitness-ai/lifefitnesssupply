@@ -12,6 +12,20 @@ const { productSeoEn, productSubtitleEn, clampTitle, clampDescription } = requir
 const esCtx = (data) => ({ data, escapeHtml, siteUrl, CUSTOMIZATION });
 const ptCtx = esCtx;
 
+// GSC 2027-01-02: schema.org datetime values (uploadDate, datePublished,
+// dateModified) must be full ISO 8601 with a timezone. Date-only values get
+// 10:00 Asia/Shanghai on their real publish date; values that already carry
+// a timezone are re-expressed in +08:00, preserving the instant.
+const isoDateTime = (value) => {
+  if (!value) return value;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return `${s}T10:00:00+08:00`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(s)) return `${s.length === 16 ? `${s}:00` : s}+08:00`;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  return `${new Date(d.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 19)}+08:00`;
+};
+
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -520,7 +534,7 @@ function pageSeoFor(pathname, data) {
     description = video.seoDescription || video.summary;
     image = video.posterUrl || image;
     ogType = 'video.other';
-    schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: video.title, description: video.summary, transcript: video.transcript || video.script, ...(video.videoUrl ? { contentUrl: `${siteUrl()}${video.videoUrl}` } : {}), ...(video.posterUrl ? { thumbnailUrl: `${siteUrl()}${video.posterUrl}` } : {}), ...(video.durationSeconds ? { duration: `PT${Number(video.durationSeconds)}S` } : {}), ...(video.createdAt ? { uploadDate: video.createdAt } : {}) });
+    schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: video.title, description: video.summary, transcript: video.transcript || video.script, ...(video.videoUrl ? { contentUrl: `${siteUrl()}${video.videoUrl}` } : {}), ...(video.posterUrl ? { thumbnailUrl: `${siteUrl()}${video.posterUrl}` } : {}), ...(video.durationSeconds ? { duration: `PT${Number(video.durationSeconds)}S` } : {}), ...(video.createdAt ? { uploadDate: isoDateTime(video.createdAt) } : {}) });
     if (video.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: video.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   } else if (article) {
     title = article.seoTitle || `${article.title} | ${data.settings.brandName}`;
@@ -551,7 +565,7 @@ function pageSeoFor(pathname, data) {
   } else if (pathname === '/blog') {
     title = 'Commercial Gym Equipment Blog & Buying Guides | WDER';
     description = 'Data-led gym equipment guides for US dealers and gym owners: strength machines, racks, budgets, zone planning and importing from China.';
-    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'WDER Gym Equipment Blog', url: `${siteUrl()}/blog`, blogPost: BLOG_POSTS.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: `${siteUrl()}/blog/${post.slug}`, datePublished: post.publishedAt })) });
+    schema.push({ '@context': 'https://schema.org', '@type': 'Blog', name: 'WDER Gym Equipment Blog', url: `${siteUrl()}/blog`, blogPost: BLOG_POSTS.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: `${siteUrl()}/blog/${post.slug}`, datePublished: isoDateTime(post.publishedAt) })) });
   } else if (pathname.startsWith('/blog/')) {
     const post = BLOG_POSTS.find((item) => item.slug === pathname.split('/')[2]);
     if (post) {
@@ -559,7 +573,7 @@ function pageSeoFor(pathname, data) {
       description = post.seoDescription || post.excerpt;
       image = post.heroImage || image;
       ogType = 'article';
-      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, image: post.heroImage ? `${siteUrl()}${post.heroImage}` : undefined, datePublished: post.publishedAt, dateModified: post.updatedAt || post.publishedAt, author: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl() }, publisher: { '@type': 'Organization', name: data.settings.brandName }, mainEntityOfPage: `${siteUrl()}/blog/${post.slug}`, articleSection: post.category });
+      schema.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, image: post.heroImage ? `${siteUrl()}${post.heroImage}` : undefined, datePublished: isoDateTime(post.publishedAt), dateModified: isoDateTime(post.updatedAt || post.publishedAt), author: { '@type': 'Organization', name: data.settings.brandName, url: siteUrl() }, publisher: { '@type': 'Organization', name: data.settings.brandName }, mainEntityOfPage: `${siteUrl()}/blog/${post.slug}`, articleSection: post.category });
       if (post.faqs?.length) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: post.faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
     }
   } else if (pathname === '/insights') {
