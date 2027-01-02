@@ -1864,3 +1864,10 @@ body { background: var(--paper); color: var(--ink); }
 .footer-social-links{display:flex;flex-wrap:wrap;gap:.5rem}
 .footer-social-links a{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:.35rem .8rem;font-size:.85rem;font-weight:700}
 .footer-social-links a:hover{border-color:currentColor;text-decoration:underline}
+
+/* Logo fix 2027-01-02: transparent dark-theme logo, no white rectangle */
+.brand-logo{background:transparent!important;border-radius:0;padding:0;width:auto;height:48px;display:flex;align-items:center}
+.brand-logo img{width:auto;height:48px;object-fit:contain;object-position:left center}
+.footer-brand .brand-logo{height:56px}.footer-brand .brand-logo img{height:56px}
+.about-mark img{max-width:320px;height:auto}
+@media(max-width:640px){.brand-logo,.brand-logo img{height:40px}}
