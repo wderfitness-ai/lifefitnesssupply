@@ -1022,7 +1022,7 @@ function solutionsPage(slug, data) {
     <p class="catalog-note">Prices are catalog references in USD. Confirm the current quote, freight, MOQ and order terms before purchase. Use “Add to Inquiry” to build your project list.</p></section>
 
     <section class="insights-section"><div class="section-heading"><div><span class="section-overline">LEARN BEFORE YOU BUY</span><h2>Guides and videos for project buyers.</h2></div><a class="text-link" href="/insights">Open the resource hub <span>↗</span></a></div>
-    <div class="blog-grid">${BLOG_POSTS.slice(0, 3).map(blogCard).join('')}</div>
+    <div class="blog-grid">${sortedBlogPosts().slice(0, 3).map(blogCard).join('')}</div>
     ${latestVideos.length ? `<div class="insights-videos about-videos">${latestVideos.map((video) => `<article class="insights-video-card"><a class="insights-video-media" href="/videos/${escapeHtml(video.slug)}"><img src="${escapeHtml(video.posterUrl || '/assets/illustrative-gym.png')}" alt="${escapeHtml(video.posterAlt || video.title)}" loading="lazy"><span class="insights-video-play" aria-hidden="true">▶</span></a><div class="insights-video-copy"><h3><a href="/videos/${escapeHtml(video.slug)}">${escapeHtml(video.title)}</a></h3><p>${escapeHtml(video.summary || '')}</p><a class="text-link" href="/videos/${escapeHtml(video.slug)}">Watch & read transcript <span>↗</span></a></div></article>`).join('')}</div>` : ''}</section>
 
     <section class="insights-section"><div class="section-heading"><div><span class="section-overline">SOLUTIONS · FAQ</span><h2>Questions project buyers ask first.</h2></div><a class="text-link" href="/faq">All FAQs <span>↗</span></a></div>
@@ -1074,7 +1074,7 @@ function aboutPage(data) {
   const featured = featuredModels.map((model) => data.products.find((item) => item.model === model)).filter(Boolean);
   const playableVideos = data.videos.filter((video) => video.videoUrl);
   const latestVideos = [...playableVideos].sort((a, b) => (Date.parse(b.updatedAt || b.createdAt || '') || 0) - (Date.parse(a.updatedAt || a.createdAt || '') || 0)).slice(0, 4);
-  const latestPosts = BLOG_POSTS.slice(0, 3);
+  const latestPosts = sortedBlogPosts().slice(0, 3);
   const frameSwatches = ['BS', 'TSB', 'WL', 'GR', 'GFL', 'TBL', 'GD', 'VL'].map((code) => CUSTOMIZATION.frameColors.find((c) => c.code === code)).filter(Boolean);
   const cushionSwatches = [1, 10, 8, 14, 16, 19].map((n) => CUSTOMIZATION.cushionColors.find((c) => c.n === n)).filter(Boolean);
   const steps = [
@@ -1147,7 +1147,7 @@ const INSIGHTS_FAQS = [
 
 function insightsPage(article, data) {
   if (article) {
-    const relatedPosts = BLOG_POSTS.slice(0, 3);
+    const relatedPosts = sortedBlogPosts().slice(0, 3);
     const otherGuides = data.articles.filter((item) => item.slug !== article.slug);
     return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/insights">Buyer guides</a><span>/</span><span>${escapeHtml(article.title)}</span></div><article class="article-detail"><header><span class="section-overline">BUYER GUIDE</span><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(article.excerpt)}</p></header><div class="article-body">${escapeHtml(article.body).split(/\n\n+/).map((paragraph) => `<p>${paragraph}</p>`).join('')}</div></article>${contentProductLinks(productsForContent(`${article.title} ${article.excerpt || ''}`, data, 4), 'Models buyers compare.')}${otherGuides.length ? `<section class="insights-section"><div class="section-heading"><div><span class="section-overline">KEEP READING</span><h2>More buyer guides.</h2></div><a class="text-link" href="/insights">All insights <span>↗</span></a></div><div class="article-list">${otherGuides.map((item, index) => `<a class="article-list-item" href="/insights/${escapeHtml(item.slug)}"><span class="article-index">0${index + 1}</span><div><span class="section-overline">BUYER GUIDE</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.excerpt)}</p></div><b>↗</b></a>`).join('')}</div></section>` : ''}<section class="insights-section"><div class="section-heading"><div><span class="section-overline">FROM THE BLOG</span><h2>Guides with numbers.</h2></div><a class="text-link" href="/blog">Browse the blog <span>↗</span></a></div><div class="blog-grid">${relatedPosts.map(blogCard).join('')}</div></section><section class="insights-cta"><div><span class="section-overline">NEXT STEP</span><h2>Have a model list ready?</h2><p>Send your models, quantities and destination country for a confirmed quotation.</p></div><div class="insights-cta-actions"><a class="button button-light" href="/inquiry?sourcePage=${encodeURIComponent(`/insights/${article.slug}`)}">Request a quote <span>↗</span></a><a class="button insights-whatsapp" href="https://wa.me/8613616427825?text=Hello%20WDER%2C%20I%20would%20like%20a%20gym%20equipment%20quotation." target="_blank" rel="noopener">Chat on WhatsApp</a></div></section></main>`;
   }
@@ -1235,12 +1235,19 @@ function notFoundPage() {
 }
 
 
+// BLOG_POSTS is stored oldest-first (daily batches append). Always present
+// newest first so fresh posts get homepage/list/related internal links.
+function sortedBlogPosts() {
+  return BLOG_POSTS.map((post, index) => ({ post, index }))
+    .sort((a, b) => (Date.parse(b.post.publishedAt || '') || 0) - (Date.parse(a.post.publishedAt || '') || 0) || b.index - a.index)
+    .map((item) => item.post);
+}
 function blogCard(post) {
   return `<article class="blog-card"><a class="blog-card-media" href="/blog/${escapeHtml(post.slug)}"><img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt)}" loading="lazy"></a><div class="blog-card-copy"><span class="section-overline">${escapeHtml(post.category)}</span><h2><a href="/blog/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p><span class="blog-meta">${escapeHtml(post.publishedAt)} · ${post.readingMinutes} min read</span><a class="text-link" href="/blog/${escapeHtml(post.slug)}">Read the guide <span>↗</span></a></div></article>`;
 }
 function blogListPage() {
-  const [featured, ...rest] = BLOG_POSTS;
-  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Blog</span></div><span class="section-overline">WDER BLOG · BUYER DATA & GUIDES</span><h1>Gym equipment decisions, backed by numbers.</h1><p>Cost benchmarks, flooring specifications, strength-zone planning and import checklists for gym owners, importers and distributors. Figures are published industry ranges — confirm project pricing before ordering.</p></section><div class="blog-grid">${BLOG_POSTS.map(blogCard).join('')}</div></main>`;
+  const posts = sortedBlogPosts();
+  return `<main class="page-main"><section class="page-intro"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><span>Blog</span></div><span class="section-overline">WDER BLOG · BUYER DATA & GUIDES</span><h1>Gym equipment decisions, backed by numbers.</h1><p>Cost benchmarks, flooring specifications, strength-zone planning and import checklists for gym owners, importers and distributors. Figures are published industry ranges — confirm project pricing before ordering.</p></section><div class="blog-grid">${posts.map(blogCard).join('')}</div></main>`;
 }
 function blogTable(table) {
   if (!table) return '';
@@ -1249,7 +1256,7 @@ function blogTable(table) {
 function blogPostPage(post, data) {
   if (!post) return notFoundPage();
   const toc = post.sections.map((section, i) => `<a href="#section-${i + 1}">${i + 1}. ${escapeHtml(section.heading)}</a>`).join('');
-  const related = BLOG_POSTS.filter((item) => item.slug !== post.slug).slice(0, 3);
+  const related = sortedBlogPosts().filter((item) => item.slug !== post.slug).sort((a, b) => (b.category === post.category) - (a.category === post.category)).slice(0, 3);
   const body = post.sections.map((section, i) => `<section id="section-${i + 1}"><h2>${escapeHtml(section.heading)}</h2>${(section.paragraphs || []).map((para) => `<p>${escapeHtml(para)}</p>`).join('')}${section.list?.length ? `<ul>${section.list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}${blogTable(section.table)}${section.image ? `<figure class="blog-figure"><img src="${escapeHtml(section.image.src)}" alt="${escapeHtml(section.image.alt)}" loading="lazy"><figcaption>${escapeHtml(section.image.caption || '')}</figcaption></figure>` : ''}</section>`).join('');
   return `<main class="page-main"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/blog">Blog</a><span>/</span><span>${escapeHtml(post.title)}</span></div><article><header class="page-intro"><span class="section-overline">${escapeHtml(post.category)}</span><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt)}</p><span class="blog-meta">WDER Fitness Equipment · Published ${escapeHtml(post.publishedAt)} · Updated ${escapeHtml(post.updatedAt || post.publishedAt)} · ${post.readingMinutes} min read</span></header><figure class="blog-hero"><img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt)}"><figcaption>${escapeHtml(post.heroAlt)}</figcaption></figure><div class="blog-layout"><div class="blog-body"><div class="blog-answer"><strong>Short answer:</strong> ${escapeHtml(post.answerBox)}</div><div class="blog-takeaways"><strong>Key takeaways</strong><ul>${post.keyTakeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>${body}<section><h2>Frequently asked questions</h2>${faqItems(post.faqs)}</section></div><aside class="blog-sidebar"><nav class="blog-toc"><strong>On this page</strong>${toc}</nav><div class="sidebar-panel sidebar-cta"><span class="section-overline">PROJECT INQUIRY</span><h3>Planning a gym or an import order?</h3><p>Send your floor plan, model list and destination country for a confirmed quotation.</p><a class="button button-dark" href="/inquiry?sourcePage=${encodeURIComponent(`/blog/${post.slug}`)}">Request a quote <span>↗</span></a></div>${post.relatedLinks?.length ? `<nav class="blog-toc"><strong>Related pages</strong>${post.relatedLinks.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)} ↗</a>`).join('')}</nav>` : ''}</aside></div></article>${data ? contentProductLinks(productsForContent(`${post.title} ${post.category} ${post.sections.map((s) => s.heading).join(' ')}`, data, 4), 'Equipment for this guide.') : ''}<section><h2>More from the blog</h2><div class="blog-grid">${related.map(blogCard).join('')}</div></section></main>`;
 }
@@ -1464,16 +1471,24 @@ function sitemap() {
   const entries = new Map();
   const add = (route, lastmod) => { if (!entries.has(route) || lastmod) entries.set(route, lastmod || entries.get(route) || ''); };
   const dateOnly = (value) => { const d = value ? new Date(value) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : ''; };
-  for (const route of ['/', '/products', '/videos', '/solutions', '/solutions/commercial-gyms', '/solutions/training-studios', '/solutions/importers-distributors', '/solutions/hospitality-projects', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend']) add(route);
+  const newest = (dates) => dates.filter(Boolean).sort().pop() || '';
+  const newestPost = newest(BLOG_POSTS.map((post) => dateOnly(post.updatedAt || post.publishedAt)));
+  const newestVideo = newest(db.videos.filter((item) => item.status === 'published').map((item) => dateOnly(item.updatedAt || item.createdAt)));
+  const newestEsPost = newest(ES_SITE.ES_POSTS.map((post) => dateOnly(post.updatedAt || post.publishedAt)));
+  // Core pages: lastmod tracks the content that actually changes them
+  // (homepage/blog/videos refresh with each daily batch; the rest were
+  // rebuilt in the 2027-01-01 redesign).
+  const coreLastmod = { '/': newest([newestPost, newestVideo]), '/blog': newestPost, '/videos': newestVideo, '/insights': newestPost };
+  for (const route of ['/', '/products', '/videos', '/solutions', '/solutions/commercial-gyms', '/solutions/training-studios', '/solutions/importers-distributors', '/solutions/hospitality-projects', '/about', '/faq', '/contact', '/inquiry', '/insights', '/cases', '/blog', '/customization', '/recommend']) add(route, coreLastmod[route] || '2027-01-01');
   for (const post of BLOG_POSTS) add(`/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
   for (const item of db.products) if (item.status === 'published') add(`/products/${item.slug}`, '2027-01-01');
   for (const item of db.videos) if (item.status === 'published') add(`/videos/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of db.articles) if (item.status === 'published') add(`/insights/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of db.cases) if (item.status === 'published') add(`/cases/${item.slug}`, dateOnly(item.updatedAt || item.createdAt));
   for (const item of projectPhotoCases().filter((entry) => !isImportedGymCase(entry))) add(`/cases/${item.slug}`, '2027-01-01');
-  for (const route of ES_SITE.ES_STATIC_ROUTES) add(route, '2027-01-01');
+  for (const route of ES_SITE.ES_STATIC_ROUTES) add(route, ['/es/', '/es/blog', '/es/videos'].includes(route) ? newest([newestEsPost, '2027-01-01']) : '2027-01-01');
   for (const post of ES_SITE.ES_POSTS) add(`/es/blog/${post.slug}`, dateOnly(post.updatedAt || post.publishedAt));
-  for (const video of ES_SITE.ES_VIDEOS) add(`/es/videos/${video.slug}`, '2027-01-01');
+  for (const video of ES_SITE.ES_VIDEOS) add(`/es/videos/${video.slug}`, dateOnly(video.publishedAt) || '2027-01-01');
   for (const item of db.products) if (item.status === 'published') add(`/es/productos/${item.slug}`, '2027-01-01');
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...entries].map(([route, lastmod]) => `<url><loc>${xmlEscape(`${siteUrl()}${route}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('')}</urlset>`;
 }
